@@ -23,8 +23,11 @@ export const AdminAiAssistantFeature: React.FC = () => {
   const {
     isOwner,
     assistantEnabled,
+    activeProvider,
     isTogglingAssistant,
     handleToggleAssistant,
+    isSwitchingProvider,
+    handleSwitchProvider,
     canViewMetrics,
     metrics,
     isLoadingMetrics,
@@ -95,44 +98,87 @@ export const AdminAiAssistantFeature: React.FC = () => {
         </Button>
       </LayoutContainer>
 
-      {/* OWNER Global Kill Switch */}
-      <LayoutContainer className="rounded-xl border border-border bg-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <LayoutContainer className="flex items-start gap-3">
-          <LayoutContainer
-            className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
-              assistantEnabled
-                ? 'bg-success/10 text-success border-success/20'
-                : 'bg-error/10 text-error border-error/20'
-            }`}
-          >
-            <Power className="w-5 h-5" />
-          </LayoutContainer>
-          <LayoutContainer className="flex flex-col gap-1">
-            <LayoutContainer className="flex flex-wrap items-center gap-2">
-              <Title level="h3" className="text-base font-bold text-text-primary">
-                {ADMIN_AI_TEXTS.KILL_SWITCH_TITLE}
-              </Title>
-              <Badge variant={assistantEnabled ? 'success' : 'danger'} size="sm">
-                {assistantEnabled
-                  ? ADMIN_AI_TEXTS.KILL_SWITCH_BADGE_ON
-                  : ADMIN_AI_TEXTS.KILL_SWITCH_BADGE_OFF}
-              </Badge>
+      {/* OWNER Global Kill Switch & Provider Selector */}
+      <LayoutContainer className="rounded-xl border border-border bg-surface p-5 flex flex-col gap-4">
+        <LayoutContainer className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <LayoutContainer className="flex items-start gap-3">
+            <LayoutContainer
+              className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
+                assistantEnabled
+                  ? 'bg-success/10 text-success border-success/20'
+                  : 'bg-error/10 text-error border-error/20'
+              }`}
+            >
+              <Power className="w-5 h-5" />
             </LayoutContainer>
-            <Text className="text-xs text-text-secondary">
-              {assistantEnabled
-                ? ADMIN_AI_TEXTS.KILL_SWITCH_DESC_ON
-                : ADMIN_AI_TEXTS.KILL_SWITCH_DESC_OFF}
-            </Text>
+            <LayoutContainer className="flex flex-col gap-1">
+              <LayoutContainer className="flex flex-wrap items-center gap-2">
+                <Title level="h3" className="text-base font-bold text-text-primary">
+                  {ADMIN_AI_TEXTS.KILL_SWITCH_TITLE}
+                </Title>
+                <Badge variant={assistantEnabled ? 'success' : 'danger'} size="sm">
+                  {assistantEnabled
+                    ? ADMIN_AI_TEXTS.KILL_SWITCH_BADGE_ON
+                    : ADMIN_AI_TEXTS.KILL_SWITCH_BADGE_OFF}
+                </Badge>
+              </LayoutContainer>
+              <Text className="text-xs text-text-secondary">
+                {assistantEnabled
+                  ? ADMIN_AI_TEXTS.KILL_SWITCH_DESC_ON
+                  : ADMIN_AI_TEXTS.KILL_SWITCH_DESC_OFF}
+              </Text>
+            </LayoutContainer>
           </LayoutContainer>
+
+          {isOwner && (
+            <Switch
+              checked={assistantEnabled}
+              onChange={handleToggleAssistant}
+              disabled={isTogglingAssistant}
+              label={ADMIN_AI_TEXTS.KILL_SWITCH_LABEL}
+            />
+          )}
         </LayoutContainer>
 
-        {isOwner && (
-          <Switch
-            checked={assistantEnabled}
-            onChange={handleToggleAssistant}
-            disabled={isTogglingAssistant}
-            label={ADMIN_AI_TEXTS.KILL_SWITCH_LABEL}
-          />
+        {canViewMetrics && metrics && (
+          <LayoutContainer className="pt-4 border-t border-border/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <LayoutContainer className="flex flex-wrap items-center gap-2">
+              <Badge variant="primary" size="sm" className="normal-case">
+                {`${ADMIN_AI_TEXTS.PROVIDER_MODEL_LABEL} ${metrics.activeModel}`}
+              </Badge>
+              <Badge variant={metrics.groqConfigured ? 'success' : 'warning'} size="sm" className="normal-case">
+                {`${ADMIN_AI_TEXTS.PROVIDER_GROQ_STATUS} ${
+                  metrics.groqConfigured ? ADMIN_AI_TEXTS.PROVIDER_KEY_READY : ADMIN_AI_TEXTS.PROVIDER_KEY_MISSING
+                }`}
+              </Badge>
+              <Badge variant={metrics.geminiConfigured ? 'success' : 'warning'} size="sm" className="normal-case">
+                {`${ADMIN_AI_TEXTS.PROVIDER_GEMINI_STATUS} ${
+                  metrics.geminiConfigured ? ADMIN_AI_TEXTS.PROVIDER_KEY_READY : ADMIN_AI_TEXTS.PROVIDER_KEY_MISSING
+                }`}
+              </Badge>
+            </LayoutContainer>
+
+            {isOwner && (
+              <LayoutContainer className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <Text className="text-xs font-medium text-text-secondary shrink-0">
+                  {ADMIN_AI_TEXTS.PROVIDER_SELECTOR_LABEL}
+                </Text>
+                <LayoutContainer className="w-full sm:w-72">
+                  <Select
+                    value={activeProvider}
+                    onChange={(e) => handleSwitchProvider(e.target.value)}
+                    disabled={isSwitchingProvider}
+                  >
+                    {ADMIN_AI_TEXTS.PROVIDER_OPTIONS.map((opt) => (
+                      <Option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </Option>
+                    ))}
+                  </Select>
+                </LayoutContainer>
+              </LayoutContainer>
+            )}
+          </LayoutContainer>
         )}
       </LayoutContainer>
 

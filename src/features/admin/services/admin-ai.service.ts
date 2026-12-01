@@ -39,8 +39,14 @@ export interface DailyAiMetricPoint {
   estimatedCostUsd: number;
 }
 
+export type AiProviderType = 'MOCK' | 'GEMINI' | 'GROQ';
+
 export interface AiMetricsSummary {
   assistantEnabled: boolean;
+  activeProvider: AiProviderType | string;
+  activeModel: string;
+  geminiConfigured: boolean;
+  groqConfigured: boolean;
   totalExecutions: number;
   totalEstimatedCostUsd: number;
   averageLatencyMs: number;
@@ -120,6 +126,16 @@ export const adminAiService = {
 
   toggleAssistant: async (enabled: boolean): Promise<{ enabled: boolean }> => {
     const response = await api.put<{ enabled: boolean }>('/ai/assistant/admin/toggle', { enabled });
+    return response.data;
+  },
+
+  switchProvider: async (provider: AiProviderType): Promise<{
+    activeProvider: string;
+    activeModel: string;
+    geminiConfigured: boolean;
+    groqConfigured: boolean;
+  }> => {
+    const response = await api.put('/ai/assistant/admin/provider', { provider });
     return response.data;
   },
 };

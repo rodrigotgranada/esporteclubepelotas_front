@@ -13,6 +13,7 @@ import {
   type AiMetricsSummary,
   type AiPendingActionItem,
   type AiPendingActionStatus,
+  type AiProviderType,
   type DailyAiMetricPoint,
 } from '../services/admin-ai.service';
 import { ADMIN_AI_TEXTS } from '../constants/admin-ai.constants';
@@ -34,6 +35,7 @@ export function useAdminAiAssistant() {
   const [chartMode, setChartMode] = useState<FinOpsChartMode>('tokens');
   const [selectedDay, setSelectedDay] = useState<DailyAiMetricPoint | null>(null);
   const [isTogglingAssistant, setIsTogglingAssistant] = useState(false);
+  const [isSwitchingProvider, setIsSwitchingProvider] = useState(false);
 
   const [actions, setActions] = useState<AiPendingActionItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -165,6 +167,43 @@ export function useAdminAiAssistant() {
     setChartDays(parsed);
   }, []);
 
+  const handleSwitchProvider = useCallback(
+    async (rawProvider: string) => {
+      if (!isOwner || inFlightRef.current) return;
+      const nextProvider = rawProvider as AiProviderType;
+      inFlightRef.current = true;
+      setIsSwitchingProvider(true);
+      try {
+        const res = await adminAiService.switchProvider(nextProvider);
+        setMetrics((prev) =>
+          prev
+            ? {
+                ...prev,
+                activeProvider: res.activeProvider,
+                activeModel: res.activeModel,
+                geminiConfigured: res.geminiConfigured,
+                groqConfigured: res.groqConfigured,
+                circuitBreakerState: 'CLOSED',
+              }
+            : prev,
+        );
+        toast.success(ADMIN_AI_TEXTS.TOAST_PROVIDER_UPDATED(res.activeProvider));
+        await loadMetrics(chartDays);
+      } catch (err: unknown) {
+        const apiErr = err as { response?: { data?: { detail?: string; message?: string } } };
+        toast.error(
+          apiErr?.response?.data?.detail ||
+            apiErr?.response?.data?.message ||
+            ADMIN_AI_TEXTS.TOAST_PROVIDER_ERROR,
+        );
+      } finally {
+        inFlightRef.current = false;
+        setIsSwitchingProvider(false);
+      }
+    },
+    [isOwner, loadMetrics, chartDays],
+  );
+
   const handleStatusFilterChange = useCallback((nextStatus: string) => {
     setStatusFilter(nextStatus as AiPendingActionStatus | '');
     setPage(1);
@@ -266,12 +305,16 @@ export function useAdminAiAssistant() {
   }, [reviewAction, reviewNotes, loadQueue]);
 
   const assistantEnabled = metrics?.assistantEnabled ?? settingAssistantEnabled;
+  const activeProvider = metrics?.activeProvider ?? 'MOCK';
 
   return {
     isOwner,
     assistantEnabled,
+    activeProvider,
     isTogglingAssistant,
     handleToggleAssistant,
+    isSwitchingProvider,
+    handleSwitchProvider,
     canViewMetrics,
     metrics,
     isLoadingMetrics,
