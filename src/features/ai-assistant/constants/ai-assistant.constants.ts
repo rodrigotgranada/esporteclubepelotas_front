@@ -14,9 +14,10 @@ export const AI_ASSISTANT_TEXTS = {
   QUICK_PROMPTS_TOGGLE_HIDE: 'Fechar sugestões',
   QUICK_PROMPTS_TOGGLE_SHOW: 'Ver sugestões',
   QUICK_PROMPTS: [
-    'Quando é o próximo jogo do Pelotas?',
+    'Onde fica a Boca do Lobo?',
     'Como está o elenco profissional?',
-    'Quais foram os últimos lances da partida?',
+    'Quais são os planos de sócio?',
+    'Quando é o próximo jogo do Pelotas?',
   ],
   RATE_LIMIT_ERROR: 'Muitas perguntas seguidas. Aguarde alguns segundos e tente novamente.',
   GENERIC_ERROR: 'Não foi possível consultar o Assistente do Lobão neste momento.',
