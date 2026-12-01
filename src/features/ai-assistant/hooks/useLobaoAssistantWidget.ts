@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef, useEffect, FormEvent, KeyboardEvent } from 'react';
 import { usePathname } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { aiAssistantService, AiChatResponse } from '../services/ai-assistant.service';
+import { aiAssistantService } from '../services/ai-assistant.service';
 import { AI_ASSISTANT_TEXTS } from '../constants/ai-assistant.constants';
 
 export interface ChatMessageItem {
@@ -11,7 +11,6 @@ export interface ChatMessageItem {
   role: 'user' | 'assistant';
   content: string;
   createdAt: string;
-  meta?: Omit<AiChatResponse, 'answer'>;
 }
 
 const createInitialMessages = (): ChatMessageItem[] => [
@@ -26,6 +25,7 @@ const createInitialMessages = (): ChatMessageItem[] => [
 export function useLobaoAssistantWidget() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(true);
   const [inputValue, setInputValue] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [messages, setMessages] = useState<ChatMessageItem[]>(createInitialMessages);
@@ -50,9 +50,18 @@ export function useLobaoAssistantWidget() {
     setIsOpen(false);
   }, []);
 
+  const toggleSuggestions = useCallback(() => {
+    setShowSuggestions((prev) => !prev);
+  }, []);
+
+  const hideSuggestions = useCallback(() => {
+    setShowSuggestions(false);
+  }, []);
+
   const handleClearChat = useCallback(() => {
     setMessages(createInitialMessages());
     setInputValue('');
+    setShowSuggestions(true);
   }, []);
 
   const submitPrompt = useCallback(async (rawText: string) => {
@@ -62,6 +71,7 @@ export function useLobaoAssistantWidget() {
     inFlightRef.current = true;
     setIsSending(true);
     setInputValue('');
+    setShowSuggestions(false);
 
     const userMsg: ChatMessageItem = {
       id: `user-${Date.now()}`,
@@ -78,19 +88,6 @@ export function useLobaoAssistantWidget() {
         role: 'assistant',
         content: res.answer,
         createdAt: new Date().toISOString(),
-        meta: {
-          traceId: res.traceId,
-          toolUsed: res.toolUsed,
-          toolExecutionSuccess: res.toolExecutionSuccess,
-          guardrailBlocked: res.guardrailBlocked,
-          guardrailReason: res.guardrailReason,
-          fallbackUsed: res.fallbackUsed,
-          groundednessScore: res.groundednessScore,
-          promptVersion: res.promptVersion,
-          modelName: res.modelName,
-          latencyMs: res.latencyMs,
-          toolData: res.toolData,
-        },
       };
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err: unknown) {
@@ -138,6 +135,7 @@ export function useLobaoAssistantWidget() {
   return {
     isHiddenRoute,
     isOpen,
+    showSuggestions,
     inputValue,
     setInputValue,
     isSending,
@@ -145,6 +143,8 @@ export function useLobaoAssistantWidget() {
     messagesEndRef,
     toggleOpen,
     closeWidget,
+    toggleSuggestions,
+    hideSuggestions,
     handleClearChat,
     handleFormSubmit,
     handleKeyDown,
