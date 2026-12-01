@@ -7,6 +7,7 @@ import { SettingsProvider } from '@/shared/ui/providers/SettingsProvider';
 import { EnvironmentBadge } from '@/shared/ui/components';
 import { PwaInstallPrompt } from '@/features/pwa';
 import { CookieConsentBanner } from '@/features/privacy';
+import { LobaoAssistantWidget } from '@/features/ai-assistant';
 import { fetchPublicServerJson } from '@/shared/utils/seo-fetch';
 
 const geistSans = Geist({
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <EnvironmentBadge />
             <CookieConsentBanner />
             <PwaInstallPrompt />
+            <LobaoAssistantWidget />
             <Toaster position="top-right" />
           </SettingsProvider>
         </ThemeProvider>

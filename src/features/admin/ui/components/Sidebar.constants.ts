@@ -22,6 +22,8 @@ export const SIDEBAR_TEXTS = {
     TRANSPARENCY: 'Transparência & Governança',
     POLLS: 'Enquetes da Torcida',
     NEWSLETTER: 'Inscritos na Newsletter',
+    AI_ASSISTANT: 'Assistente & IA',
+    WORKFLOWS: 'Workflows & DLT',
     MODULES: 'Módulos do Sistema',
     ROLES: 'Cargos e Permissões',
     AUDIT: 'Trilha de Auditoria',
