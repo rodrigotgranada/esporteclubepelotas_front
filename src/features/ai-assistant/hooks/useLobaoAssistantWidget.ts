@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef, useEffect, FormEvent, KeyboardEvent } from 'react';
 import { usePathname } from 'next/navigation';
 import toast from 'react-hot-toast';
+import { useSettingsStore } from '@/store/useSettingsStore';
 import { aiAssistantService } from '../services/ai-assistant.service';
 import { AI_ASSISTANT_TEXTS } from '../constants/ai-assistant.constants';
 
@@ -24,6 +25,7 @@ const createInitialMessages = (): ChatMessageItem[] => [
 
 export function useLobaoAssistantWidget() {
   const pathname = usePathname();
+  const aiAssistantEnabled = useSettingsStore((s) => s.settings?.aiAssistantEnabled ?? true);
   const [isOpen, setIsOpen] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [inputValue, setInputValue] = useState('');
@@ -35,6 +37,13 @@ export function useLobaoAssistantWidget() {
   const isHiddenRoute = AI_ASSISTANT_TEXTS.HIDDEN_ROUTE_PREFIXES.some((prefix) =>
     pathname?.startsWith(prefix),
   );
+  const isVisible = !isHiddenRoute && aiAssistantEnabled;
+
+  useEffect(() => {
+    if (!aiAssistantEnabled && isOpen) {
+      setIsOpen(false);
+    }
+  }, [aiAssistantEnabled, isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -96,9 +105,11 @@ export function useLobaoAssistantWidget() {
       const msg =
         statusCode === 429
           ? AI_ASSISTANT_TEXTS.RATE_LIMIT_ERROR
-          : apiErr?.response?.data?.detail ||
-            apiErr?.response?.data?.message ||
-            AI_ASSISTANT_TEXTS.GENERIC_ERROR;
+          : statusCode === 503
+            ? AI_ASSISTANT_TEXTS.DISABLED_ERROR
+            : apiErr?.response?.data?.detail ||
+              apiErr?.response?.data?.message ||
+              AI_ASSISTANT_TEXTS.GENERIC_ERROR;
       toast.error(msg);
       setInputValue(trimmed);
     } finally {
@@ -133,7 +144,7 @@ export function useLobaoAssistantWidget() {
   );
 
   return {
-    isHiddenRoute,
+    isVisible,
     isOpen,
     showSuggestions,
     inputValue,

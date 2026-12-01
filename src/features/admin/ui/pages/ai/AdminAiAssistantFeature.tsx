@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Bot, RefreshCw, Sparkles } from 'lucide-react';
+import { Bot, Power, RefreshCw, Sparkles } from 'lucide-react';
 import {
   LayoutContainer,
   Title,
@@ -10,18 +10,30 @@ import {
   Select,
   Option,
   Badge,
+  Switch,
 } from '@/shared/ui/components';
 import { ADMIN_AI_TEXTS } from '../../../constants/admin-ai.constants';
 import { useAdminAiAssistant } from '../../../hooks/useAdminAiAssistant';
 import { AiMetricsOverviewGrid } from '../../components/ai/AiMetricsOverviewGrid';
+import { AiFinOpsChart } from '../../components/ai/AiFinOpsChart';
 import { AiPendingActionsTable } from '../../components/ai/AiPendingActionsTable';
 import { AiActionReviewModal } from '../../components/ai/AiActionReviewModal';
 
 export const AdminAiAssistantFeature: React.FC = () => {
   const {
+    isOwner,
+    assistantEnabled,
+    isTogglingAssistant,
+    handleToggleAssistant,
     canViewMetrics,
     metrics,
     isLoadingMetrics,
+    chartDays,
+    handleChartDaysChange,
+    chartMode,
+    setChartMode,
+    selectedDay,
+    setSelectedDay,
     actions,
     total,
     page,
@@ -83,9 +95,62 @@ export const AdminAiAssistantFeature: React.FC = () => {
         </Button>
       </LayoutContainer>
 
-      {/* FinOps & Observability Metrics (OWNER/ADMIN) */}
+      {/* OWNER Global Kill Switch */}
+      <LayoutContainer className="rounded-xl border border-border bg-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <LayoutContainer className="flex items-start gap-3">
+          <LayoutContainer
+            className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
+              assistantEnabled
+                ? 'bg-success/10 text-success border-success/20'
+                : 'bg-error/10 text-error border-error/20'
+            }`}
+          >
+            <Power className="w-5 h-5" />
+          </LayoutContainer>
+          <LayoutContainer className="flex flex-col gap-1">
+            <LayoutContainer className="flex flex-wrap items-center gap-2">
+              <Title level="h3" className="text-base font-bold text-text-primary">
+                {ADMIN_AI_TEXTS.KILL_SWITCH_TITLE}
+              </Title>
+              <Badge variant={assistantEnabled ? 'success' : 'danger'} size="sm">
+                {assistantEnabled
+                  ? ADMIN_AI_TEXTS.KILL_SWITCH_BADGE_ON
+                  : ADMIN_AI_TEXTS.KILL_SWITCH_BADGE_OFF}
+              </Badge>
+            </LayoutContainer>
+            <Text className="text-xs text-text-secondary">
+              {assistantEnabled
+                ? ADMIN_AI_TEXTS.KILL_SWITCH_DESC_ON
+                : ADMIN_AI_TEXTS.KILL_SWITCH_DESC_OFF}
+            </Text>
+          </LayoutContainer>
+        </LayoutContainer>
+
+        {isOwner && (
+          <Switch
+            checked={assistantEnabled}
+            onChange={handleToggleAssistant}
+            disabled={isTogglingAssistant}
+            label={ADMIN_AI_TEXTS.KILL_SWITCH_LABEL}
+          />
+        )}
+      </LayoutContainer>
+
+      {/* FinOps & Observability Metrics + Daily Chart (OWNER/ADMIN) */}
       {canViewMetrics && (
-        <AiMetricsOverviewGrid metrics={metrics} isLoading={isLoadingMetrics} />
+        <>
+          <AiMetricsOverviewGrid metrics={metrics} isLoading={isLoadingMetrics} />
+          <AiFinOpsChart
+            dailySeries={metrics?.dailySeries || []}
+            isLoading={isLoadingMetrics}
+            days={chartDays}
+            onDaysChange={handleChartDaysChange}
+            mode={chartMode}
+            onModeChange={setChartMode}
+            selectedDay={selectedDay}
+            onSelectDay={setSelectedDay}
+          />
+        </>
       )}
 
       {/* Copilot Post-Match Generator */}

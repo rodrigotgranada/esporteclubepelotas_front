@@ -17,7 +17,7 @@ import { useLobaoAssistantWidget } from '../../hooks/useLobaoAssistantWidget';
 
 export function LobaoAssistantWidget() {
   const {
-    isHiddenRoute,
+    isVisible,
     isOpen,
     showSuggestions,
     inputValue,
@@ -34,7 +34,7 @@ export function LobaoAssistantWidget() {
     handleQuickPrompt,
   } = useLobaoAssistantWidget();
 
-  if (isHiddenRoute) {
+  if (!isVisible) {
     return null;
   }
 

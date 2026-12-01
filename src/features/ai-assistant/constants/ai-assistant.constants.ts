@@ -20,6 +20,7 @@ export const AI_ASSISTANT_TEXTS = {
     'Quando é o próximo jogo do Pelotas?',
   ],
   RATE_LIMIT_ERROR: 'Muitas perguntas seguidas. Aguarde alguns segundos e tente novamente.',
+  DISABLED_ERROR: 'O Assistente do Lobão está temporariamente desativado pela administração.',
   GENERIC_ERROR: 'Não foi possível consultar o Assistente do Lobão neste momento.',
   MAX_CHARS: 500,
   HIDDEN_ROUTE_PREFIXES: ['/gestao'],

@@ -30,7 +30,17 @@ export interface AiPendingActionsPage {
   totalPages: number;
 }
 
+export interface DailyAiMetricPoint {
+  date: string;
+  executions: number;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  estimatedCostUsd: number;
+}
+
 export interface AiMetricsSummary {
+  assistantEnabled: boolean;
   totalExecutions: number;
   totalEstimatedCostUsd: number;
   averageLatencyMs: number;
@@ -43,6 +53,7 @@ export interface AiMetricsSummary {
   fallbackRate: number;
   averageGroundednessScore: number;
   circuitBreakerState: string;
+  dailySeries: DailyAiMetricPoint[];
 }
 
 export interface PostMatchDraftPayload {
@@ -100,8 +111,15 @@ export const adminAiService = {
     return response.data;
   },
 
-  getMetricsSummary: async (): Promise<AiMetricsSummary> => {
-    const response = await api.get<AiMetricsSummary>('/ai/assistant/admin/metrics/summary');
+  getMetricsSummary: async (days = 14): Promise<AiMetricsSummary> => {
+    const response = await api.get<AiMetricsSummary>('/ai/assistant/admin/metrics/summary', {
+      params: { days },
+    });
+    return response.data;
+  },
+
+  toggleAssistant: async (enabled: boolean): Promise<{ enabled: boolean }> => {
+    const response = await api.put<{ enabled: boolean }>('/ai/assistant/admin/toggle', { enabled });
     return response.data;
   },
 };

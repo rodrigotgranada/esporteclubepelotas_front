@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
 import { matchesService } from '@/features/matches/services/matches.service';
 import type { Match } from '@/features/matches/types/matches.types';
 import type { AiChatResponse } from '@/features/ai-assistant';
@@ -12,16 +13,27 @@ import {
   type AiMetricsSummary,
   type AiPendingActionItem,
   type AiPendingActionStatus,
+  type DailyAiMetricPoint,
 } from '../services/admin-ai.service';
 import { ADMIN_AI_TEXTS } from '../constants/admin-ai.constants';
+
+export type FinOpsChartMode = 'tokens' | 'cost';
 
 export function useAdminAiAssistant() {
   const { user } = useAuthStore();
   const userRole = (user?.role?.name || user?.role || '').toString().toUpperCase();
-  const canViewMetrics = userRole === 'OWNER' || userRole === 'ADMIN';
+  const isOwner = userRole === 'OWNER';
+  const canViewMetrics = isOwner || userRole === 'ADMIN';
+
+  const settingAssistantEnabled = useSettingsStore((s) => s.settings?.aiAssistantEnabled ?? true);
+  const updateSettingsStore = useSettingsStore((s) => s.updateSettings);
 
   const [metrics, setMetrics] = useState<AiMetricsSummary | null>(null);
   const [isLoadingMetrics, setIsLoadingMetrics] = useState(canViewMetrics);
+  const [chartDays, setChartDays] = useState<number>(14);
+  const [chartMode, setChartMode] = useState<FinOpsChartMode>('tokens');
+  const [selectedDay, setSelectedDay] = useState<DailyAiMetricPoint | null>(null);
+  const [isTogglingAssistant, setIsTogglingAssistant] = useState(false);
 
   const [actions, setActions] = useState<AiPendingActionItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -46,21 +58,34 @@ export function useAdminAiAssistant() {
 
   const inFlightRef = useRef(false);
 
-  const loadMetrics = useCallback(async () => {
-    if (!canViewMetrics) {
-      setIsLoadingMetrics(false);
-      return;
-    }
-    try {
-      setIsLoadingMetrics(true);
-      const summary = await adminAiService.getMetricsSummary();
-      setMetrics(summary);
-    } catch (err) {
-      console.error('Failed to load AI metrics', err);
-    } finally {
-      setIsLoadingMetrics(false);
-    }
-  }, [canViewMetrics]);
+  const loadMetrics = useCallback(
+    async (daysToFetch = chartDays) => {
+      if (!canViewMetrics) {
+        setIsLoadingMetrics(false);
+        return;
+      }
+      try {
+        setIsLoadingMetrics(true);
+        const summary = await adminAiService.getMetricsSummary(daysToFetch);
+        setMetrics(summary);
+        updateSettingsStore({ aiAssistantEnabled: summary.assistantEnabled });
+        if (summary.dailySeries && summary.dailySeries.length > 0) {
+          setSelectedDay((prev) => {
+            if (prev) {
+              const updatedMatch = summary.dailySeries.find((d) => d.date === prev.date);
+              if (updatedMatch) return updatedMatch;
+            }
+            return summary.dailySeries[summary.dailySeries.length - 1];
+          });
+        }
+      } catch (err) {
+        console.error('Failed to load AI metrics', err);
+      } finally {
+        setIsLoadingMetrics(false);
+      }
+    },
+    [canViewMetrics, chartDays, updateSettingsStore],
+  );
 
   const loadQueue = useCallback(async () => {
     try {
@@ -95,17 +120,50 @@ export function useAdminAiAssistant() {
   }, []);
 
   useEffect(() => {
-    void loadMetrics();
+    void loadMetrics(chartDays);
+  }, [loadMetrics, chartDays]);
+
+  useEffect(() => {
     void loadReferences();
-  }, [loadMetrics, loadReferences]);
+  }, [loadReferences]);
 
   useEffect(() => {
     void loadQueue();
   }, [loadQueue]);
 
   const handleRefreshAll = useCallback(async () => {
-    await Promise.all([loadMetrics(), loadQueue()]);
-  }, [loadMetrics, loadQueue]);
+    await Promise.all([loadMetrics(chartDays), loadQueue()]);
+  }, [loadMetrics, loadQueue, chartDays]);
+
+  const handleToggleAssistant = useCallback(
+    async (nextEnabled: boolean) => {
+      if (!isOwner || inFlightRef.current) return;
+      inFlightRef.current = true;
+      setIsTogglingAssistant(true);
+      try {
+        const res = await adminAiService.toggleAssistant(nextEnabled);
+        updateSettingsStore({ aiAssistantEnabled: res.enabled });
+        setMetrics((prev) => (prev ? { ...prev, assistantEnabled: res.enabled } : prev));
+        toast.success(res.enabled ? ADMIN_AI_TEXTS.TOAST_TOGGLE_ON : ADMIN_AI_TEXTS.TOAST_TOGGLE_OFF);
+      } catch (err: unknown) {
+        const apiErr = err as { response?: { data?: { detail?: string; message?: string } } };
+        toast.error(
+          apiErr?.response?.data?.detail ||
+            apiErr?.response?.data?.message ||
+            ADMIN_AI_TEXTS.TOAST_TOGGLE_ERROR,
+        );
+      } finally {
+        inFlightRef.current = false;
+        setIsTogglingAssistant(false);
+      }
+    },
+    [isOwner, updateSettingsStore],
+  );
+
+  const handleChartDaysChange = useCallback((daysStr: string) => {
+    const parsed = Number(daysStr) || 14;
+    setChartDays(parsed);
+  }, []);
 
   const handleStatusFilterChange = useCallback((nextStatus: string) => {
     setStatusFilter(nextStatus as AiPendingActionStatus | '');
@@ -131,7 +189,7 @@ export function useAdminAiAssistant() {
       toast.success(ADMIN_AI_TEXTS.TOAST_DRAFT_CREATED);
       setStatusFilter('AGUARDANDO_APROVACAO');
       setPage(1);
-      await Promise.all([loadMetrics(), loadQueue()]);
+      await Promise.all([loadMetrics(chartDays), loadQueue()]);
     } catch (err: unknown) {
       const apiErr = err as { response?: { data?: { detail?: string; message?: string } } };
       toast.error(
@@ -143,7 +201,7 @@ export function useAdminAiAssistant() {
       inFlightRef.current = false;
       setIsGenerating(false);
     }
-  }, [selectedMatchId, selectedCategoryId, selectedTone, loadMetrics, loadQueue]);
+  }, [selectedMatchId, selectedCategoryId, selectedTone, loadMetrics, loadQueue, chartDays]);
 
   const openReviewModal = useCallback((item: AiPendingActionItem) => {
     setReviewAction(item);
@@ -207,10 +265,22 @@ export function useAdminAiAssistant() {
     }
   }, [reviewAction, reviewNotes, loadQueue]);
 
+  const assistantEnabled = metrics?.assistantEnabled ?? settingAssistantEnabled;
+
   return {
+    isOwner,
+    assistantEnabled,
+    isTogglingAssistant,
+    handleToggleAssistant,
     canViewMetrics,
     metrics,
     isLoadingMetrics,
+    chartDays,
+    handleChartDaysChange,
+    chartMode,
+    setChartMode,
+    selectedDay,
+    setSelectedDay,
     actions,
     total,
     page,
