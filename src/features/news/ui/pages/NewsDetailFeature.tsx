@@ -2,7 +2,8 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, notFound } from 'next/navigation';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 import {
   Calendar,
   Eye,
@@ -31,9 +32,7 @@ import { useNewsArticle } from '../../hooks/useNewsArticle';
 import { NewsRenderer } from '../components/NewsRenderer';
 import { NewsCard } from '../components/NewsCard';
 import { NewsSocialShareBar } from '../components/NewsSocialShareBar';
-import { NewsReactions } from '../components/NewsReactions';
 import { NewsSocioBanner } from '../components/NewsSocioBanner';
-import { NewsCommentsSection } from '../components/NewsCommentsSection';
 import { NewsPrevNextNav } from '../components/NewsPrevNextNav';
 import { PublicSponsorsStrip } from '@/features/sponsors';
 import { calculateReadingTime, getYoutubeEmbedUrl, getYoutubeWatchUrl } from '../../utils/news.utils';
@@ -47,6 +46,7 @@ export interface NewsDetailFeatureProps {
 
 export const NewsDetailFeature: React.FC<NewsDetailFeatureProps> = ({ slug, initialArticle }) => {
   const router = useRouter();
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
   const { article, relatedNews, isLoading, error } = useNewsArticle(slug, initialArticle);
   const [copied, setCopied] = React.useState(false);
   const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
@@ -56,6 +56,15 @@ export const NewsDetailFeature: React.FC<NewsDetailFeatureProps> = ({ slug, init
       router.replace(`/noticias/${article._redirectTo}`);
     }
   }, [article, slug, router]);
+
+  if (
+    article &&
+    isModulesLoaded &&
+    ((article.isFemale && !isModuleActive('female')) ||
+      (article.isYouth && !isModuleActive('youth')))
+  ) {
+    notFound();
+  }
 
   const handleCopyLink = () => {
     if (typeof window !== 'undefined') {
@@ -78,21 +87,7 @@ export const NewsDetailFeature: React.FC<NewsDetailFeatureProps> = ({ slug, init
   }
 
   if (error || !article) {
-    return (
-      <LayoutContainer className="flex flex-col items-center justify-center min-h-[60vh] p-8 text-center max-w-lg mx-auto">
-        <Title level="h2" className="text-2xl font-bold text-text-primary mb-3">
-          Matéria não encontrada
-        </Title>
-        <Text as="p" className="text-text-secondary text-sm mb-6">
-          A notícia que você está procurando pode ter sido removida ou o endereço está incorreto.
-        </Text>
-        <Link href="/noticias">
-          <Button variant="primary">
-            {PUBLIC_NEWS_TEXTS.BACK_TO_NEWS}
-          </Button>
-        </Link>
-      </LayoutContainer>
-    );
+    notFound();
   }
 
   const categoryName =
@@ -331,18 +326,8 @@ export const NewsDetailFeature: React.FC<NewsDetailFeatureProps> = ({ slug, init
         </LayoutContainer>
       )}
 
-      {/* Reações da Torcida */}
-      {article.allowReactions !== false && (
-        <NewsReactions slug={article.slug} initialReactions={article.reactions} />
-      )}
-
       {/* Banner de Conversão para o Quadro Social */}
       <NewsSocioBanner />
-
-      {/* Seção de Comentários Autenticados da Torcida */}
-      {article.allowComments !== false && (
-        <NewsCommentsSection slug={article.slug} />
-      )}
 
       {/* Navegação Cronológica Anterior / Próxima */}
       <NewsPrevNextNav slug={article.slug} />

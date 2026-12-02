@@ -1,24 +1,50 @@
-import { useEffect, useState } from 'react';
-import { useForm, UseFormReturn } from 'react-hook-form';
+import { useEffect, useState, useCallback } from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-hot-toast';
 import { ROLE_ADMIN_DRAWER_TEXTS } from '../ui/components/roles/RoleAdminDrawer.constants';
-import { adminService } from '../services/admin.service';
+import { adminService, PermissionGroupItem } from '../services/admin.service';
 import { roleAdminSchema, RoleAdminFormData } from '../schemas/roles/role-admin.schema';
+import { useRealtimeEvents } from '@/shared/hooks/useRealtimeEvents';
 
 const defaultRoleValues: RoleAdminFormData = {
   name: '',
   label: '',
   description: '',
   permissions: [],
+  canAccessAdmin: false,
 };
+
+const ALL_CRUD_KEYS = ROLE_ADMIN_DRAWER_TEXTS.CRUD_ACTIONS.map((a) => a.action);
 
 export const useRoleAdminDrawer = (role: any, onSaveSuccess: () => void) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [permissionGroups, setPermissionGroups] = useState<PermissionGroupItem[]>([]);
+  const [isLoadingGroups, setIsLoadingGroups] = useState(false);
 
   const form = useForm<RoleAdminFormData>({
     resolver: zodResolver(roleAdminSchema),
     defaultValues: defaultRoleValues,
+  });
+
+  const loadPermissionGroups = useCallback(async () => {
+    try {
+      setIsLoadingGroups(true);
+      const data = await adminService.getPermissionGroups();
+      setPermissionGroups(data || []);
+    } catch {
+      // Falha silenciosa ao carregar presets para não bloquear edição de cargos
+    } finally {
+      setIsLoadingGroups(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPermissionGroups();
+  }, [loadPermissionGroups]);
+
+  useRealtimeEvents('permission-groups', () => {
+    loadPermissionGroups();
   });
 
   useEffect(() => {
@@ -28,6 +54,7 @@ export const useRoleAdminDrawer = (role: any, onSaveSuccess: () => void) => {
         label: role.label || '',
         description: role.description || '',
         permissions: role.permissions || [],
+        canAccessAdmin: Boolean(role.canAccessAdmin),
       });
     } else {
       form.reset(defaultRoleValues);
@@ -46,12 +73,42 @@ export const useRoleAdminDrawer = (role: any, onSaveSuccess: () => void) => {
     }
   };
 
+  const handleToggleModuleAll = (moduleSlug: string) => {
+    const current = form.getValues('permissions') || [];
+    const modulePerms = ALL_CRUD_KEYS.map((action) => `${moduleSlug}.${action}`);
+    const hasAll = modulePerms.every((perm) => current.includes(perm));
+
+    if (hasAll) {
+      form.setValue(
+        'permissions',
+        current.filter((p) => !modulePerms.includes(p)),
+      );
+    } else {
+      form.setValue('permissions', Array.from(new Set([...current, ...modulePerms])));
+    }
+  };
+
+  const handleApplyPermissionGroup = (group: PermissionGroupItem, mode: 'merge' | 'replace' = 'merge') => {
+    const groupPerms = Array.isArray(group.permissions) ? group.permissions : [];
+    const current = form.getValues('permissions') || [];
+    const nextPermissions =
+      mode === 'replace'
+        ? [...groupPerms]
+        : Array.from(new Set([...current, ...groupPerms]));
+
+    form.setValue('permissions', nextPermissions);
+    if (groupPerms.length > 0 && !form.getValues('canAccessAdmin')) {
+      form.setValue('canAccessAdmin', true);
+    }
+    toast.success(ROLE_ADMIN_DRAWER_TEXTS.PRESETS.APPLIED_TOAST(group.label));
+  };
+
   const handleSubmit = form.handleSubmit(async (data: RoleAdminFormData) => {
     setIsLoading(true);
 
     try {
       if (role) {
-        await adminService.updateRole(role._id, data);
+        await adminService.updateRole(role._id || role.id, data);
         toast.success(ROLE_ADMIN_DRAWER_TEXTS.MESSAGES.SUCCESS_UPDATE);
       } else {
         await adminService.createRole(data);
@@ -68,7 +125,11 @@ export const useRoleAdminDrawer = (role: any, onSaveSuccess: () => void) => {
   return {
     form,
     isLoading,
+    permissionGroups,
+    isLoadingGroups,
     handleTogglePermission,
+    handleToggleModuleAll,
+    handleApplyPermissionGroup,
     handleSubmit,
   };
 };

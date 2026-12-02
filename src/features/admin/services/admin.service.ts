@@ -1,6 +1,17 @@
 import { api } from '@/services/api';
 import { uploadMedia, submitMultipartWithPayload } from '@/shared/services/media-upload.service';
 
+export interface RoleAdminItem {
+  id?: string;
+  _id?: string;
+  name: string;
+  label?: string;
+  description?: string;
+  canAccessAdmin?: boolean;
+  isImmutable?: boolean;
+  permissions?: string[];
+}
+
 export interface UserAdminData {
   id: string;
   firstName: string;
@@ -10,6 +21,8 @@ export interface UserAdminData {
   cpf: string;
   avatarUrl?: string;
   role: any;
+  roles?: RoleAdminItem[];
+  canAccessAdmin?: boolean;
   status: string;
   isActive: boolean;
   birthDate?: string;
@@ -19,6 +32,43 @@ export interface UserAdminData {
   mustChangePassword?: boolean;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface PermissionGroupItem {
+  id: string;
+  name: string;
+  label: string;
+  description?: string;
+  permissions: string[];
+}
+
+export interface ModuleRoleAccessItem {
+  roleId: string;
+  name: string;
+  label?: string;
+  isImmutable: boolean;
+  canAccessAdmin: boolean;
+  actions: string[];
+}
+
+export interface SystemModuleAccessResponse {
+  module: {
+    id: string;
+    name: string;
+    slug: string;
+    description?: string;
+    isActive: boolean;
+  };
+  roles: ModuleRoleAccessItem[];
+}
+
+export interface UpdateSystemModuleAccessPayload {
+  isActive?: boolean;
+  roleGrants: {
+    roleId: string;
+    canAccessAdmin?: boolean;
+    actions: string[];
+  }[];
 }
 
 export interface GetUsersResponse {
@@ -39,8 +89,11 @@ export const adminService = {
     return response.data;
   },
 
-  updateUserRole: async (id: string, role: string): Promise<UserAdminData> => {
-    const response = await api.patch(`/users/admin/${id}/role`, { role });
+  updateUserRole: async (id: string, roleOrIds: string | string[]): Promise<UserAdminData> => {
+    const payload = Array.isArray(roleOrIds)
+      ? { roleIds: roleOrIds }
+      : { role: roleOrIds };
+    const response = await api.patch(`/users/admin/${id}/role`, payload);
     return response.data;
   },
 
@@ -118,5 +171,45 @@ export const adminService = {
   updateSystemModuleStatus: async (id: string, isActive: boolean): Promise<any> => {
     const response = await api.patch(`/admin/modules/${id}/status`, { isActive });
     return response.data;
+  },
+
+  getSystemModuleAccess: async (id: string): Promise<SystemModuleAccessResponse> => {
+    const response = await api.get<SystemModuleAccessResponse>(`/admin/modules/${id}/access`);
+    return response.data;
+  },
+
+  updateSystemModuleAccess: async (
+    id: string,
+    payload: UpdateSystemModuleAccessPayload,
+  ): Promise<SystemModuleAccessResponse> => {
+    const response = await api.put<SystemModuleAccessResponse>(`/admin/modules/${id}/access`, payload);
+    return response.data;
+  },
+
+  getPermissionGroups: async (): Promise<PermissionGroupItem[]> => {
+    const response = await api.get<PermissionGroupItem[]>('/admin/permission-groups');
+    return response.data;
+  },
+
+  createPermissionGroup: async (data: {
+    name: string;
+    label: string;
+    description?: string;
+    permissions: string[];
+  }): Promise<PermissionGroupItem> => {
+    const response = await api.post<PermissionGroupItem>('/admin/permission-groups', data);
+    return response.data;
+  },
+
+  updatePermissionGroup: async (
+    id: string,
+    data: { label?: string; description?: string; permissions?: string[] },
+  ): Promise<PermissionGroupItem> => {
+    const response = await api.patch<PermissionGroupItem>(`/admin/permission-groups/${id}`, data);
+    return response.data;
+  },
+
+  deletePermissionGroup: async (id: string): Promise<void> => {
+    await api.delete(`/admin/permission-groups/${id}`);
   },
 };

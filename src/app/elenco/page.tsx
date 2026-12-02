@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { SquadFeature } from '@/features/football/ui/pages/SquadFeature';
 import { LayoutContainer, Spinner, ModuleGuard } from '@/shared/ui/components';
+import { assertModuleActiveServer } from '@/shared/utils/module-guard.server';
 
 export const metadata: Metadata = {
   title: 'Elenco & Comissões Técnicas | E.C. Pelotas',
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ElencoPage() {
+export default async function ElencoPage() {
+  await assertModuleActiveServer('football');
+
   return (
     <ModuleGuard moduleSlug="football" moduleName="Elenco Profissional">
       <Suspense

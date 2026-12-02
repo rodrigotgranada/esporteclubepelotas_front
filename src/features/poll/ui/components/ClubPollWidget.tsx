@@ -13,8 +13,10 @@ import {
 import { Vote, CheckCircle2, Crown, LogIn, Lock } from 'lucide-react';
 import { POLL_TEXTS } from '../../constants/poll.constants';
 import { useClubPoll } from '../../hooks/useClubPoll';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 
 export function ClubPollWidget() {
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
   const {
     poll,
     isLoading,
@@ -26,7 +28,7 @@ export function ClubPollWidget() {
     handleVote,
   } = useClubPoll();
 
-  if (isLoading || !poll) {
+  if ((isModulesLoaded && !isModuleActive('polls')) || isLoading || !poll) {
     return null;
   }
 

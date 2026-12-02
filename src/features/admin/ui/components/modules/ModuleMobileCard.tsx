@@ -1,14 +1,21 @@
 import React from 'react';
 import { LayoutContainer, Text, Badge, Button } from '@/shared/ui/components';
-import { ShieldAlert, CheckCircle } from 'lucide-react';
+import { ShieldAlert, CheckCircle, Settings2 } from 'lucide-react';
 import { SYSTEM_MODULES_FEATURE_TEXTS } from '../../pages/modules/SystemModulesFeature.constants';
 
 interface ModuleMobileCardProps {
   mod: any;
+  isOwner?: boolean;
   onToggleStatus: (mod: any) => void;
+  onConfigureAccess?: (mod: any) => void;
 }
 
-export const ModuleMobileCard = ({ mod, onToggleStatus }: ModuleMobileCardProps) => {
+export const ModuleMobileCard = ({
+  mod,
+  isOwner = false,
+  onToggleStatus,
+  onConfigureAccess,
+}: ModuleMobileCardProps) => {
   let uniqueKey = mod.slug || mod.key || mod.name;
   if (typeof mod._id === 'string') uniqueKey = mod._id;
   else if (mod._id && typeof mod._id.toString === 'function' && mod._id.toString() !== '[object Object]') uniqueKey = mod._id.toString();
@@ -30,7 +37,18 @@ export const ModuleMobileCard = ({ mod, onToggleStatus }: ModuleMobileCardProps)
       
       <Text className="text-sm text-text-secondary">{mod.description}</Text>
 
-      <LayoutContainer className="flex justify-end pt-2 border-t border-border mt-1">
+      <LayoutContainer className="flex flex-wrap justify-end gap-2 pt-2 border-t border-border mt-1">
+        {isOwner && onConfigureAccess && (
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<Settings2 size={14} />}
+            onClick={() => onConfigureAccess(mod)}
+            className="text-xs px-3 py-1.5"
+          >
+            {SYSTEM_MODULES_FEATURE_TEXTS.ACTIONS.CONFIGURE_ACCESS}
+          </Button>
+        )}
         <Button 
           variant="ghost" 
           onClick={() => onToggleStatus(mod)}

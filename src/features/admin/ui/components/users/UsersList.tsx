@@ -4,6 +4,7 @@ import { Shield, ShieldAlert, CheckCircle } from 'lucide-react';
 import Image from 'next/image';
 import { UserAdminData } from '@/features/admin/services/admin.service';
 import { ADMIN_TEXTS, USER_STATUS_MAP, USER_ROLE_MAP, canManageTargetUser } from '../../../constants/admin.constants';
+import { getUserRoleObjects, getUserRoleNames } from '../../../constants/admin-rbac.constants';
 import { formatCPF } from '@/shared/utils/formatters';
 
 import { UserMobileCard } from './UserMobileCard';
@@ -83,10 +84,9 @@ export const UsersList = ({
             </TableHeader>
             <TableBody>
               {users.map(user => {
-                const roleObj = typeof user.role === 'object' ? user.role : null;
-                const roleName = roleObj?.name || user.role;
-                const roleLabel = roleObj?.label || USER_ROLE_MAP[roleName as keyof typeof USER_ROLE_MAP] || roleName;
-                const canEdit = canManageTargetUser(currentUserRole, roleName);
+                const roleObjs = getUserRoleObjects(user);
+                const userRoleNames = getUserRoleNames(user);
+                const canEdit = canManageTargetUser(currentUserRole, userRoleNames);
                 return (
                   <TableRow key={user.id} className={`${canEdit ? 'cursor-pointer' : 'opacity-70 cursor-not-allowed'} ${selectedUserIds.includes(user.id) ? 'bg-primary/5' : ''}`} onClick={() => canEdit && onEditUser(user)}>
                     <TableCell onClick={(e) => e.stopPropagation()}>
@@ -120,10 +120,22 @@ export const UsersList = ({
                     </TableCell>
                     <TableCell className="text-sm text-text-secondary">{formatCPF(user.cpf) || '-'}</TableCell>
                     <TableCell>
-                      <Badge variant={roleName === 'ADMIN' || roleName === 'OWNER' ? 'primary' : 'default'} size="md">
-                        {roleName === 'ADMIN' || roleName === 'OWNER' ? <Shield size={12} /> : null}
-                        {roleLabel}
-                      </Badge>
+                      <LayoutContainer className="flex flex-wrap gap-1.5">
+                        {roleObjs.map((r, idx) => {
+                          const rName = (r.name || '').toUpperCase();
+                          const rLabel = r.label || USER_ROLE_MAP[rName] || r.name;
+                          return (
+                            <Badge
+                              key={r.id || r._id || rName || idx}
+                              variant={rName === 'ADMIN' || rName === 'OWNER' ? 'primary' : 'default'}
+                              size="md"
+                            >
+                              {rName === 'ADMIN' || rName === 'OWNER' ? <Shield size={12} /> : null}
+                              {rLabel}
+                            </Badge>
+                          );
+                        })}
+                      </LayoutContainer>
                     </TableCell>
                     <TableCell>
                       <Badge variant={user.status === 'ACTIVE' ? 'success' : user.status === 'BLOCKED' ? 'danger' : user.status === 'INACTIVE' ? 'default' : 'warning'} size="md">

@@ -1,0 +1,62 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { useAuthStore } from '@/store/useAuthStore';
+import { hasModulePermissionForUser } from '../../constants/admin-rbac.constants';
+
+export type SettingsTabId = 'LOGO' | 'THEME' | 'SOCIAL' | 'CONTACTS' | 'STORE';
+
+export const useSettingsFeature = () => {
+  const { user } = useAuthStore();
+  const canManageGlobalSettings = useMemo(
+    () => hasModulePermissionForUser(user, 'settings'),
+    [user],
+  );
+  const canManageStore = useMemo(
+    () => canManageGlobalSettings || hasModulePermissionForUser(user, 'store'),
+    [canManageGlobalSettings, user],
+  );
+
+  const allowedTabIds = useMemo<SettingsTabId[]>(() => {
+    const ids: SettingsTabId[] = [];
+    if (canManageGlobalSettings) {
+      ids.push('LOGO', 'THEME', 'SOCIAL', 'CONTACTS');
+    }
+    if (canManageStore) {
+      ids.push('STORE');
+    }
+    return ids;
+  }, [canManageGlobalSettings, canManageStore]);
+
+  const fallbackTab: SettingsTabId = allowedTabIds[0] || 'STORE';
+  const [defaultTab, setDefaultTab] = useState<SettingsTabId>(fallbackTab);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('tab')) {
+      params.delete('tab');
+      const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+      window.history.replaceState(null, '', newUrl);
+    }
+
+    const savedTab = localStorage.getItem('ecp_settings_tab') as SettingsTabId | null;
+    if (savedTab && allowedTabIds.includes(savedTab)) {
+      setDefaultTab(savedTab);
+    } else {
+      setDefaultTab(fallbackTab);
+    }
+    setIsMounted(true);
+  }, [allowedTabIds, fallbackTab]);
+
+  const handleTabChange = (tabId: string) => {
+    localStorage.setItem('ecp_settings_tab', tabId);
+  };
+
+  return {
+    isMounted,
+    defaultTab,
+    allowedTabIds,
+    handleTabChange,
+  };
+};

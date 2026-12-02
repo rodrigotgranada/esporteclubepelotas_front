@@ -1,10 +1,17 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, RefObject } from 'react';
 import { useGlobalSearch } from './useGlobalSearch';
 
-export const useHeaderSearch = () => {
+interface UseHeaderSearchOptions {
+  containerRef?: RefObject<HTMLDivElement | null>;
+  inputRef?: RefObject<HTMLInputElement | null>;
+}
+
+export const useHeaderSearch = (options?: UseHeaderSearchOptions) => {
   const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const internalContainerRef = useRef<HTMLDivElement>(null);
+  const internalInputRef = useRef<HTMLInputElement>(null);
+  const containerRef = options?.containerRef ?? internalContainerRef;
+  const inputRef = options?.inputRef ?? internalInputRef;
   const search = useGlobalSearch(5);
 
   const handleOpen = useCallback(() => {
@@ -59,12 +66,10 @@ export const useHeaderSearch = () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isOpen, handleClose]);
+  }, [isOpen, handleClose, containerRef]);
 
   return {
     isOpen,
-    containerRef,
-    inputRef,
     handleOpen,
     handleClose,
     handleToggle,

@@ -22,14 +22,27 @@ export interface Phone {
   isVerified?: boolean;
 }
 
+export interface UserRoleSummary {
+  _id?: string;
+  id?: string;
+  name: string;
+  label?: string;
+  canAccessAdmin?: boolean;
+  permissions: string[];
+}
+
 export interface User {
   _id: string;
+  id?: string;
   firstName: string;
   lastName: string;
   email: string;
   emailVerified?: boolean;
   mustChangePassword?: boolean;
-  role: { _id: string; name: string; label?: string; permissions: string[] };
+  role: UserRoleSummary;
+  roles?: UserRoleSummary[];
+  permissions?: string[];
+  canAccessAdmin?: boolean;
   avatarUrl?: string;
   cpf: string;
   status: 'ACTIVE' | 'PENDING' | 'BANNED' | string;

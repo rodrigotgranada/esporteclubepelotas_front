@@ -16,6 +16,7 @@ import {
   LogIn,
 } from 'lucide-react';
 import { PUBLIC_DRAWER_TEXTS } from './PublicNavigationDrawer.constants';
+import { hasAdminPanelAccess } from '@/features/admin/constants/admin-rbac.constants';
 
 interface PublicDrawerFooterProps {
   user: any;
@@ -68,9 +69,7 @@ export const PublicDrawerFooter: React.FC<PublicDrawerFooterProps> = ({
                 {PUBLIC_DRAWER_TEXTS.BTN_PROFILE}
               </Button>
             </Link>
-            {['ADMIN', 'OWNER', 'EDITOR'].includes(
-              typeof user.role === 'string' ? user.role : user.role?.name || '',
-            ) && (
+            {hasAdminPanelAccess(user) && (
               <Link href="/gestao" onClick={onClose}>
                 <Button
                   variant="outline"

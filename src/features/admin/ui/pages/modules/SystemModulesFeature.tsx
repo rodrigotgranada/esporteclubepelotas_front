@@ -2,18 +2,36 @@
 
 import React from 'react';
 import { LayoutContainer, Title, Text, Button, Table, TableHeader, TableRow, TableHead, TableBody, TableCell, Badge, Spinner } from '@/shared/ui/components';
-import { ShieldAlert, CheckCircle } from 'lucide-react';
+import { ShieldAlert, CheckCircle, Settings2 } from 'lucide-react';
 import { ModuleMobileCard } from '../../components/modules/ModuleMobileCard';
+import { ModuleAccessModal } from '../../components/modules/ModuleAccessModal';
 import { useSystemModulesList } from '../../../hooks/useSystemModulesList';
 import { SYSTEM_MODULES_FEATURE_TEXTS } from './SystemModulesFeature.constants';
+import { useAuthStore } from '@/store/useAuthStore';
+import { getUserRoleNames } from '../../../constants/admin-rbac.constants';
 
 export const SystemModulesFeature = () => {
-  const { modules, isLoading, handleToggleStatus } = useSystemModulesList();
+  const { user } = useAuthStore();
+  const isOwner = getUserRoleNames(user).includes('OWNER');
+  const {
+    modules,
+    isLoading,
+    selectedModuleId,
+    isAccessModalOpen,
+    openAccessModal,
+    closeAccessModal,
+    loadModules,
+    handleToggleStatus,
+  } = useSystemModulesList();
+
   return (
     <LayoutContainer className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <LayoutContainer>
         <Title level="h1" className="text-3xl font-black text-text-primary">{SYSTEM_MODULES_FEATURE_TEXTS.TITLE}</Title>
         <Text className="text-text-secondary mt-1">{SYSTEM_MODULES_FEATURE_TEXTS.SUBTITLE}</Text>
+        {isOwner && (
+          <Text className="text-xs text-primary font-semibold mt-1">{SYSTEM_MODULES_FEATURE_TEXTS.OWNER_HINT}</Text>
+        )}
       </LayoutContainer>
 
       <LayoutContainer className="mt-6 flex flex-col gap-4 w-full min-w-0">
@@ -23,10 +41,18 @@ export const SystemModulesFeature = () => {
             let uniqueKey = mod.slug || mod.key || mod.name || `module-${index}`;
             if (typeof mod._id === 'string') uniqueKey = mod._id;
             else if (mod._id && typeof mod._id.toString === 'function' && mod._id.toString() !== '[object Object]') uniqueKey = mod._id.toString();
-            return <ModuleMobileCard key={uniqueKey} mod={mod} onToggleStatus={handleToggleStatus} />;
+            return (
+              <ModuleMobileCard
+                key={uniqueKey}
+                mod={mod}
+                isOwner={isOwner}
+                onToggleStatus={handleToggleStatus}
+                onConfigureAccess={openAccessModal}
+              />
+            );
           })}
           {isLoading ? (
-            <Spinner text="Carregando módulos..." className="bg-surface border border-border rounded-xl" />
+            <Spinner text={SYSTEM_MODULES_FEATURE_TEXTS.LOADING} className="bg-surface border border-border rounded-xl" />
           ) : modules.length === 0 && (
             <LayoutContainer className="bg-surface border border-border rounded-xl p-8 text-center text-text-secondary">
               {SYSTEM_MODULES_FEATURE_TEXTS.EMPTY_STATE}
@@ -55,7 +81,11 @@ export const SystemModulesFeature = () => {
 
                 const moduleIdentifier = mod.slug || mod.key || uniqueKey;
                 return (
-                  <TableRow key={uniqueKey}>
+                  <TableRow
+                    key={uniqueKey}
+                    onClick={isOwner ? () => openAccessModal(mod) : undefined}
+                    className={isOwner ? 'cursor-pointer' : ''}
+                  >
                     <TableCell>
                       <Text className="text-sm font-bold text-text-primary">{mod.name}</Text>
                     </TableCell>
@@ -70,13 +100,32 @@ export const SystemModulesFeature = () => {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button 
-                        variant="ghost" 
-                        onClick={() => handleToggleStatus(mod)}
-                        className={`text-xs px-3 py-1.5 ${mod.isActive ? 'text-error hover:text-text-primary' : 'text-success hover:text-text-primary'}`}
-                      >
-                        {mod.isActive ? SYSTEM_MODULES_FEATURE_TEXTS.ACTIONS.DEACTIVATE : SYSTEM_MODULES_FEATURE_TEXTS.ACTIONS.ACTIVATE}
-                      </Button>
+                      <LayoutContainer className="flex items-center justify-end gap-2">
+                        {isOwner && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            leftIcon={<Settings2 size={14} />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openAccessModal(mod);
+                            }}
+                            className="text-xs px-3 py-1.5"
+                          >
+                            {SYSTEM_MODULES_FEATURE_TEXTS.ACTIONS.CONFIGURE_ACCESS}
+                          </Button>
+                        )}
+                        <Button 
+                          variant="ghost" 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleToggleStatus(mod);
+                          }}
+                          className={`text-xs px-3 py-1.5 ${mod.isActive ? 'text-error hover:text-text-primary' : 'text-success hover:text-text-primary'}`}
+                        >
+                          {mod.isActive ? SYSTEM_MODULES_FEATURE_TEXTS.ACTIONS.DEACTIVATE : SYSTEM_MODULES_FEATURE_TEXTS.ACTIONS.ACTIVATE}
+                        </Button>
+                      </LayoutContainer>
                     </TableCell>
                   </TableRow>
                 );
@@ -84,7 +133,7 @@ export const SystemModulesFeature = () => {
               {isLoading ? (
                 <TableRow>
                   <TableCell colSpan={5} className="py-12">
-                    <Spinner text="Carregando módulos..." />
+                    <Spinner text={SYSTEM_MODULES_FEATURE_TEXTS.LOADING} />
                   </TableCell>
                 </TableRow>
               ) : modules.length === 0 && (
@@ -97,6 +146,13 @@ export const SystemModulesFeature = () => {
         </LayoutContainer>
       </LayoutContainer>
       </LayoutContainer>
+
+      <ModuleAccessModal
+        isOpen={isAccessModalOpen}
+        moduleId={selectedModuleId}
+        onClose={closeAccessModal}
+        onSaved={() => loadModules({ silent: true })}
+      />
     </LayoutContainer>
   );
 };

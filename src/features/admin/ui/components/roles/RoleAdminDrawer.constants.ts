@@ -7,8 +7,17 @@ export const ROLE_ADMIN_DRAWER_TEXTS = {
   PLACEHOLDER_LABEL: 'Ex: Moderador da Comunidade',
   LABEL_DESCRIPTION: 'Descrição',
   PLACEHOLDER_DESCRIPTION: 'Ex: Pode gerenciar notícias e usuários.',
+  LABEL_CAN_ACCESS_ADMIN: 'Permite acessar o Painel de Gestão (/gestao)',
+  DESC_CAN_ACCESS_ADMIN: 'Habilite para cargos setoriais ou administrativos que devem entrar no portal /gestao.',
   PERMISSIONS_TITLE: 'Permissões de Acesso',
   OWNER_WARNING: 'O cargo OWNER possui acesso total ao sistema de forma nativa e suas permissões não podem ser removidas.',
+  BUTTON_MODULE_ALL: 'Marcar todos',
+  BUTTON_MODULE_CLEAR: 'Limpar',
+  PRESETS: {
+    TITLE: 'Aplicar Grupo Pré-Cadastrado',
+    SUBTITLE: 'Clique em um grupo para adicionar todas as permissões do pacote a este cargo.',
+    APPLIED_TOAST: (label: string) => `Permissões do grupo "${label}" adicionadas ao cargo!`,
+  },
   BUTTON_CANCEL: 'Cancelar',
   BUTTON_SAVE: 'Salvar',
   MESSAGES: {

@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { fetchPublicServerJson } from '@/shared/utils/seo-fetch';
+import { fetchModuleStatusMapServer } from '@/shared/utils/module-guard.server';
+import { resolveModuleSlugForPath } from '@/shared/constants/module-routes.constants';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ecpelotas.com.br';
 
@@ -20,14 +22,21 @@ const STATIC_ROUTES = [
   '/hino',
   '/simbolos',
   '/uniformes',
-  '/loja',
   '/socio',
   '/transparencia',
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const entries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
+  const moduleMap = await fetchModuleStatusMapServer();
+  const isActive = (slug: string) => (moduleMap ? moduleMap.get(slug) !== false : true);
+
+  const activeStaticRoutes = STATIC_ROUTES.filter((route) => {
+    const slug = resolveModuleSlugForPath(route);
+    return !slug || isActive(slug);
+  });
+
+  const entries: MetadataRoute.Sitemap = activeStaticRoutes.map((route) => ({
     url: `${SITE_URL}${route}`,
     lastModified: now,
     changeFrequency: route === '/' || route === '/noticias' ? 'hourly' : 'weekly',
@@ -35,22 +44,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const [newsRes, idolsRes] = await Promise.all([
-    fetchPublicServerJson<{ data?: Array<{ slug?: string; updatedAt?: string; publishedAt?: string }> }>(
-      '/news?limit=50',
-      300,
-    ),
-    fetchPublicServerJson<{ data?: Array<{ slug?: string; updatedAt?: string }> }>(
-      '/idols?limit=50',
-      300,
-    ),
+    isActive('news')
+      ? fetchPublicServerJson<{
+          data?: Array<{
+            slug?: string;
+            updatedAt?: string;
+            publishedAt?: string;
+            isFemale?: boolean;
+            isYouth?: boolean;
+          }>;
+        }>('/news?limit=50', 300)
+      : Promise.resolve(null),
+    isActive('idols')
+      ? fetchPublicServerJson<{ data?: Array<{ slug?: string; updatedAt?: string }> }>(
+          '/idols?limit=50',
+          300,
+        )
+      : Promise.resolve(null),
   ]);
 
   if (newsRes?.data) {
     newsRes.data.forEach((article) => {
       if (!article.slug) return;
+      if (article.isFemale && !isActive('female')) return;
+      if (article.isYouth && !isActive('youth')) return;
       entries.push({
         url: `${SITE_URL}/noticias/${article.slug}`,
-        lastModified: article.updatedAt ? new Date(article.updatedAt) : article.publishedAt ? new Date(article.publishedAt) : now,
+        lastModified: article.updatedAt
+          ? new Date(article.updatedAt)
+          : article.publishedAt
+            ? new Date(article.publishedAt)
+            : now,
         changeFrequency: 'daily',
         priority: 0.8,
       });
@@ -71,4 +95,3 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return entries;
 }
-

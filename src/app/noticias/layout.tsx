@@ -1,11 +1,19 @@
 import React from 'react';
 import { PublicLayout } from '@/features/public/ui/layouts/PublicLayout';
+import { ModuleGuard } from '@/shared/ui/components';
+import { assertModuleActiveServer } from '@/shared/utils/module-guard.server';
 
-export default function NoticiasLayout({
+export default async function NoticiasLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <PublicLayout>{children}</PublicLayout>;
+  await assertModuleActiveServer('news');
+  return (
+    <PublicLayout>
+      <ModuleGuard moduleSlug="news" moduleName="Notícias & Cobertura">
+        {children}
+      </ModuleGuard>
+    </PublicLayout>
+  );
 }
-

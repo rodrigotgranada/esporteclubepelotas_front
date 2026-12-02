@@ -55,22 +55,9 @@ export interface Settings {
   copyrightText?: string;
   membershipSystemProvider?: 'ELEVENTICKETS' | 'NATIVE';
   membershipExternalUrl?: string;
-  storeName?: string;
-  storeDescription?: string;
-  storeFacadeUrl?: string | null;
-  storeExternalUrl?: string;
+  storeExternalUrl?: string | null;
   storeIsOnlineActive?: boolean;
-  storeInstagramUrl?: string;
-  storeInstagramDescription?: string;
-  storeWhatsappNumber?: string;
-  storeWhatsappDescription?: string;
-  storeWhatsappMessage?: string;
-  storeOpeningHours?: string;
-  storeAddress?: string;
-  storeHasMemberDiscount?: boolean;
-  storeMemberDiscountText?: string;
   newsletterIsActive?: boolean;
-  aiAssistantEnabled?: boolean;
   developerCreditEnabled?: boolean;
   developerCreditName?: string | null;
   developerCreditUrl?: string | null;
@@ -88,7 +75,6 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     clubName: DEFAULT_CLUB_NAME,
     clubLogoGallery: [],
     newsletterIsActive: true,
-    aiAssistantEnabled: true,
     developerCreditEnabled: false,
     developerCreditName: null,
     developerCreditUrl: null,

@@ -8,6 +8,8 @@ import { useRealtimeEvents } from '@/shared/hooks/useRealtimeEvents';
 export const useSystemModulesList = () => {
   const [modules, setModules] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
+  const [isAccessModalOpen, setIsAccessModalOpen] = useState(false);
   const togglingIdsRef = useRef<Set<string>>(new Set());
   const { fetchModules } = useSystemModulesStore();
 
@@ -39,6 +41,22 @@ export const useSystemModulesList = () => {
     fetchModules(true);
   });
 
+  useRealtimeEvents('roles', () => {
+    loadModules({ silent: true });
+  });
+
+  const openAccessModal = useCallback((module: any) => {
+    const moduleId = module?._id || module?.id;
+    if (!moduleId) return;
+    setSelectedModuleId(moduleId);
+    setIsAccessModalOpen(true);
+  }, []);
+
+  const closeAccessModal = useCallback(() => {
+    setIsAccessModalOpen(false);
+    setSelectedModuleId(null);
+  }, []);
+
   const handleToggleStatus = async (module: any) => {
     const moduleId = module?._id || module?.id;
     if (!moduleId || togglingIdsRef.current.has(moduleId)) return;
@@ -62,6 +80,10 @@ export const useSystemModulesList = () => {
   return {
     modules,
     isLoading,
+    selectedModuleId,
+    isAccessModalOpen,
+    openAccessModal,
+    closeAccessModal,
     loadModules,
     handleToggleStatus,
   };

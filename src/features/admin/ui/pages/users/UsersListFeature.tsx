@@ -3,7 +3,8 @@
 import React from 'react';
 import { LayoutContainer, Title, Text, Select, Option } from '@/shared/ui/components';
 import { ConfirmModal } from '@/shared/ui/components/molecules/ConfirmModal';
-import { ADMIN_TEXTS } from '../../../constants/admin.constants';
+import { ADMIN_TEXTS, getHighestHierarchyRole } from '../../../constants/admin.constants';
+import { getUserRoleNames } from '../../../constants/admin-rbac.constants';
 import { useUsersList } from '../../../hooks/users/useUsersList';
 import { UsersFilterBar } from '../../components/users/UsersFilterBar';
 import { UsersList } from '../../components/users/UsersList';
@@ -12,7 +13,8 @@ import { UserAdminDrawer } from '../../components/users/UserAdminDrawer';
 
 export const UsersListFeature = () => {
   const { user: currentUser } = useAuthStore();
-  const currentUserRole = typeof currentUser?.role === 'string' ? currentUser.role : (currentUser?.role?.name || 'ADMIN');
+  const currentUserRoleNames = getUserRoleNames(currentUser);
+  const currentUserRole = getHighestHierarchyRole(currentUserRoleNames.length > 0 ? currentUserRoleNames : ['ADMIN']);
 
   const {
     users,

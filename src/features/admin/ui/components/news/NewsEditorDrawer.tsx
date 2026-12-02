@@ -118,8 +118,6 @@ export const NewsEditorDrawer: React.FC<NewsEditorDrawerProps> = ({
   const isFemale = Boolean(values.isFemale);
   const reporterName = values.reporterName || '';
   const photographerName = values.photographerName || '';
-  const allowReactions = values.allowReactions;
-  const allowComments = values.allowComments;
   const sendNewsletter = values.sendNewsletter ?? false;
   const status = values.status;
   const publishedAt = values.publishedAt || '';
@@ -261,10 +259,6 @@ export const NewsEditorDrawer: React.FC<NewsEditorDrawerProps> = ({
             />
 
             <NewsEditorInteractivitySection
-              allowReactions={allowReactions}
-              setAllowReactions={(val) => setValue('allowReactions', val)}
-              allowComments={allowComments}
-              setAllowComments={(val) => setValue('allowComments', val)}
               sendNewsletter={sendNewsletter}
               setSendNewsletter={(val) => setValue('sendNewsletter', val)}
               newsletterSentAt={newsletterSentAt}

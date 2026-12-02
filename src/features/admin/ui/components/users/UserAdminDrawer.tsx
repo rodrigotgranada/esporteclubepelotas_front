@@ -18,12 +18,14 @@ import {
   ImageCropper,
   PasswordStrengthMeter,
   FormField,
+  Badge,
 } from '@/shared/ui/components';
 import { ConfirmModal } from '@/shared/ui/components/molecules/ConfirmModal';
 import { UserAdminData } from '@/features/admin/services/admin.service';
 import { useUserAdminDrawer } from '../../../hooks/users/useUserAdminDrawer';
 import { useAuthStore } from '@/store/useAuthStore';
-import { ADMIN_TEXTS, USER_STATUS_MAP, ROLE_HIERARCHY } from '../../../constants/admin.constants';
+import { ADMIN_TEXTS, USER_STATUS_MAP, getRoleHierarchyLevel, getHighestHierarchyRole } from '../../../constants/admin.constants';
+import { getUserRoleNames } from '../../../constants/admin-rbac.constants';
 import { USER_ADMIN_DRAWER_TEXTS } from './UserAdminDrawer.constants';
 import { Plus, Trash2, Sparkles, Copy } from 'lucide-react';
 
@@ -36,7 +38,8 @@ interface UserAdminDrawerProps {
 
 export const UserAdminDrawer = ({ isOpen, onClose, user, onSaveSuccess }: UserAdminDrawerProps) => {
   const { user: currentUser } = useAuthStore();
-  const currentUserRole: string = (typeof currentUser?.role === 'object' ? currentUser?.role?.name : currentUser?.role) || 'ADMIN';
+  const currentUserRoleNames = getUserRoleNames(currentUser);
+  const currentUserRole: string = getHighestHierarchyRole(currentUserRoleNames.length > 0 ? currentUserRoleNames : ['ADMIN']);
   const isSelf = !!(user && currentUser && (user.id === currentUser._id || user.id === (currentUser as any).id || (user as any)._id === currentUser._id));
 
   const {
@@ -68,7 +71,7 @@ export const UserAdminDrawer = ({ isOpen, onClose, user, onSaveSuccess }: UserAd
     formState: { errors },
   } = form;
 
-  const currentRole = watch('role');
+  const currentRoleIds = watch('roleIds') || [];
   const currentStatus = watch('status');
   const currentPassword = watch('password');
   const phones = watch('phones') || [];
@@ -284,47 +287,68 @@ export const UserAdminDrawer = ({ isOpen, onClose, user, onSaveSuccess }: UserAd
             </Accordion>
 
             <Accordion title={USER_ADMIN_DRAWER_TEXTS.SECTIONS.ACCESS_STATUS}>
-              <LayoutContainer className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <LayoutContainer className="flex flex-col gap-4 mb-4">
                 <LayoutContainer>
                   {(() => {
-                    const actorLevel = ROLE_HIERARCHY[currentUserRole?.toUpperCase()] || 0;
-                    const targetRoleName = availableRoles.find((r) => r._id === currentRole || r.name === currentRole)?.name || currentRole;
-                    const targetRoleLevel = ROLE_HIERARCHY[targetRoleName?.toUpperCase()] || 0;
-                    const canChangeRole = currentUserRole === 'OWNER' || (!user ? true : targetRoleLevel < actorLevel);
+                    const actorLevel = getRoleHierarchyLevel(currentUserRole);
+                    const selectedRoleNames = currentRoleIds.map(
+                      (rid) => availableRoles.find((r) => (r._id || r.id || r.name) === rid)?.name || rid,
+                    );
+                    const targetHighestLevel = Math.max(
+                      0,
+                      ...selectedRoleNames.map((n) => getRoleHierarchyLevel(n)),
+                    );
+                    const canChangeRole =
+                      currentUserRole === 'OWNER' || (!user ? true : targetHighestLevel < actorLevel);
 
                     return (
                       <FormField
                         label={USER_ADMIN_DRAWER_TEXTS.LABELS.ROLE}
-                        name="role"
-                        control={control}
-                        error={errors.role?.message}
+                        error={errors.roleIds?.message || errors.role?.message}
                         description={
                           isSelf
                             ? USER_ADMIN_DRAWER_TEXTS.LABELS.ROLE_SELF_DISABLED_HINT
                             : !canChangeRole
-                              ? 'Você não tem permissão para alterar o cargo deste usuário.'
+                              ? USER_ADMIN_DRAWER_TEXTS.LABELS.ROLE_NO_PERMISSION_HINT
                               : undefined
                         }
-                        render={({ field }) => (
-                          <Select
-                            value={field.value || ''}
-                            onChange={(e) => field.onChange(e.target.value)}
-                            disabled={isSelf || !canChangeRole}
-                            className="w-full"
-                          >
-                            {availableRoles.map((r: any) => {
-                              const roleLevel = ROLE_HIERARCHY[r.name?.toUpperCase()] || 0;
-                              const canAssign = currentUserRole === 'OWNER' || roleLevel < actorLevel;
-                              if (!canAssign) return null;
-                              return (
-                                <Option key={r._id || r.name} value={r._id || r.name}>
-                                  {r.label || r.name}
-                                </Option>
-                              );
-                            })}
-                          </Select>
-                        )}
-                      />
+                      >
+                        <LayoutContainer className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-1 p-3 rounded-xl border border-border bg-surface/60">
+                          {availableRoles.map((r: any) => {
+                            const roleKey = r._id || r.id || r.name;
+                            const roleLevel = getRoleHierarchyLevel(r.name);
+                            const isChecked = currentRoleIds.includes(roleKey);
+                            const canAssign = currentUserRole === 'OWNER' || roleLevel < actorLevel;
+                            if (!canAssign && !isChecked) return null;
+
+                            return (
+                              <LayoutContainer
+                                key={roleKey}
+                                className="flex items-center justify-between gap-2 p-2 rounded-lg border border-border/60 bg-background/50"
+                              >
+                                <Checkbox
+                                  id={`role-${roleKey}`}
+                                  label={r.label || r.name}
+                                  checked={isChecked}
+                                  disabled={isSelf || !canChangeRole || !canAssign}
+                                  onChange={(e) => {
+                                    const next = e.target.checked
+                                      ? Array.from(new Set([...currentRoleIds, roleKey]))
+                                      : currentRoleIds.filter((id) => id !== roleKey);
+                                    setValue('roleIds', next, { shouldValidate: true });
+                                    setValue('role', next[0] || '');
+                                  }}
+                                />
+                                {r.canAccessAdmin && (
+                                  <Badge variant="primary" size="sm" className="text-[10px] shrink-0">
+                                    {USER_ADMIN_DRAWER_TEXTS.LABELS.ROLE_ADMIN_BADGE}
+                                  </Badge>
+                                )}
+                              </LayoutContainer>
+                            );
+                          })}
+                        </LayoutContainer>
+                      </FormField>
                     );
                   })()}
                 </LayoutContainer>

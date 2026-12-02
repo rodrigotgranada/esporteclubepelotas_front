@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { LayoutContainer, Text, Title, Tabs, TabItem } from '@/shared/ui/components';
 import { SETTINGS_TEXTS } from '../../../constants/settings.constants';
+import { useSettingsFeature, SettingsTabId } from '../../../hooks/settings/useSettingsFeature';
 import { ThemesSettingsTab } from '../../components/settings/themes/ThemesSettingsTab';
 import { GeneralSettingsTab } from '../../components/settings/general/GeneralSettingsTab';
 import { SocialSettingsTab } from '../../components/settings/social/SocialSettingsTab';
@@ -10,29 +11,9 @@ import { ContactsSettingsTab } from '../../components/settings/contacts/Contacts
 import { StoreSettingsTab } from '../../components/settings/store/StoreSettingsTab';
 
 export const SettingsFeature = () => {
-  const [defaultTab, setDefaultTab] = useState<string>('LOGO');
-  const [isMounted, setIsMounted] = useState(false);
+  const { isMounted, defaultTab, allowedTabIds, handleTabChange } = useSettingsFeature();
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('tab')) {
-      params.delete('tab');
-      const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
-      window.history.replaceState(null, '', newUrl);
-    }
-
-    const savedTab = localStorage.getItem('ecp_settings_tab');
-    if (savedTab) {
-      setDefaultTab(savedTab);
-    }
-    setIsMounted(true);
-  }, []);
-
-  const handleTabChange = (tabId: string) => {
-    localStorage.setItem('ecp_settings_tab', tabId);
-  };
-
-  const tabs: TabItem[] = [
+  const allTabs: Array<TabItem & { id: SettingsTabId }> = [
     {
       id: 'LOGO',
       label: SETTINGS_TEXTS.TAB_LOGO,
@@ -79,6 +60,8 @@ export const SettingsFeature = () => {
       ),
     },
   ];
+
+  const tabs = allTabs.filter((tab) => allowedTabIds.includes(tab.id));
 
   if (!isMounted) return null;
 

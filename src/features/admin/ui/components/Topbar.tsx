@@ -5,14 +5,19 @@ import { LayoutContainer, Text, IconButton, isUnoptimizedImageUrl } from '@/shar
 import Image from 'next/image';
 import { TOPBAR_TEXTS } from './Topbar.constants';
 import { USER_ROLE_MAP } from '../../constants/admin.constants';
+import { getUserRoleObjects } from '../../constants/admin-rbac.constants';
 
 export const Topbar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
   const { user } = useAuthStore();
 
-  const roleData = user?.role as any;
-  const roleObj = typeof roleData === 'object' ? roleData : null;
-  const roleName = roleObj?.name || (typeof roleData === 'string' ? roleData : '');
-  const displayRole = roleObj?.label || (roleName ? (USER_ROLE_MAP[roleName as string] || roleName) : '');
+  const roleObjs = getUserRoleObjects(user);
+  const displayRole = roleObjs
+    .map((r) => {
+      const rName = (r.name || '').toUpperCase();
+      return r.label || (rName ? USER_ROLE_MAP[rName] || rName : '');
+    })
+    .filter(Boolean)
+    .join(' • ');
 
   return (
     <LayoutContainer as="header" className="h-16 bg-header/80 backdrop-blur-md border-b border-border flex items-center justify-between px-4 sm:px-8 sticky top-0 z-10">

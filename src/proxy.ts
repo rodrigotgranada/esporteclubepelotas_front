@@ -1,41 +1,103 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { resolveModuleSlugForPath } from '@/shared/constants/module-routes.constants';
+import { hasManagementAccessFromToken } from '@/shared/utils/proxy-auth';
 
-const ALLOWED_MANAGEMENT_ROLES = new Set(['ADMIN', 'OWNER', 'EDITOR']);
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7998';
 
-export function proxy(request: NextRequest) {
-  // Tornar a rota /gestao e todas as suas subrotas invisíveis para usuários não autenticados ou sem cargo administrativo/editorial
-  if (request.nextUrl.pathname.startsWith('/gestao')) {
+function fetchTagOptions(tag: string): RequestInit {
+  const hasOnDemandRevalidate = Boolean(process.env.REVALIDATE_SECRET);
+  return {
+    ...(hasOnDemandRevalidate
+      ? { next: { revalidate: 30, tags: [tag] } }
+      : { cache: 'no-store' }),
+    signal: AbortSignal.timeout(1500),
+  };
+}
+
+async function isPublicRouteModuleActive(pathname: string): Promise<boolean> {
+  const matchedSlug = resolveModuleSlugForPath(pathname);
+  if (!matchedSlug) return true;
+
+  const requiredSlugs =
+    matchedSlug === 'football' && pathname.startsWith('/elenco/')
+      ? ['football', 'female', 'youth']
+      : [matchedSlug];
+
+  try {
+    const res = await fetch(`${API_URL}/system-modules`, fetchTagOptions('system-modules'));
+    if (!res.ok) return true;
+
+    const modules = (await res.json()) as Array<{ slug?: string; isActive?: boolean; active?: boolean }>;
+    if (!Array.isArray(modules) || modules.length === 0) return true;
+
+    return requiredSlugs.some((targetSlug) => {
+      const mod = modules.find((m) => (m.slug || '').trim().toLowerCase() === targetSlug);
+      if (!mod) return true;
+      const active = mod.isActive ?? mod.active;
+      return active !== undefined ? Boolean(active) : true;
+    });
+  } catch {
+    return true;
+  }
+}
+
+async function resolveStoreRedirectUrl(): Promise<{ enabled: boolean; url: string | null }> {
+  try {
+    const [modulesRes, settingsRes] = await Promise.all([
+      fetch(`${API_URL}/system-modules`, fetchTagOptions('system-modules')),
+      fetch(`${API_URL}/settings`, fetchTagOptions('settings')),
+    ]);
+
+    if (modulesRes.ok) {
+      const modules = (await modulesRes.json()) as Array<{ slug?: string; isActive?: boolean; active?: boolean }>;
+      const storeMod = Array.isArray(modules)
+        ? modules.find((m) => (m.slug || '').trim().toLowerCase() === 'store')
+        : null;
+      if (storeMod && (storeMod.isActive ?? storeMod.active) === false) {
+        return { enabled: false, url: null };
+      }
+    }
+
+    if (!settingsRes.ok) {
+      return { enabled: false, url: null };
+    }
+    const settings = (await settingsRes.json()) as {
+      storeIsOnlineActive?: boolean;
+      storeExternalUrl?: string | null;
+    };
+    const rawUrl = (settings.storeExternalUrl || '').trim();
+    const isValidHttp = /^https?:\/\/.+/i.test(rawUrl);
+    if (!settings.storeIsOnlineActive || !isValidHttp) {
+      return { enabled: false, url: null };
+    }
+    return { enabled: true, url: rawUrl };
+  } catch {
+    return { enabled: false, url: null };
+  }
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Tornar a rota /gestao e todas as suas subrotas invisíveis para usuários não autenticados ou sem acesso ao painel
+  if (pathname.startsWith('/gestao')) {
     const accessToken = request.cookies.get('ecp_access_token')?.value;
 
-    if (!accessToken || accessToken.split('.').length !== 3) {
+    if (!hasManagementAccessFromToken(accessToken)) {
       request.nextUrl.pathname = '/404';
       return NextResponse.rewrite(request.nextUrl);
     }
-
-    try {
-      const payloadBase64 = accessToken.split('.')[1];
-      const payloadString = atob(payloadBase64.replace(/-/g, '+').replace(/_/g, '/'));
-      const payload = JSON.parse(payloadString);
-
-      // Valida expiração básica do token JWT
-      if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
-        request.nextUrl.pathname = '/404';
-        return NextResponse.rewrite(request.nextUrl);
-      }
-
-      if (payload.status === 'PENDING') {
-        request.nextUrl.pathname = '/404';
-        return NextResponse.rewrite(request.nextUrl);
-      }
-
-      const rawRole = payload.role?.name || payload.role || '';
-      const roleName = typeof rawRole === 'string' ? rawRole.toUpperCase() : '';
-      if (!ALLOWED_MANAGEMENT_ROLES.has(roleName)) {
-        request.nextUrl.pathname = '/404';
-        return NextResponse.rewrite(request.nextUrl);
-      }
-    } catch {
+  } else if (pathname === '/loja' || pathname.startsWith('/loja/')) {
+    const storeState = await resolveStoreRedirectUrl();
+    if (storeState.enabled && storeState.url) {
+      return NextResponse.redirect(storeState.url, 307);
+    }
+    request.nextUrl.pathname = '/404';
+    return NextResponse.rewrite(request.nextUrl);
+  } else {
+    const active = await isPublicRouteModuleActive(pathname);
+    if (!active) {
       request.nextUrl.pathname = '/404';
       return NextResponse.rewrite(request.nextUrl);
     }
@@ -45,5 +107,23 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/gestao/:path*'],
+  matcher: [
+    '/gestao/:path*',
+    '/feminino/:path*',
+    '/base/:path*',
+    '/elenco/:path*',
+    '/jogos/:path*',
+    '/noticias/:path*',
+    '/idolos/:path*',
+    '/historia/:path*',
+    '/estadio/:path*',
+    '/hino/:path*',
+    '/simbolos/:path*',
+    '/uniformes/:path*',
+    '/loja/:path*',
+    '/socio/:path*',
+    '/transparencia/:path*',
+    '/ingressos/:path*',
+    '/newsletter/:path*',
+  ],
 };

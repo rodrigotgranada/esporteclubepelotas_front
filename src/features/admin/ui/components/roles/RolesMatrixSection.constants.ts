@@ -76,14 +76,14 @@ export const ROLES_PERMISSIONS_DATA: RolePermissionRow[] = [
     notes: 'Criar, banir, verificar e redefinir senhas de torcedores e staff.',
   },
   {
-    resource: 'Moderação de Comentários & Denúncias',
-    category: 'Comunicação',
+    resource: 'Promoções & Banners do Portal',
+    category: 'Marketing & Comercial',
     owner: 'FULL',
     admin: 'FULL',
-    editor: 'PARTIAL',
+    editor: 'NONE',
     socio: 'NONE',
     user: 'NONE',
-    notes: 'Owner/Admin decidem falsos positivos e ocultam comentários ofensivos.',
+    notes: 'Gestão de artes promocionais e popups ativos na abertura do portal.',
   },
   {
     resource: 'Matérias, Notícias, Categorias & Vitrine',
@@ -146,14 +146,24 @@ export const ROLES_PERMISSIONS_DATA: RolePermissionRow[] = [
     notes: 'Sócio acessa seu próprio plano e carteirinha digital.',
   },
   {
-    resource: 'Comentários em Matérias & Denúncias',
+    resource: 'Enquetes da Torcida & Interação',
     category: 'Interação Pública',
     owner: 'FULL',
     admin: 'FULL',
     editor: 'FULL',
-    socio: 'FULL',
-    user: 'FULL',
-    notes: 'Torcedores logados e ativos podem comentar e denunciar infrações.',
+    socio: 'PARTIAL',
+    user: 'PARTIAL',
+    notes: 'Torcedores e sócios logados participam de enquetes oficiais abertas no portal.',
+  },
+  {
+    resource: 'Link da Loja Oficial (E-Commerce Externo)',
+    category: 'Marketing & Comercial',
+    owner: 'FULL',
+    admin: 'FULL',
+    editor: 'NONE',
+    socio: 'NONE',
+    user: 'NONE',
+    notes: 'Controle do botão/redirecionamento para a plataforma externa contratada pelo clube.',
   },
 ];
 
@@ -166,10 +176,10 @@ export const ROLE_USE_CASES: RoleUseCaseCard[] = [
     description:
       'Responsável legal e administrativo supremo pela plataforma do clube. Possui custódia de todas as permissões críticas do sistema.',
     examples: [
-      'Ativar e desativar módulos globais (ex: ligar ou desligar futebol feminino ou loja temporariamente).',
-      'Definir políticas de cargos e permissões de segurança.',
+      'Ativar e desativar módulos globais (ex: futebol feminino, base ou redirecionamento da loja).',
+      'Criar cargos personalizados, gerenciar grupos de permissões e definir acessos por módulo.',
       'Auditar o histórico de qualquer mutação crítica realizada por qualquer administrador.',
-      'Intervir diretamente em moderação de comentários denunciados.',
+      'Gerenciar configurações institucionais e créditos de desenvolvimento do rodapé.',
     ],
   },
   {
@@ -178,12 +188,12 @@ export const ROLE_USE_CASES: RoleUseCaseCard[] = [
     badge: 'Gestão Operacional',
     badgeVariant: 'primary',
     description:
-      'Braço executivo do clube para o dia a dia. Gerencia usuários, planos de sócios, parceiros e configurações visuais.',
+      'Braço executivo do clube para o dia a dia. Gerencia usuários, planos de sócios, parceiros, promoções e configurações visuais.',
     examples: [
-      'Aprovar ou banir cadastros de usuários e torcedores com comportamento suspeito.',
+      'Aprovar ou banir cadastros de usuários e atribuir múltiplos cargos setoriais.',
       'Cadastrar e organizar patrocinadores oficiais divididos por modalidades.',
-      'Moderar a fila de comentários denunciados (marcar como falso positivo ou ocultar).',
-      'Configurar dados institucionais da Boca do Lobo e redes sociais oficiais.',
+      'Gerenciar campanhas promocionais e popup de entrada do portal.',
+      'Configurar dados institucionais da Boca do Lobo, redes sociais e link da loja oficial.',
     ],
   },
   {
@@ -208,10 +218,10 @@ export const ROLE_USE_CASES: RoleUseCaseCard[] = [
     description:
       'Torcedor que apoia financeiramente o Pelotas mensalmente e possui status VIP na comunidade áureo-cerúlea.',
     examples: [
-      'Acessar o portal do associado, visualizar carteirinha digital e histórico de mensalidades.',
-      'Obter desconto exclusivo em produtos oficiais na Loja Alcateia.',
-      'Comentar em matérias de notícias exibindo badge oficial de Sócio ao lado do nome.',
-      'Denunciar comentários ofensivos ou spam para a moderação intervir.',
+      'Acessar a área do associado, acompanhar situação cadastral e planos vigentes.',
+      'Votar nas enquetes oficiais do portal com conta verificada.',
+      'Receber boletins exclusivos via newsletter oficial do clube.',
+      'Acessar rapidamente o portal de ingressos e o link da loja oficial.',
     ],
   },
   {
@@ -220,12 +230,12 @@ export const ROLE_USE_CASES: RoleUseCaseCard[] = [
     badge: 'Público Geral',
     badgeVariant: 'default',
     description:
-      'Torcedor que criou sua conta no portal para acompanhar as novidades e interagir com outros pelotenses.',
+      'Torcedor que criou sua conta no portal para acompanhar as novidades e participar das enquetes oficiais.',
     examples: [
-      'Personalizar seu perfil de torcedor com avatar e dados de contato.',
-      'Comentar nas reportagens e matérias com o e-mail verificado.',
-      'Denunciar comentários ofensivos que violem as diretrizes éticas da Boca do Lobo.',
-      'Acessar links de transmissão de jogos e catálogo da Loja Alcateia.',
+      'Personalizar seu perfil de torcedor com avatar, preferências e dados de contato.',
+      'Participar das enquetes oficiais da torcida.',
+      'Assinar a newsletter oficial e acompanhar jogos ao vivo no portal.',
+      'Acessar links oficiais de ingressos, planos de sócios e loja contratada.',
     ],
   },
 ];

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import {
   LayoutContainer,
   Title,
@@ -53,21 +54,7 @@ export const PublicMatchLiveFeature: React.FC<PublicMatchLiveFeatureProps> = ({ 
   }
 
   if (!match) {
-    return (
-      <LayoutContainer className="max-w-6xl mx-auto px-4 py-16 text-center space-y-4">
-        <Title level="h2" className="text-2xl font-bold text-text-primary">
-          Partida não encontrada
-        </Title>
-        <Text className="text-sm text-text-muted">
-          Não localizamos nenhuma cobertura ao vivo para esta partida.
-        </Text>
-        <Link href="/jogos">
-          <Button variant="outline" size="sm" className="mt-2">
-            {PUBLIC_LIVE.BACK_TO_MATCHES}
-          </Button>
-        </Link>
-      </LayoutContainer>
-    );
+    notFound();
   }
 
   const isPelotasHome = match.homeAway === 'HOME';

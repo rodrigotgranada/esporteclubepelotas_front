@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { notFound as triggerNotFound } from 'next/navigation';
 import {
   ArrowLeft,
   Trophy,
@@ -115,24 +116,7 @@ export const IdolDetailFeature: React.FC<IdolDetailFeatureProps> = ({ slug }) =>
   }
 
   if (notFound || !idol) {
-    return (
-      <LayoutContainer className="w-full min-w-0 max-w-xl mx-auto px-4 sm:px-6 py-24 flex flex-col items-center text-center gap-4">
-        <LayoutContainer className="p-4 rounded-3xl bg-surface border border-border text-text-muted mb-2">
-          <Trophy className="w-12 h-12 opacity-50" />
-        </LayoutContainer>
-        <Title level="h2" className="text-2xl font-black text-text-primary">
-          Ídolo não encontrado
-        </Title>
-        <Text as="p" className="text-text-secondary text-sm">
-          A página do ídolo que você procura não foi encontrada no Memorial da Boca do Lobo.
-        </Text>
-        <Link href="/idolos" className="mt-4">
-          <Button variant="primary" leftIcon={<ArrowLeft className="w-4 h-4" />} className="font-bold">
-            {texts.BTN_BACK}
-          </Button>
-        </Link>
-      </LayoutContainer>
-    );
+    triggerNotFound();
   }
 
   return (

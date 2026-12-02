@@ -6,7 +6,8 @@
     "dev": "next dev --port 7999",
     "build": "next build",
     "start": "next start --port 7999",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "jest"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

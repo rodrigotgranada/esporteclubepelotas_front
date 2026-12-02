@@ -1,6 +1,8 @@
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { NewsDetailFeature } from '@/features/news/ui/pages/NewsDetailFeature';
 import { fetchArticleServer, buildNewsJsonLd } from '@/features/news/utils/news-seo.utils';
+import { fetchModuleStatusMapServer } from '@/shared/utils/module-guard.server';
 
 interface Props {
   params: Promise<{
@@ -55,7 +57,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NoticiaSlugPage({ params }: Props) {
   const { slug } = await params;
-  const article = await fetchArticleServer(slug);
+  const [article, moduleMap] = await Promise.all([
+    fetchArticleServer(slug),
+    fetchModuleStatusMapServer(),
+  ]);
+
+  if (moduleMap) {
+    if (
+      moduleMap.get('news') === false ||
+      !article ||
+      (article.isFemale && moduleMap.get('female') === false) ||
+      (article.isYouth && moduleMap.get('youth') === false)
+    ) {
+      notFound();
+    }
+  }
+
   const jsonLd = article ? buildNewsJsonLd(article, DEFAULT_SITE_URL) : null;
 
   return (

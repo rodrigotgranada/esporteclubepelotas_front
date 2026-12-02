@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import { Trophy, ChevronLeft, ChevronRight, AlertCircle, ArrowLeft } from 'lucide-react';
+import { notFound } from 'next/navigation';
+import { Trophy, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   LayoutContainer,
   Title,
@@ -33,24 +33,7 @@ export const IdolsFeature: React.FC = () => {
 
   // If module is disabled in System Modules
   if (!isLoading && !isModuleActive) {
-    return (
-      <LayoutContainer className="w-full min-w-0 max-w-4xl mx-auto px-4 sm:px-6 py-20 flex flex-col items-center text-center gap-4 animate-in fade-in duration-300">
-        <LayoutContainer className="p-5 rounded-3xl bg-surface border border-border shadow-xs text-text-muted mb-2">
-          <AlertCircle className="w-12 h-12 text-primary" />
-        </LayoutContainer>
-        <Title level="h2" className="text-2xl font-black text-text-primary">
-          {IDOLS_CONSTANTS.MODULE_DISABLED.TITLE}
-        </Title>
-        <Text as="p" className="text-text-secondary text-sm max-w-md leading-relaxed">
-          {IDOLS_CONSTANTS.MODULE_DISABLED.DESC}
-        </Text>
-        <Link href="/" className="mt-4">
-          <Button variant="primary" leftIcon={<ArrowLeft className="w-4 h-4" />} className="font-bold">
-            {IDOLS_CONSTANTS.MODULE_DISABLED.BTN_HOME}
-          </Button>
-        </Link>
-      </LayoutContainer>
-    );
+    notFound();
   }
 
   return (

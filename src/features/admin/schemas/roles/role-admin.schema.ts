@@ -13,6 +13,7 @@ export const roleAdminSchema = z.object({
     .max(80, 'O nome deve ter no máximo 80 caracteres.'),
   description: z.string().trim().max(200, 'A descrição deve ter no máximo 200 caracteres.').optional(),
   permissions: z.array(z.string()),
+  canAccessAdmin: z.boolean().optional(),
 });
 
 export type RoleAdminFormData = z.infer<typeof roleAdminSchema>;

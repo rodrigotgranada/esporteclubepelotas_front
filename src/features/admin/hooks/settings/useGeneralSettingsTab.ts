@@ -17,12 +17,12 @@ import {
   generalSettingsSchema,
   GeneralSettingsFormData,
 } from '../../schemas/settings/general-settings.schema';
+import { getUserRoleNames } from '../../constants/admin-rbac.constants';
 
 export const useGeneralSettingsTab = () => {
   const { settings, setSettings } = useSettingsStore();
   const { user } = useAuthStore();
-  const rawRole = typeof user?.role === 'string' ? user.role : user?.role?.name || '';
-  const isOwner = rawRole.toUpperCase() === 'OWNER';
+  const isOwner = getUserRoleNames(user).includes('OWNER');
   const isFetching = false;
   const [fileToUpload, setFileToUpload] = useState<File | null>(null);
 

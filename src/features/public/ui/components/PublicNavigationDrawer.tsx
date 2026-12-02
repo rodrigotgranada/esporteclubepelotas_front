@@ -10,7 +10,6 @@ import {
   Title,
   Badge,
   Button,
-  ShieldPlaceholder,
   isUnoptimizedImageUrl,
 } from '@/shared/ui/components';
 import {
@@ -48,10 +47,12 @@ export const PublicNavigationDrawer: React.FC<PublicNavigationDrawerProps> = ({
     user,
     settings,
     membershipLink,
+    storeLink,
     drawerSearch,
     modules: {
       idols: idolsActive,
       football: footballActive,
+      matches: matchesActive,
       youth: youthActive,
       female: femaleActive,
       stadium: stadiumActive,
@@ -66,6 +67,16 @@ export const PublicNavigationDrawer: React.FC<PublicNavigationDrawerProps> = ({
     },
     handleLogout,
   } = usePublicNavigationDrawer(isOpen, onClose);
+
+  const hasAnyClubModule =
+    stadiumActive ||
+    idolsActive ||
+    historyActive ||
+    anthemActive ||
+    symbolsActive ||
+    kitsActive ||
+    storeActive ||
+    transparencyActive;
 
   if (!isOpen || !mounted) return null;
 
@@ -208,55 +219,47 @@ export const PublicNavigationDrawer: React.FC<PublicNavigationDrawerProps> = ({
             )}
 
             {/* 3. Navigation Section: Futebol & Temporada */}
-            <LayoutContainer className="flex flex-col gap-2">
-              <Text className="text-[11px] font-extrabold text-text-secondary uppercase tracking-wider px-1">
-                {PUBLIC_DRAWER_TEXTS.SECTION_FOOTBALL}
-              </Text>
+            {(footballActive || matchesActive) && (
+              <LayoutContainer className="flex flex-col gap-2">
+                <Text className="text-[11px] font-extrabold text-text-secondary uppercase tracking-wider px-1">
+                  {PUBLIC_DRAWER_TEXTS.SECTION_FOOTBALL}
+                </Text>
 
-              <LayoutContainer className="grid grid-cols-2 gap-2">
-                {footballActive ? (
-                  <Link
-                    href="/elenco"
-                    onClick={onClose}
-                    className="p-3.5 rounded-xl bg-surface/70 hover:bg-surface border border-border/80 hover:border-primary/50 flex flex-col gap-2 transition-all group"
-                  >
-                    <LayoutContainer className="flex items-center justify-between">
-                      <Trophy className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                      <ChevronRight className="w-3.5 h-3.5 text-text-secondary/60 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                    </LayoutContainer>
-                    <Text as="span" className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors">
-                      {PUBLIC_DRAWER_TEXTS.LINK_SQUAD}
-                    </Text>
-                  </Link>
-                ) : (
-                  <LayoutContainer className="p-3.5 rounded-xl bg-surface/50 border border-border/70 flex flex-col gap-2 opacity-85 hover:opacity-100 transition-opacity">
-                    <LayoutContainer className="flex items-center justify-between">
-                      <Trophy className="w-4 h-4 text-primary" />
-                      <Badge variant="default" size="sm" className="text-[9px] py-0 px-1.5 font-medium">
-                        {PUBLIC_DRAWER_TEXTS.BADGE_COMING_SOON}
-                      </Badge>
-                    </LayoutContainer>
-                    <Text as="span" className="text-xs font-bold text-text-primary">
-                      {PUBLIC_DRAWER_TEXTS.LINK_SQUAD}
-                    </Text>
-                  </LayoutContainer>
-                )}
+                <LayoutContainer className="grid grid-cols-2 gap-2">
+                  {footballActive && (
+                    <Link
+                      href="/elenco"
+                      onClick={onClose}
+                      className="p-3.5 rounded-xl bg-surface/70 hover:bg-surface border border-border/80 hover:border-primary/50 flex flex-col gap-2 transition-all group"
+                    >
+                      <LayoutContainer className="flex items-center justify-between">
+                        <Trophy className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                        <ChevronRight className="w-3.5 h-3.5 text-text-secondary/60 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                      </LayoutContainer>
+                      <Text as="span" className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors">
+                        {PUBLIC_DRAWER_TEXTS.LINK_SQUAD}
+                      </Text>
+                    </Link>
+                  )}
 
-                <Link
-                  href="/jogos"
-                  onClick={onClose}
-                  className="p-3.5 rounded-xl bg-surface/70 hover:bg-surface border border-border/80 hover:border-primary/50 flex flex-col gap-2 transition-all group"
-                >
-                  <LayoutContainer className="flex items-center justify-between">
-                    <CalendarDays className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                    <ChevronRight className="w-3.5 h-3.5 text-text-secondary/60 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                  </LayoutContainer>
-                  <Text as="span" className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors">
-                    {PUBLIC_DRAWER_TEXTS.LINK_MATCHES}
-                  </Text>
-                </Link>
+                  {matchesActive && (
+                    <Link
+                      href="/jogos"
+                      onClick={onClose}
+                      className="p-3.5 rounded-xl bg-surface/70 hover:bg-surface border border-border/80 hover:border-primary/50 flex flex-col gap-2 transition-all group"
+                    >
+                      <LayoutContainer className="flex items-center justify-between">
+                        <CalendarDays className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                        <ChevronRight className="w-3.5 h-3.5 text-text-secondary/60 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                      </LayoutContainer>
+                      <Text as="span" className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors">
+                        {PUBLIC_DRAWER_TEXTS.LINK_MATCHES}
+                      </Text>
+                    </Link>
+                  )}
+                </LayoutContainer>
               </LayoutContainer>
-            </LayoutContainer>
+            )}
 
             {/* 4. Navigation Section: Base */}
             {youthActive && (
@@ -337,10 +340,11 @@ export const PublicNavigationDrawer: React.FC<PublicNavigationDrawerProps> = ({
             )}
 
             {/* 6. Navigation Section: O Clube & Memória */}
-            <LayoutContainer className="flex flex-col gap-2">
-              <Text className="text-[11px] font-extrabold text-text-secondary uppercase tracking-wider px-1">
-                {PUBLIC_DRAWER_TEXTS.SECTION_CLUB}
-              </Text>
+            {hasAnyClubModule && (
+              <LayoutContainer className="flex flex-col gap-2">
+                <Text className="text-[11px] font-extrabold text-text-secondary uppercase tracking-wider px-1">
+                  {PUBLIC_DRAWER_TEXTS.SECTION_CLUB}
+                </Text>
 
               <LayoutContainer className="flex flex-col gap-2">
                 {/* Boca do Lobo Patrimônio */}
@@ -454,9 +458,11 @@ export const PublicNavigationDrawer: React.FC<PublicNavigationDrawerProps> = ({
                     </Link>
                   )}
 
-                  {storeActive && (
+                  {storeActive && storeLink.url && (
                     <Link
-                      href="/loja"
+                      href={storeLink.url}
+                      target={storeLink.target}
+                      rel={storeLink.rel}
                       onClick={onClose}
                       className="p-3 rounded-xl bg-surface/70 hover:bg-surface border border-border/80 hover:border-primary/50 flex items-center justify-between transition-all group"
                     >
@@ -488,6 +494,7 @@ export const PublicNavigationDrawer: React.FC<PublicNavigationDrawerProps> = ({
                 </LayoutContainer>
               </LayoutContainer>
             </LayoutContainer>
+            )}
           </LayoutContainer>
 
           {/* Bottom Footer of Drawer (User Session / Auth) */}

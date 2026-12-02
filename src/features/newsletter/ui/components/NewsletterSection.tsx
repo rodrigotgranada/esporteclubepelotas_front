@@ -4,15 +4,20 @@ import React from 'react';
 import { Mail, CheckCircle2 } from 'lucide-react';
 import { LayoutContainer, Title, Text, Input, Button, Spinner } from '@/shared/ui/components';
 import { useSettingsStore } from '@/store/useSettingsStore';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 import { NEWSLETTER_TEXTS } from '../../constants/newsletter.constants';
 import { useNewsletterSubscribe } from '../../hooks/useNewsletterSubscribe';
 
 export function NewsletterSection() {
   const { settings } = useSettingsStore();
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
   const { email, setEmail, name, setName, isSubmitting, isSuccess, handleSubmit } = useNewsletterSubscribe();
 
-  // REGRA: Se a newsletter estiver desativada pelo Admin, não renderiza
-  if (settings && settings.newsletterIsActive === false) {
+  // REGRA: Se a newsletter estiver desativada pelo Admin ou módulo inativo, não renderiza
+  if (
+    (settings && settings.newsletterIsActive === false) ||
+    (isModulesLoaded && !isModuleActive('newsletter'))
+  ) {
     return null;
   }
 

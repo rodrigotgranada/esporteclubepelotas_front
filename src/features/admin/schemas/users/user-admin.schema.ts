@@ -41,10 +41,10 @@ export const userAdminSchema = z
       .string({ required_error: 'A data de nascimento é obrigatória.' })
       .trim()
       .min(1, 'A data de nascimento é obrigatória.'),
-    role: z
-      .string({ required_error: 'Selecione o cargo do usuário.' })
-      .trim()
-      .min(1, 'Selecione o cargo do usuário.'),
+    role: z.string().trim().optional(),
+    roleIds: z
+      .array(z.string())
+      .min(1, 'Selecione ao menos um cargo para o usuário.'),
     status: z.enum(['ACTIVE', 'PENDING', 'BLOCKED', 'INACTIVE'] as const),
     phones: z.array(userPhoneSchema).optional(),
     addresses: z.array(userAddressSchema).optional(),

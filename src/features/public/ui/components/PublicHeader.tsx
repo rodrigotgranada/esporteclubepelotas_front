@@ -12,6 +12,7 @@ import { useHeaderSearch, GlobalSearchInputBar, GlobalSearchResults, GLOBAL_SEAR
 import { PUBLIC_HEADER_TEXTS } from './PublicHeader.constants';
 import { PublicNavigationDrawer } from './PublicNavigationDrawer';
 import { HeaderReadingProgressBar } from './HeaderReadingProgressBar';
+import { hasAdminPanelAccess } from '@/features/admin/constants/admin-rbac.constants';
 
 export const PublicHeader = () => {
   const { user, logout } = useAuthStore();
@@ -20,7 +21,12 @@ export const PublicHeader = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const headerSearch = useHeaderSearch();
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const headerSearch = useHeaderSearch({
+    containerRef: searchContainerRef,
+    inputRef: searchInputRef,
+  });
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -46,7 +52,7 @@ export const PublicHeader = () => {
     <>
       <LayoutContainer
         as="header"
-        ref={headerSearch.containerRef}
+        ref={searchContainerRef}
         className="sticky top-0 z-40 w-full bg-header/95 backdrop-blur-md border-b border-header-border transition-colors duration-200 relative"
       >
         <LayoutContainer className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 relative flex items-center justify-between">
@@ -95,7 +101,7 @@ export const PublicHeader = () => {
                   value={headerSearch.query}
                   onChange={headerSearch.handleChange}
                   onClear={headerSearch.handleClear}
-                  inputRef={headerSearch.inputRef}
+                  inputRef={searchInputRef}
                   className="w-48 lg:w-72 xl:w-96"
                 />
               </LayoutContainer>
@@ -162,9 +168,7 @@ export const PublicHeader = () => {
                         <User size={16} /> {PUBLIC_HEADER_TEXTS.MENU_PROFILE}
                       </LayoutContainer>
                     </Link>
-                    {['ADMIN', 'OWNER', 'EDITOR'].includes(
-                      typeof user.role === 'string' ? user.role : user.role?.name || '',
-                    ) && (
+                    {hasAdminPanelAccess(user) && (
                         <Link href="/gestao" onClick={() => setIsDropdownOpen(false)}>
                           <LayoutContainer className="px-4 py-3 hover:bg-background flex items-center gap-3 text-sm text-text-secondary hover:text-primary transition-colors">
                             <Settings size={16} /> {PUBLIC_HEADER_TEXTS.MENU_ADMIN}

@@ -1,11 +1,19 @@
 import React from 'react';
 import { PublicLayout } from '@/features/public/ui/layouts/PublicLayout';
+import { ModuleGuard } from '@/shared/ui/components';
+import { assertModuleActiveServer } from '@/shared/utils/module-guard.server';
 
-export default function JogosLayout({
+export default async function JogosLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <PublicLayout>{children}</PublicLayout>;
+  await assertModuleActiveServer('matches');
+  return (
+    <PublicLayout>
+      <ModuleGuard moduleSlug="matches" moduleName="Campeonatos & Jogos">
+        {children}
+      </ModuleGuard>
+    </PublicLayout>
+  );
 }
-
