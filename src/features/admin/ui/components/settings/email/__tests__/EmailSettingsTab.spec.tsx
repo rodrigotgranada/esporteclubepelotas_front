@@ -9,6 +9,16 @@ jest.mock('@/shared/api/email-settings.api', () => ({
     getSettings: jest.fn(),
     updateSettings: jest.fn(),
     sendTestEmail: jest.fn(),
+    getDeliveryLogs: jest.fn().mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      limit: 8,
+      totalPages: 1,
+      totalSent: 0,
+      totalFailed: 0,
+      totalMocked: 0,
+    }),
   },
 }));
 

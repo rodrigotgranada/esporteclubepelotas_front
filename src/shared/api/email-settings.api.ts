@@ -3,6 +3,29 @@ import { api } from '@/services/api';
 export type EmailProviderType = 'MOCK' | 'RESEND' | 'SMTP';
 export type SmtpPresetType = 'MICROSOFT_365' | 'GMAIL' | 'CUSTOM';
 export type SmtpSecurityMode = 'STARTTLS' | 'SSL_TLS' | 'NONE';
+export type EmailDeliveryStatus = 'SENT' | 'FAILED' | 'MOCKED';
+
+export interface EmailDeliveryLogItem {
+  id: string;
+  templateType: string | null;
+  recipientMasked: string;
+  subject: string;
+  provider: EmailProviderType;
+  status: EmailDeliveryStatus;
+  errorMessage?: string | null;
+  createdAt: string;
+}
+
+export interface EmailDeliveryLogsResponse {
+  items: EmailDeliveryLogItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  totalSent: number;
+  totalFailed: number;
+  totalMocked: number;
+}
 
 export interface EmailSettingsResponse {
   isConfigured?: boolean;
@@ -53,6 +76,24 @@ export const emailSettingsApi = {
   sendTestEmail: async (targetEmail: string): Promise<{ message: string }> => {
     const response = await api.post<{ message: string }>('/admin/email-settings/test', {
       targetEmail,
+    });
+    return response.data;
+  },
+
+  getDeliveryLogs: async (params?: {
+    page?: number;
+    limit?: number;
+    status?: EmailDeliveryStatus | 'ALL';
+  }): Promise<EmailDeliveryLogsResponse> => {
+    const query: Record<string, string | number> = {
+      page: params?.page ?? 1,
+      limit: params?.limit ?? 10,
+    };
+    if (params?.status && params.status !== 'ALL') {
+      query.status = params.status;
+    }
+    const response = await api.get<EmailDeliveryLogsResponse>('/admin/email-settings/logs', {
+      params: query,
     });
     return response.data;
   },

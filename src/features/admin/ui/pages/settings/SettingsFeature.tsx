@@ -10,6 +10,7 @@ import { SocialSettingsTab } from '../../components/settings/social/SocialSettin
 import { ContactsSettingsTab } from '../../components/settings/contacts/ContactsSettingsTab';
 import { StoreSettingsTab } from '../../components/settings/store/StoreSettingsTab';
 import { EmailSettingsTab } from '../../components/settings/email/EmailSettingsTab';
+import { EmailTemplatesTab } from '../../components/settings/email/EmailTemplatesTab';
 
 export const SettingsFeature = () => {
   const { isMounted, defaultTab, allowedTabIds, handleTabChange } = useSettingsFeature();
@@ -66,6 +67,15 @@ export const SettingsFeature = () => {
       content: (
         <LayoutContainer>
           <EmailSettingsTab />
+        </LayoutContainer>
+      ),
+    },
+    {
+      id: 'EMAIL_TEMPLATES',
+      label: SETTINGS_TEXTS.TAB_EMAIL_TEMPLATES,
+      content: (
+        <LayoutContainer>
+          <EmailTemplatesTab />
         </LayoutContainer>
       ),
     },

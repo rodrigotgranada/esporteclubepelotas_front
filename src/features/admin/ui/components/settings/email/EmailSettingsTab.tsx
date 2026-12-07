@@ -18,6 +18,7 @@ import {
 import { Mail, Save, Send, ShieldCheck, Info, Trash2, AlertTriangle } from 'lucide-react';
 import { EMAIL_SETTINGS_TEXTS } from './EmailSettingsTab.constants';
 import { useEmailSettingsTab } from '@/features/admin/hooks/settings/useEmailSettingsTab';
+import { EmailDeliveryLogsPanel } from './EmailDeliveryLogsPanel';
 import {
   EmailProviderType,
   SmtpPresetType,
@@ -40,6 +41,7 @@ export const EmailSettingsTab = () => {
     clearSmtpPassword,
     testTargetEmail,
     testError,
+    logsRefreshSignal,
     handleProviderChange,
     handleSmtpPresetChange,
     handleClearResendKey,
@@ -424,6 +426,9 @@ export const EmailSettingsTab = () => {
           </Button>
         </LayoutContainer>
       </LayoutContainer>
+
+      {/* Histórico Recente de Disparos (Passo 2) */}
+      <EmailDeliveryLogsPanel refreshSignal={logsRefreshSignal} />
     </LayoutContainer>
   );
 };

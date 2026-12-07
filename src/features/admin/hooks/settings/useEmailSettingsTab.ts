@@ -33,6 +33,7 @@ export const useEmailSettingsTab = () => {
   const [maskedResendKey, setMaskedResendKey] = useState<string | null>(null);
   const [testTargetEmail, setTestTargetEmail] = useState('');
   const [testError, setTestError] = useState<string | null>(null);
+  const [logsRefreshSignal, setLogsRefreshSignal] = useState(0);
 
   const form = useForm<EmailSettingsFormData>({
     resolver: zodResolver(emailSettingsSchema),
@@ -199,6 +200,7 @@ export const useEmailSettingsTab = () => {
       toast.error(msg);
     } finally {
       setIsTesting(false);
+      setLogsRefreshSignal((prev) => prev + 1);
     }
   };
 
@@ -225,6 +227,7 @@ export const useEmailSettingsTab = () => {
     clearSmtpPassword,
     testTargetEmail,
     testError,
+    logsRefreshSignal,
     handleProviderChange,
     handleSmtpPresetChange,
     handleClearResendKey,
