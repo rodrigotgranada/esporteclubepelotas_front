@@ -1,0 +1,59 @@
+import { api } from '@/services/api';
+
+export type EmailProviderType = 'MOCK' | 'RESEND' | 'SMTP';
+export type SmtpPresetType = 'MICROSOFT_365' | 'GMAIL' | 'CUSTOM';
+export type SmtpSecurityMode = 'STARTTLS' | 'SSL_TLS' | 'NONE';
+
+export interface EmailSettingsResponse {
+  isConfigured?: boolean;
+  configured?: boolean;
+  usingEnvFallback: boolean;
+  provider: EmailProviderType;
+  fromName: string;
+  fromEmail: string;
+  replyToEmail?: string | null;
+  hasResendApiKey: boolean;
+  resendApiKeyMasked?: string | null;
+  smtpPreset: SmtpPresetType;
+  smtpHost?: string | null;
+  smtpPort: number;
+  smtpSecurity: SmtpSecurityMode;
+  smtpUsername?: string | null;
+  hasSmtpPassword: boolean;
+  updatedAt?: string;
+}
+
+export interface UpdateEmailSettingsPayload {
+  provider: EmailProviderType;
+  fromName: string;
+  fromEmail: string;
+  replyToEmail?: string;
+  resendApiKey?: string;
+  clearResendApiKey?: boolean;
+  smtpPreset?: SmtpPresetType;
+  smtpHost?: string;
+  smtpPort?: number;
+  smtpSecurity?: SmtpSecurityMode;
+  smtpUsername?: string;
+  smtpPassword?: string;
+  clearSmtpPassword?: boolean;
+}
+
+export const emailSettingsApi = {
+  getSettings: async (): Promise<EmailSettingsResponse> => {
+    const response = await api.get<EmailSettingsResponse>('/admin/email-settings');
+    return response.data;
+  },
+
+  updateSettings: async (payload: UpdateEmailSettingsPayload): Promise<EmailSettingsResponse> => {
+    const response = await api.put<EmailSettingsResponse>('/admin/email-settings', payload);
+    return response.data;
+  },
+
+  sendTestEmail: async (targetEmail: string): Promise<{ message: string }> => {
+    const response = await api.post<{ message: string }>('/admin/email-settings/test', {
+      targetEmail,
+    });
+    return response.data;
+  },
+};

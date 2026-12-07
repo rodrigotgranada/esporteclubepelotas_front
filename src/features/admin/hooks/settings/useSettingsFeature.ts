@@ -2,12 +2,16 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
-import { hasModulePermissionForUser } from '../../constants/admin-rbac.constants';
+import { getUserRoleNames, hasModulePermissionForUser } from '../../constants/admin-rbac.constants';
 
-export type SettingsTabId = 'LOGO' | 'THEME' | 'SOCIAL' | 'CONTACTS' | 'STORE';
+export type SettingsTabId = 'LOGO' | 'THEME' | 'SOCIAL' | 'CONTACTS' | 'STORE' | 'EMAIL';
 
 export const useSettingsFeature = () => {
   const { user } = useAuthStore();
+  const isOwner = useMemo(
+    () => getUserRoleNames(user).includes('OWNER'),
+    [user],
+  );
   const canManageGlobalSettings = useMemo(
     () => hasModulePermissionForUser(user, 'settings'),
     [user],
@@ -25,8 +29,11 @@ export const useSettingsFeature = () => {
     if (canManageStore) {
       ids.push('STORE');
     }
+    if (isOwner) {
+      ids.push('EMAIL');
+    }
     return ids;
-  }, [canManageGlobalSettings, canManageStore]);
+  }, [canManageGlobalSettings, canManageStore, isOwner]);
 
   const fallbackTab: SettingsTabId = allowedTabIds[0] || 'STORE';
   const [defaultTab, setDefaultTab] = useState<SettingsTabId>(fallbackTab);

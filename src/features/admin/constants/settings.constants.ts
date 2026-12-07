@@ -6,6 +6,7 @@ export const SETTINGS_TEXTS = {
   TAB_SOCIAL: 'Redes Sociais',
   TAB_CONTACTS: 'Contatos & Estádio',
   TAB_STORE: 'Loja Oficial',
+  TAB_EMAIL: 'E-mail & Disparos',
   THEMES: {
     LOADING: 'Carregando campanhas...',
     LIST_DESC: 'Cadastre e gerencie as campanhas sazonais do clube (Outubro Rosa, Novembro Azul, etc.) com cálculo automático de cores e agendamento de vigência.',
