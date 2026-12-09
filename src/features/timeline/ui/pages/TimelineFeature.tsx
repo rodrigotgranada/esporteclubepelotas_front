@@ -216,12 +216,12 @@ export const TimelineFeature: React.FC = () => {
                         }
                       }}
                       title={`Ir para o ano ${event.year}`}
-                      className={`absolute z-20 flex items-center justify-center rounded-full font-black text-xs sm:text-sm tracking-wider shadow-lg transition-transform hover:scale-110 cursor-pointer left-6 lg:left-1/2 -translate-x-1/2 select-none ${
+                      className={`absolute z-20 flex items-center justify-center rounded-full font-black text-xs sm:text-sm tracking-wider shadow-lg transition-all duration-200 hover:scale-110 cursor-pointer left-6 lg:left-1/2 -translate-x-1/2 select-none ${
                         event.isHighlighted
                           ? 'w-12 h-12 sm:w-14 sm:h-14 bg-primary text-blue-950 ring-4 ring-primary/30 font-black'
                           : activeYear === event.year
-                          ? 'w-11 h-11 sm:w-13 sm:h-13 bg-primary text-blue-950 ring-4 ring-primary/40 font-black'
-                          : 'w-10 h-10 sm:w-12 sm:h-12 bg-surface border-2 border-primary text-primary ring-2 ring-primary/20'
+                          ? 'w-11 h-11 sm:w-13 sm:h-13 bg-surface border-2 border-primary text-primary ring-4 ring-primary/40 scale-105 font-black'
+                          : 'w-10 h-10 sm:w-12 sm:h-12 bg-surface border-2 border-primary/70 text-primary ring-2 ring-primary/15'
                       }`}
                     >
                       <Text as="span">{event.year}</Text>
