@@ -86,6 +86,8 @@ describe('PromotionSplashModal', () => {
     });
 
     expect(screen.getByAltText('Campanha Botão').closest('a')).toBeNull();
+    expect(screen.queryByText(PROMOTIONS_MODAL_TEXTS.BADGE)).not.toBeInTheDocument();
+    expect(screen.queryByText(PROMOTIONS_MODAL_TEXTS.CLOSE_BUTTON)).not.toBeInTheDocument();
     const ctaButton = screen.getByRole('button', { name: /Garantir Manto/i });
     expect(ctaButton.closest('a')).toHaveAttribute('href', 'https://loja.ecpelotas.com.br');
   });

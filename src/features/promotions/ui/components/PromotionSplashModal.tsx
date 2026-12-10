@@ -2,14 +2,13 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ExternalLink, Sparkles, ArrowRight } from 'lucide-react';
+import { ExternalLink, ArrowRight } from 'lucide-react';
 import {
   Modal,
   LayoutContainer,
   SafeImage,
   Title,
   Button,
-  Badge,
 } from '@/shared/ui/components';
 import { usePromotionModal } from '../../hooks/usePromotionModal';
 import { PROMOTIONS_MODAL_TEXTS } from '../../constants/promotions.constants';
@@ -60,7 +59,7 @@ export const PromotionSplashModal: React.FC = () => {
       height={800}
       className={
         hasActionFooter
-          ? 'w-full h-auto max-h-[65vh] object-contain mx-auto block'
+          ? 'w-auto h-auto max-w-[90vw] md:max-w-3xl max-h-[68vh] object-contain mx-auto block'
           : 'w-auto h-auto max-w-[92vw] md:max-w-3xl max-h-[82vh] object-contain mx-auto block'
       }
       fallbackSrc="/images/pelotas-logo.png"
@@ -71,7 +70,7 @@ export const PromotionSplashModal: React.FC = () => {
     <LayoutContainer
       className={
         hasActionFooter
-          ? 'relative w-full bg-background/95 overflow-hidden'
+          ? 'relative overflow-hidden bg-black/20'
           : 'relative overflow-hidden rounded-2xl shadow-2xl border border-white/15 bg-black/30'
       }
     >
@@ -90,41 +89,26 @@ export const PromotionSplashModal: React.FC = () => {
       onClose={handleClose}
       closeButtonPosition="viewport"
       backdropClassName="bg-black/75 backdrop-blur-md"
-      floating={!hasActionFooter}
-      size="xl"
+      floating
       noPadding
     >
       {!hasActionFooter ? (
         artworkSection
       ) : (
-        <LayoutContainer className="flex flex-col overflow-hidden rounded-2xl bg-surface border border-primary/30 shadow-2xl">
+        <LayoutContainer className="flex flex-col overflow-hidden rounded-2xl bg-surface border border-primary/30 shadow-2xl w-fit max-w-[92vw] mx-auto">
           {artworkSection}
 
-          <LayoutContainer className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border-t border-border/60">
-            <LayoutContainer className="flex flex-col gap-1.5">
-              <Badge
-                variant="primary"
-                size="sm"
-                className="w-fit inline-flex items-center gap-1.5 font-bold"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                {PROMOTIONS_MODAL_TEXTS.BADGE}
-              </Badge>
-              <Title
-                level="h3"
-                className="text-lg sm:text-xl font-black text-text-primary leading-tight"
-              >
-                {promotion.title}
-              </Title>
-            </LayoutContainer>
+          <LayoutContainer className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border-t border-border/60">
+            <Title
+              level="h3"
+              className="text-base sm:text-lg font-black text-text-primary leading-tight"
+            >
+              {promotion.title}
+            </Title>
 
-            <LayoutContainer className="flex items-center justify-end gap-2.5 shrink-0">
-              <Button type="button" variant="ghost" size="sm" onClick={handleClose}>
-                {PROMOTIONS_MODAL_TEXTS.CLOSE_BUTTON}
-              </Button>
-
-              {promotion.targetUrl &&
-                renderTargetLink(
+            {promotion.targetUrl && (
+              <LayoutContainer className="flex items-center justify-end shrink-0">
+                {renderTargetLink(
                   <Button
                     type="button"
                     variant="primary"
@@ -141,7 +125,8 @@ export const PromotionSplashModal: React.FC = () => {
                     {ctaLabel}
                   </Button>,
                 )}
-            </LayoutContainer>
+              </LayoutContainer>
+            )}
           </LayoutContainer>
         </LayoutContainer>
       )}
