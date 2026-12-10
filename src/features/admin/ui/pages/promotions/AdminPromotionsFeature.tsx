@@ -124,6 +124,18 @@ export const AdminPromotionsFeature: React.FC = () => {
                       {ADMIN_PROMOTIONS_TEXTS.NO_LINK}
                     </Text>
                   )}
+                  <LayoutContainer className="flex flex-wrap gap-1.5 pt-0.5">
+                    <Badge variant="default" size="sm">
+                      {promo.clickMode === 'FULL_IMAGE'
+                        ? ADMIN_PROMOTIONS_TEXTS.MODE_BADGE_FULL_IMAGE
+                        : ADMIN_PROMOTIONS_TEXTS.MODE_BADGE_BUTTON}
+                    </Badge>
+                    {promo.clickMode === 'FULL_IMAGE' && promo.showButton === false && (
+                      <Badge variant="warning" size="sm">
+                        {ADMIN_PROMOTIONS_TEXTS.MODE_BADGE_NO_BUTTON}
+                      </Badge>
+                    )}
+                  </LayoutContainer>
                 </LayoutContainer>
 
                 <LayoutContainer className="flex flex-col gap-3 pt-3 border-t border-border">

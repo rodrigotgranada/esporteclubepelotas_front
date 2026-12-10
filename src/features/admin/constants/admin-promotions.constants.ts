@@ -16,6 +16,9 @@ export const ADMIN_PROMOTIONS_TEXTS = {
   BTN_DELETE: 'Excluir',
   NO_LINK: 'Sem link de redirecionamento',
   DEFAULT_CTA_PREVIEW: 'Botão padrão: Saiba mais',
+  MODE_BADGE_BUTTON: 'Clique no botão',
+  MODE_BADGE_FULL_IMAGE: 'Clique na imagem inteira',
+  MODE_BADGE_NO_BUTTON: 'Sem botão inferior',
 
   DRAWER: {
     TITLE_CREATE: 'Nova Promoção',
@@ -30,6 +33,13 @@ export const ADMIN_PROMOTIONS_TEXTS = {
     HINT_TARGET_URL: 'Informe uma URL completa (https://...) ou rota interna (/socios, /ingressos).',
     LABEL_BUTTON_LABEL: 'Texto do Botão (Opcional)',
     PLACEHOLDER_BUTTON_LABEL: 'Ex: Quero ser Sócio',
+    LABEL_CLICK_MODE: 'Comportamento do Clique no Banner',
+    CLICK_MODE_BUTTON_LABEL: 'Somente no botão',
+    CLICK_MODE_BUTTON_DESC: 'Exibe o rodapé com botão de ação; clicar na foto não redireciona.',
+    CLICK_MODE_FULL_IMAGE_LABEL: 'Clique em toda a imagem',
+    CLICK_MODE_FULL_IMAGE_DESC: 'Clicar em qualquer ponto da arte leva o torcedor ao link de destino.',
+    LABEL_SHOW_BUTTON: 'Exibir barra e botão abaixo da imagem',
+    DESC_SHOW_BUTTON: 'Desligue para exibir somente a arte centralizada sobre o fundo desfocado, sem botão inferior.',
     LABEL_IS_ACTIVE: 'Ativar imediatamente no Portal',
     DESC_IS_ACTIVE: 'Se habilitado, esta arte será exibida ao abrir o portal e desativará a promoção anterior.',
     BUTTON_CANCEL: 'Cancelar',

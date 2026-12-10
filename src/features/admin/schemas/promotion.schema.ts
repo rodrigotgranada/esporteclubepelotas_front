@@ -21,6 +21,8 @@ export const promotionSchema = z.object({
     .trim()
     .max(80, 'O texto do botão deve ter no máximo 80 caracteres.')
     .optional(),
+  clickMode: z.enum(['BUTTON_ONLY', 'FULL_IMAGE']),
+  showButton: z.boolean(),
   isActive: z.boolean(),
 });
 

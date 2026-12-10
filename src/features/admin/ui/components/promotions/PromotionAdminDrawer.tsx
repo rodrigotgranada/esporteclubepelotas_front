@@ -10,6 +10,7 @@ import {
   Form,
   Input,
   Button,
+  Radio,
   Switch,
   Spinner,
   FormField,
@@ -36,9 +37,12 @@ export const PromotionAdminDrawer: React.FC<PromotionAdminDrawerProps> = ({
   const {
     form,
     previewUrl,
+    clickMode,
+    showButton,
     isLoadingDetails,
     isSaving,
     savingLabel,
+    handleClickModeChange,
     handleCropSave,
     handleImageRemove,
     onSubmit,
@@ -106,13 +110,60 @@ export const PromotionAdminDrawer: React.FC<PromotionAdminDrawerProps> = ({
             />
           </FormField>
 
-          <FormField label={texts.LABEL_BUTTON_LABEL} error={errors.buttonLabel?.message}>
-            <Input
-              {...register('buttonLabel')}
-              placeholder={texts.PLACEHOLDER_BUTTON_LABEL}
-              disabled={isSaving}
-            />
-          </FormField>
+          <LayoutContainer className="flex flex-col gap-2.5">
+            <Text as="span" className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+              {texts.LABEL_CLICK_MODE}
+            </Text>
+            <LayoutContainer className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Radio
+                name="promotion-click-mode"
+                card
+                checked={clickMode === 'BUTTON_ONLY'}
+                onChange={() => handleClickModeChange('BUTTON_ONLY')}
+                disabled={isSaving}
+                label={texts.CLICK_MODE_BUTTON_LABEL}
+                description={texts.CLICK_MODE_BUTTON_DESC}
+              />
+              <Radio
+                name="promotion-click-mode"
+                card
+                checked={clickMode === 'FULL_IMAGE'}
+                onChange={() => handleClickModeChange('FULL_IMAGE')}
+                disabled={isSaving}
+                label={texts.CLICK_MODE_FULL_IMAGE_LABEL}
+                description={texts.CLICK_MODE_FULL_IMAGE_DESC}
+              />
+            </LayoutContainer>
+          </LayoutContainer>
+
+          {clickMode === 'FULL_IMAGE' && (
+            <LayoutContainer className="p-4 rounded-xl border border-border bg-surface/60">
+              <Controller
+                name="showButton"
+                control={control}
+                render={({ field }) => (
+                  <Switch
+                    id="promotion-show-button"
+                    label={texts.LABEL_SHOW_BUTTON}
+                    description={texts.DESC_SHOW_BUTTON}
+                    checked={Boolean(field.value)}
+                    onChange={(checked) => field.onChange(checked)}
+                    disabled={isSaving}
+                  />
+                )}
+              />
+            </LayoutContainer>
+          )}
+
+          {(clickMode === 'BUTTON_ONLY' || showButton) && (
+            <FormField label={texts.LABEL_BUTTON_LABEL} error={errors.buttonLabel?.message}>
+              <Input
+                {...register('buttonLabel')}
+                placeholder={texts.PLACEHOLDER_BUTTON_LABEL}
+                disabled={isSaving}
+              />
+            </FormField>
+          )}
 
           <LayoutContainer className="p-4 rounded-xl border border-border bg-surface/60">
             <Controller

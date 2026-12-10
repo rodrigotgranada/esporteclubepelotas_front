@@ -1,3 +1,5 @@
+export type PromotionClickMode = 'BUTTON_ONLY' | 'FULL_IMAGE';
+
 export interface PromotionItem {
   id: string;
   _id?: string;
@@ -5,6 +7,8 @@ export interface PromotionItem {
   imageUrl: string;
   targetUrl?: string | null;
   buttonLabel?: string | null;
+  clickMode?: PromotionClickMode;
+  showButton?: boolean;
   isActive: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -15,6 +19,8 @@ export interface CreatePromotionPayload {
   imageUrl: string;
   targetUrl?: string | null;
   buttonLabel?: string | null;
+  clickMode: PromotionClickMode;
+  showButton: boolean;
   isActive?: boolean;
 }
 

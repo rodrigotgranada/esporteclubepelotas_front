@@ -68,6 +68,11 @@ export function usePromotionModal() {
     setIsOpen(false);
   }, [promotion]);
 
+  const clickMode = promotion?.clickMode === 'FULL_IMAGE' ? 'FULL_IMAGE' : 'BUTTON_ONLY';
+  const showButton = clickMode === 'BUTTON_ONLY' ? true : promotion?.showButton !== false;
+  const isImageClickable = Boolean(clickMode === 'FULL_IMAGE' && promotion?.targetUrl);
+  const hasActionFooter = Boolean(showButton);
+
   const isExternalLink = Boolean(
     promotion?.targetUrl &&
       (promotion.targetUrl.startsWith('http://') || promotion.targetUrl.startsWith('https://')),
@@ -77,6 +82,8 @@ export function usePromotionModal() {
     promotion,
     isOpen: Boolean(isOpen && promotion && !isRestrictedRoute),
     isExternalLink,
+    isImageClickable,
+    hasActionFooter,
     handleClose,
   };
 }

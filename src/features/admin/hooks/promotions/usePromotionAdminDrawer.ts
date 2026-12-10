@@ -7,7 +7,10 @@ import toast from 'react-hot-toast';
 import { adminPromotionsService } from '../../services/admin-promotions.service';
 import { promotionSchema, PromotionFormData } from '../../schemas/promotion.schema';
 import { ADMIN_PROMOTIONS_TEXTS } from '../../constants/admin-promotions.constants';
-import { CreatePromotionPayload } from '@/features/promotions/types/promotions.types';
+import {
+  CreatePromotionPayload,
+  PromotionClickMode,
+} from '@/features/promotions/types/promotions.types';
 import {
   useTransactionalSave,
   verifyUploadedUrl,
@@ -43,6 +46,8 @@ export const usePromotionAdminDrawer = ({
       imageUrl: '',
       targetUrl: '',
       buttonLabel: '',
+      clickMode: 'BUTTON_ONLY',
+      showButton: true,
       isActive: true,
     },
   });
@@ -53,6 +58,8 @@ export const usePromotionAdminDrawer = ({
       imageUrl: '',
       targetUrl: '',
       buttonLabel: '',
+      clickMode: 'BUTTON_ONLY',
+      showButton: true,
       isActive: true,
     });
     setImageFile(null);
@@ -73,11 +80,14 @@ export const usePromotionAdminDrawer = ({
       adminPromotionsService
         .getPromotionById(promotionId)
         .then((promo) => {
+          const mode: PromotionClickMode = promo.clickMode === 'FULL_IMAGE' ? 'FULL_IMAGE' : 'BUTTON_ONLY';
           form.reset({
             title: promo.title || '',
             imageUrl: promo.imageUrl || '',
             targetUrl: promo.targetUrl || '',
             buttonLabel: promo.buttonLabel || '',
+            clickMode: mode,
+            showButton: mode === 'BUTTON_ONLY' ? true : promo.showButton !== false,
             isActive: Boolean(promo.isActive),
           });
           setPreviewUrl(promo.imageUrl || null);
@@ -133,11 +143,15 @@ export const usePromotionAdminDrawer = ({
       },
       saveToDb: async (uploadResult) => {
         const finalImageUrl = uploadResult?.uploadedUrl || existingPublicUrl;
+        const clickMode = data.clickMode;
+        const showButton = clickMode === 'BUTTON_ONLY' ? true : Boolean(data.showButton);
         const payload: CreatePromotionPayload = {
           title: data.title.trim(),
           imageUrl: finalImageUrl,
           targetUrl: data.targetUrl?.trim() || null,
-          buttonLabel: data.buttonLabel?.trim() || null,
+          buttonLabel: showButton ? data.buttonLabel?.trim() || null : null,
+          clickMode,
+          showButton,
           isActive: Boolean(data.isActive),
         };
 
@@ -161,12 +175,28 @@ export const usePromotionAdminDrawer = ({
     });
   });
 
+  const clickMode = form.watch('clickMode');
+  const showButton = form.watch('showButton');
+
+  const handleClickModeChange = useCallback(
+    (nextMode: PromotionClickMode) => {
+      form.setValue('clickMode', nextMode, { shouldDirty: true, shouldValidate: true });
+      if (nextMode === 'BUTTON_ONLY') {
+        form.setValue('showButton', true, { shouldDirty: true });
+      }
+    },
+    [form],
+  );
+
   return {
     form,
     previewUrl,
+    clickMode,
+    showButton,
     isLoadingDetails,
     isSaving,
     savingLabel,
+    handleClickModeChange,
     handleCropSave,
     handleImageRemove,
     onSubmit,
