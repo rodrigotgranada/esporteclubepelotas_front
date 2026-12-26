@@ -12,7 +12,8 @@ describe('club-seo.utils', () => {
       clubName: 'Esporte Clube Pelotas',
       clubLogoUrl: '/uploads/settings/escudo.png',
       stadiumName: 'Estádio Boca do Lobo',
-      stadiumAddress: 'Av. Bento Gonçalves, 1500',
+      stadiumAddress: 'Av. Bento Gonçalves, CEP 96015-140',
+      contactPhones: [{ label: 'Secretaria', number: '(53) 3305-1908' }],
       socialLinks: [
         { platform: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/ecpelotas/' },
         { platform: 'x', label: 'X', url: 'javascript:alert(1)' },
@@ -26,11 +27,15 @@ describe('club-seo.utils', () => {
     expect(schema.alternateName).toContain('Pelotas Futebol');
     expect(schema.alternateName).toContain('EC Pelotas');
     expect(schema.logo.url).toMatch(/\/uploads\/settings\/escudo\.png$/);
+    expect(schema.address.postalCode).toBe('96015-140');
     expect(schema.sameAs).toEqual([
       'https://www.instagram.com/ecpelotas/',
       'https://pt.wikipedia.org/wiki/Esporte_Clube_Pelotas',
     ]);
     expect(schema.homeLocation?.name).toBe('Estádio Boca do Lobo');
+    expect(schema.homeLocation?.telephone).toBe('+55 (53) 3305-1908');
+    expect(schema.homeLocation?.priceRange).toBe('$$');
+    expect(schema.homeLocation?.image).toContain('https://ecpelotas.com.br/hero-bg.jpg');
   });
 
   it('falls back to /icons/icon-512x512.png and builds WebSite schema cleanly', () => {

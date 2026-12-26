@@ -3,6 +3,24 @@ import { resolveMediaUrl } from './media-url.utils';
 
 const DEFAULT_SITE_URL = 'https://esporteclubepelotas.com.br';
 const WIKIPEDIA_EC_PELOTAS_URL = 'https://pt.wikipedia.org/wiki/Esporte_Clube_Pelotas';
+const DEFAULT_POSTAL_CODE = '96015-140';
+const DEFAULT_TELEPHONE = '+55 53 3305-1908';
+
+function extractPostalCode(address?: string | null): string {
+  if (!address) return DEFAULT_POSTAL_CODE;
+  const match = address.match(/(\d{5})-?(\d{3})/);
+  return match ? `${match[1]}-${match[2]}` : DEFAULT_POSTAL_CODE;
+}
+
+function resolveTelephone(settings: Settings | null): string {
+  const firstPhone = settings?.contactPhones?.find((item) => item?.number?.trim())?.number?.trim();
+  if (!firstPhone) return DEFAULT_TELEPHONE;
+  const digits = firstPhone.replace(/\D/g, '');
+  if (digits.length === 10 || digits.length === 11) {
+    return `+55 ${firstPhone}`;
+  }
+  return firstPhone;
+}
 
 export function getSiteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
@@ -50,6 +68,16 @@ export function buildSportsTeamJsonLd(settings: Settings | null, siteUrl: string
 
   const stadiumName = settings?.stadiumName?.trim();
   const stadiumAddress = settings?.stadiumAddress?.trim();
+  const postalCode = extractPostalCode(stadiumAddress);
+  const telephone = resolveTelephone(settings);
+  const postalAddress = {
+    '@type': 'PostalAddress',
+    ...(stadiumAddress ? { streetAddress: stadiumAddress } : {}),
+    addressLocality: 'Pelotas',
+    addressRegion: 'RS',
+    postalCode,
+    addressCountry: 'BR',
+  };
 
   return {
     '@context': 'https://schema.org',
@@ -66,29 +94,16 @@ export function buildSportsTeamJsonLd(settings: Settings | null, siteUrl: string
       height: 512,
     },
     sameAs: collectOfficialSocialUrls(settings),
-    address: {
-      '@type': 'PostalAddress',
-      ...(stadiumAddress ? { streetAddress: stadiumAddress } : {}),
-      addressLocality: 'Pelotas',
-      addressRegion: 'RS',
-      addressCountry: 'BR',
-    },
+    address: postalAddress,
     ...(stadiumName
       ? {
           homeLocation: {
             '@type': 'StadiumOrArena',
             name: stadiumName,
-            ...(stadiumAddress
-              ? {
-                  address: {
-                    '@type': 'PostalAddress',
-                    streetAddress: stadiumAddress,
-                    addressLocality: 'Pelotas',
-                    addressRegion: 'RS',
-                    addressCountry: 'BR',
-                  },
-                }
-              : {}),
+            image: [`${base}/hero-bg.jpg`, logoUrl],
+            telephone,
+            priceRange: '$$',
+            address: postalAddress,
           },
         }
       : {}),
