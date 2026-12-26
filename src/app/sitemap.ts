@@ -43,7 +43,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route === '/' ? 1 : 0.7,
   }));
 
-  const [newsRes, idolsRes] = await Promise.all([
+  const anyFootballActive = isActive('football') || isActive('female') || isActive('youth');
+
+  const [newsRes, idolsRes, athletesRes] = await Promise.all([
     isActive('news')
       ? fetchPublicServerJson<{
           data?: Array<{
@@ -60,6 +62,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           '/idols?limit=50',
           300,
         )
+      : Promise.resolve(null),
+    anyFootballActive
+      ? fetchPublicServerJson<{
+          data?: Array<{
+            slug?: string;
+            athleteType?: string;
+            gender?: string;
+          }>;
+        }>('/athletes?limit=100', 300)
       : Promise.resolve(null),
   ]);
 
@@ -88,6 +99,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${SITE_URL}/idolos/${idol.slug}`,
         lastModified: idol.updatedAt ? new Date(idol.updatedAt) : now,
         changeFrequency: 'monthly',
+        priority: 0.6,
+      });
+    });
+  }
+
+  if (athletesRes?.data) {
+    athletesRes.data.forEach((athlete) => {
+      if (!athlete.slug) return;
+      const scopeSlug =
+        athlete.athleteType === 'YOUTH'
+          ? 'youth'
+          : athlete.gender === 'FEMALE'
+            ? 'female'
+            : 'football';
+      if (!isActive(scopeSlug)) return;
+      entries.push({
+        url: `${SITE_URL}/elenco/${athlete.slug}`,
+        lastModified: now,
+        changeFrequency: 'weekly',
         priority: 0.6,
       });
     });
