@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import {
   CalendarClock,
   Clock,
@@ -18,7 +17,9 @@ import {
   Button,
   Badge,
   Spinner,
-  ConfirmModal, isUnoptimizedImageUrl,
+  ConfirmModal,
+  SafeImage,
+  DEFAULT_NEWS_COVER,
 } from '@/shared/ui/components';
 import { ADMIN_NEWS_TEXTS } from '../../../constants/admin-news.constants';
 import { useAdminScheduled } from '../../../hooks/news/useAdminScheduled';
@@ -174,12 +175,13 @@ export const AdminScheduledTab: React.FC<AdminScheduledTabProps> = ({
                   {/* Cover Thumbnail */}
                   <LayoutContainer className="relative w-full sm:w-44 h-28 rounded-xl overflow-hidden bg-surface border border-border shrink-0 shadow-inner">
                     {article.coverImage ? (
-                      <Image
+                      <SafeImage
                         src={article.coverImage}
                         alt={article.title}
                         fill
+                        fallbackSrc={DEFAULT_NEWS_COVER}
                         className="object-cover"
-                        sizes="(max-width: 640px) 100vw, 176px" unoptimized={isUnoptimizedImageUrl(article.coverImage)}
+                        sizes="(max-width: 640px) 100vw, 176px"
                       />
                     ) : (
                       <LayoutContainer className="w-full h-full flex items-center justify-center text-text-muted bg-surface/80">

@@ -2,10 +2,9 @@
 
 import React, { useState, startTransition, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
-import { LayoutContainer, Button, IconButton, SafeImage, isUnoptimizedImageUrl } from '@/shared/ui/components';
+import { LayoutContainer, Button, IconButton, SafeImage, UserAvatar, isUnoptimizedImageUrl } from '@/shared/ui/components';
 import { Menu, User, Settings, LogOut, Search } from 'lucide-react';
 import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
 import { isPublicAuthActive } from '@/shared/utils';
@@ -145,20 +144,13 @@ export const PublicHeader = () => {
                   aria-label={PUBLIC_HEADER_TEXTS.MENU_PROFILE}
                 >
                   <LayoutContainer className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface border-2 border-primary overflow-hidden relative shadow-sm">
-                    {user.avatarUrl ? (
-                      <Image
-                        src={user.avatarUrl}
-                        alt="Avatar"
-                        fill
-                        sizes="36px"
-                        unoptimized={isUnoptimizedImageUrl(user.avatarUrl)}
-                        className="object-cover"
-                      />
-                    ) : (
-                      <LayoutContainer className="w-full h-full flex items-center justify-center text-primary font-bold text-xs sm:text-sm">
-                        {user.firstName[0]}
-                      </LayoutContainer>
-                    )}
+                    <UserAvatar
+                      src={user.avatarUrl}
+                      alt="Avatar"
+                      fallbackInitials={user.firstName?.[0] || 'U'}
+                      sizes="36px"
+                      className="text-primary font-bold text-xs sm:text-sm"
+                    />
                   </LayoutContainer>
                 </button>
 

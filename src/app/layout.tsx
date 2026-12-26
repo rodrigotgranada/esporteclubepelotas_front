@@ -10,10 +10,11 @@ import { PwaInstallPrompt } from '@/features/pwa';
 import { CookieConsentBanner } from '@/features/privacy';
 import { PromotionSplashModal } from '@/features/promotions';
 import { fetchPublicServerJson } from '@/shared/utils/seo-fetch';
+import { resolveMediaUrl } from '@/shared/utils/media-url.utils';
 import type { Settings } from '@/store/useSettingsStore';
 
 const getLayoutSettings = cache(async () => {
-  return fetchPublicServerJson<Settings>('/settings', 60, 3000);
+  return fetchPublicServerJson<Settings>('/settings', 60, 3000, ['settings']);
 });
 
 const geistSans = Geist({
@@ -29,7 +30,8 @@ const geistMono = Geist_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getLayoutSettings();
   if (data) {
-    const logoUrl = typeof data.clubLogoUrl === 'string' && data.clubLogoUrl.trim() ? data.clubLogoUrl.trim() : null;
+    const rawLogoUrl = typeof data.clubLogoUrl === 'string' && data.clubLogoUrl.trim() ? data.clubLogoUrl.trim() : null;
+    const logoUrl = rawLogoUrl ? resolveMediaUrl(rawLogoUrl) : null;
     const icons = logoUrl
       ? logoUrl.startsWith('data:')
         ? { icon: logoUrl }

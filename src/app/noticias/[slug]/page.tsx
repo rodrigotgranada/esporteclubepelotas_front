@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { NewsDetailFeature } from '@/features/news/ui/pages/NewsDetailFeature';
 import { fetchArticleServer, buildNewsJsonLd } from '@/features/news/utils/news-seo.utils';
 import { fetchModuleStatusMapServer } from '@/shared/utils/module-guard.server';
+import { resolveMediaUrl } from '@/shared/utils/media-url.utils';
 
 interface Props {
   params: Promise<{
@@ -26,7 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${article.title} | E.C. Pelotas`;
   const description = article.summary || article.subtitle || `Leia a matéria completa no portal oficial do Lobo.`;
   const articleUrl = `${DEFAULT_SITE_URL}/noticias/${article.slug}`;
-  const images = article.coverImage ? [{ url: article.coverImage, alt: article.title }] : [];
+  const coverUrl = resolveMediaUrl(article.coverImage);
+  const images = coverUrl ? [{ url: coverUrl, alt: article.title }] : [];
 
   return {
     title,
@@ -50,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title: article.title,
       description,
-      images: article.coverImage ? [article.coverImage] : [],
+      images: coverUrl ? [coverUrl] : [],
     },
   };
 }

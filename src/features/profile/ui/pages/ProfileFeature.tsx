@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
+import { resolveLoginPath } from '@/shared/utils/auth-routes';
 import { LayoutContainer, Title, Text, Button } from '@/shared/ui/components';
 import { useRouter } from 'next/navigation';
 import { User, ShieldCheck, MapPin, Settings, AlertCircle } from 'lucide-react';
@@ -16,6 +18,7 @@ type TabId = 'personal' | 'security' | 'address' | 'preferences' | 'changes';
 
 export const ProfileFeature = () => {
   const { user } = useAuthStore();
+  const publicAuthEnabled = useSettingsStore((state) => state.settings?.publicAuthEnabled);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabId>('personal');
   const [isMounted, setIsMounted] = useState(false);
@@ -27,7 +30,7 @@ export const ProfileFeature = () => {
   useEffect(() => {
     if (isMounted) {
       if (!user) {
-        router.push('/login');
+        router.push(resolveLoginPath({ publicAuthEnabled }));
       } else if (user.mustChangePassword) {
         router.push('/change-temporary-password');
       }

@@ -61,7 +61,20 @@ const defaultUserValues: UserAdminFormData = {
 
 export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => void, onSaveSuccess: () => void) => {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!avatarFile) {
+      setAvatarPreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(avatarFile);
+    setAvatarPreviewUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [avatarFile]);
 
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
@@ -483,6 +496,7 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
   return {
     form,
     avatarFile,
+    avatarPreviewUrl,
     setAvatarFile,
     isLoading,
     handleSubmit,

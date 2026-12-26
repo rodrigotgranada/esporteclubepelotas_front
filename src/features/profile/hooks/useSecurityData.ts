@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
+import { resolveLoginPath } from '@/shared/utils/auth-routes';
 import { deleteAccount, requestProfileChange, updatePassword, confirmFirebasePhone } from '@/services/profile.service';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
@@ -7,6 +9,7 @@ import { PROFILE_TEXTS } from '@/features/profile/constants';
 
 export const useSecurityData = () => {
   const { user, logout } = useAuthStore();
+  const publicAuthEnabled = useSettingsStore((state) => state.settings?.publicAuthEnabled);
   const router = useRouter();
   
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -22,7 +25,7 @@ export const useSecurityData = () => {
       await deleteAccount(password);
       setIsDeleteModalOpen(false);
       logout();
-      router.push('/login');
+      router.push(resolveLoginPath({ publicAuthEnabled }));
     } catch (error) {
       console.error('Failed to delete account:', error);
       toast.error((error as any)?.response?.data?.message || PROFILE_TEXTS.TOAST_DELETE_ACCOUNT_ERROR);

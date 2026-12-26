@@ -140,6 +140,7 @@ export const GlobalSearchResults: React.FC<GlobalSearchResultsProps> = ({
                 alt={item.title}
                 fill
                 sizes="40px"
+                fallbackSrc="/images/pelotas-logo.png"
                 className="object-cover"
               />
             </LayoutContainer>

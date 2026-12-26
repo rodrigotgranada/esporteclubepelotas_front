@@ -78,7 +78,7 @@ export const GeneralSettingsTab = () => {
               type="file"
               ref={fileInputRef}
               onChange={handleFileChange}
-              accept="image/png, image/jpeg, image/webp, image/svg+xml"
+              accept="image/png, image/jpeg, image/webp"
             />
           </LayoutContainer>
           <LayoutContainer className="w-32 h-32 rounded-full bg-surface border-4 border-primary overflow-hidden relative shadow-xl group">
@@ -138,6 +138,7 @@ export const GeneralSettingsTab = () => {
                         alt={`Escudo Histórico ${idx + 1}`}
                         fill
                         sizes="48px"
+                        fallbackSrc="/images/pelotas-logo.png"
                         className="object-contain p-1"
                       />
                     </LayoutContainer>

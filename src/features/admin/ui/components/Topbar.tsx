@@ -1,8 +1,7 @@
 import React from 'react';
 import { Bell, Menu } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
-import { LayoutContainer, Text, IconButton, isUnoptimizedImageUrl } from '@/shared/ui/components';
-import Image from 'next/image';
+import { LayoutContainer, Text, IconButton, UserAvatar } from '@/shared/ui/components';
 import { TOPBAR_TEXTS } from './Topbar.constants';
 import { USER_ROLE_MAP } from '../../constants/admin.constants';
 import { getUserRoleObjects } from '../../constants/admin-rbac.constants';
@@ -47,13 +46,13 @@ export const Topbar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
             </Text>
           </LayoutContainer>
           <LayoutContainer className="w-10 h-10 rounded-full bg-surface border-2 border-primary overflow-hidden relative">
-            {user?.avatarUrl ? (
-              <Image src={user.avatarUrl} alt="Avatar" fill sizes="40px" className="object-cover" unoptimized={isUnoptimizedImageUrl(user.avatarUrl)} />
-            ) : (
-              <LayoutContainer className="w-full h-full flex items-center justify-center text-primary font-bold">
-                {user?.firstName?.[0]}
-              </LayoutContainer>
-            )}
+            <UserAvatar
+              src={user?.avatarUrl}
+              alt="Avatar"
+              fallbackInitials={`${user?.firstName?.[0] || ''}${user?.lastName?.[0] || ''}` || 'U'}
+              sizes="40px"
+              className="text-primary font-bold"
+            />
           </LayoutContainer>
         </LayoutContainer>
       </LayoutContainer>

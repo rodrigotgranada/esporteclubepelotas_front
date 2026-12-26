@@ -197,7 +197,7 @@ export const AdminSymbolDrawer: React.FC<AdminSymbolDrawerProps> = ({
                   <input
                     ref={imageInputRef}
                     type="file"
-                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    accept="image/png,image/jpeg,image/webp"
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                       const file = e.target.files?.[0];
                       if (file) handleSelectImageFile(file);

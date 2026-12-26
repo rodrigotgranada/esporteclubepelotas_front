@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useRef } from 'react';
-import Image from 'next/image';
 import {
   Images,
   Plus,
@@ -13,7 +12,9 @@ import {
   Text,
   Button,
   Badge,
-  CropModal, isUnoptimizedImageUrl,
+  CropModal,
+  SafeImage,
+  DEFAULT_NEWS_COVER,
 } from '@/shared/ui/components';
 import { ADMIN_NEWS_TEXTS } from '../../../constants/admin-news.constants';
 
@@ -101,10 +102,11 @@ export const NewsEditorGallerySection: React.FC<NewsEditorGallerySectionProps> =
               key={`exist-${idx}`}
               className="relative aspect-square rounded-xl overflow-hidden border border-border group bg-drawer shadow-xs"
             >
-              <Image
+              <SafeImage
                 src={url}
-                alt={`Foto galeria ${idx + 1}`} unoptimized={isUnoptimizedImageUrl(url)}
+                alt={`Foto galeria ${idx + 1}`}
                 fill
+                fallbackSrc={DEFAULT_NEWS_COVER}
                 sizes="(max-width: 640px) 50vw, 25vw"
                 className="object-cover transition-transform group-hover:scale-105"
               />
@@ -139,10 +141,11 @@ export const NewsEditorGallerySection: React.FC<NewsEditorGallerySectionProps> =
               key={`preview-${idx}`}
               className="relative aspect-square rounded-xl overflow-hidden border-2 border-primary/50 group bg-drawer shadow-xs"
             >
-              <Image
+              <SafeImage
                 src={previewUrl}
-                alt={`Nova foto ${idx + 1}`} unoptimized={isUnoptimizedImageUrl(previewUrl)}
+                alt={`Nova foto ${idx + 1}`}
                 fill
+                fallbackSrc={DEFAULT_NEWS_COVER}
                 sizes="(max-width: 640px) 50vw, 25vw"
                 className="object-cover transition-transform group-hover:scale-105"
               />

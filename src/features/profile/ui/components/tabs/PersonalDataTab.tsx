@@ -11,10 +11,9 @@ import {
   ConfirmModal,
   IconButton,
   DateText,
-  isUnoptimizedImageUrl,
+  UserAvatar,
 } from '@/shared/ui/components';
 import { User as UserIcon, Edit2, Check, Trash2, Plus, Pencil, Loader2, ShieldCheck } from 'lucide-react';
-import Image from 'next/image';
 import { PROFILE_TEXTS } from '../../../constants';
 import { usePersonalData } from '../../../hooks/usePersonalData';
 import { formatCPF } from '@/shared/utils/formatters';
@@ -129,14 +128,13 @@ export const PersonalDataTab = () => {
               )}
               {pendingAvatarPreview || user.avatarUrl ? (
                 <>
-                  <Image
+                  <UserAvatar
                     src={pendingAvatarPreview || user.avatarUrl || ''}
                     alt={PROFILE_TEXTS.PERSONAL_TITLE}
-                    fill
+                    fallbackInitials={`${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}` || 'U'}
                     sizes="128px"
                     priority
-                    className="object-cover"
-                    unoptimized={isUnoptimizedImageUrl(pendingAvatarPreview || user.avatarUrl)}
+                    className="text-primary font-bold text-2xl bg-primary/10"
                     onLoad={() => setIsImageLoading(false)}
                     onError={() => setIsImageLoading(false)}
                   />

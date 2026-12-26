@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { IdolDetailFeature } from '@/features/idols/ui/pages/IdolDetailFeature';
 import { fetchPublicServerJson } from '@/shared/utils/seo-fetch';
+import { resolveMediaUrl } from '@/shared/utils/media-url.utils';
 import type { IdolData } from '@/features/idols/services/idols.service';
 
 interface Props {
@@ -26,13 +27,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     idol.biography?.slice(0, 160) ||
     `Conheça a história e conquistas de ${displayName} no Memorial do Esporte Clube Pelotas.`;
 
+  const photoUrl = resolveMediaUrl(idol.photoUrl);
+
   return {
     title: `${displayName} | Memorial E.C. Pelotas`,
     description,
     openGraph: {
       title: `${displayName} | Memorial E.C. Pelotas`,
       description,
-      images: idol.photoUrl ? [{ url: idol.photoUrl, alt: displayName }] : undefined,
+      images: photoUrl ? [{ url: photoUrl, alt: displayName }] : undefined,
     },
   };
 }

@@ -50,7 +50,7 @@ export const UserAdminDrawer = ({ isOpen, onClose, user, onSaveSuccess }: UserAd
     addAddress,
     updateAddress,
     removeAddress,
-    avatarFile,
+    avatarPreviewUrl,
     setAvatarFile,
     isLoading,
     handleSubmit,
@@ -98,7 +98,7 @@ export const UserAdminDrawer = ({ isOpen, onClose, user, onSaveSuccess }: UserAd
             <Accordion title={USER_ADMIN_DRAWER_TEXTS.SECTIONS.PERSONAL_DATA} defaultOpen={true}>
               <LayoutContainer className="flex flex-col items-center mb-6">
                 <ImageCropper
-                  initialImage={avatarFile ? URL.createObjectURL(avatarFile) : (user?.avatarUrl || null)}
+                  initialImage={avatarPreviewUrl || user?.avatarUrl || null}
                   onCropSave={(blob) => {
                     const file = new File([blob], 'avatar.png', { type: blob.type || 'image/png' });
                     setAvatarFile(file);

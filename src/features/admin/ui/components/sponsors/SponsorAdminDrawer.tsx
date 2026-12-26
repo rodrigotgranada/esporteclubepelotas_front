@@ -177,7 +177,7 @@ export const SponsorAdminDrawer: React.FC<SponsorAdminDrawerProps> = ({
                   ref={fileInputRef}
                   type="file"
                   onChange={handleFileChange}
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                  accept="image/png,image/jpeg,image/webp"
                 />
               </LayoutContainer>
 

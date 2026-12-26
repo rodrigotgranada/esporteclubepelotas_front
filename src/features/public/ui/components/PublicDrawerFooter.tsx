@@ -2,12 +2,11 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   LayoutContainer,
   Text,
   Button,
-  isUnoptimizedImageUrl,
+  UserAvatar,
 } from '@/shared/ui/components';
 import {
   User as UserIcon,
@@ -39,20 +38,13 @@ export const PublicDrawerFooter: React.FC<PublicDrawerFooterProps> = ({
         <LayoutContainer className="flex flex-col gap-3">
           <LayoutContainer className="flex items-center gap-3">
             <LayoutContainer className="w-10 h-10 rounded-full bg-background border-2 border-primary overflow-hidden relative shrink-0 shadow-xs">
-              {user.avatarUrl ? (
-                <Image
-                  src={user.avatarUrl}
-                  alt="Avatar"
-                  fill
-                  sizes="40px"
-                  unoptimized={isUnoptimizedImageUrl(user.avatarUrl)}
-                  className="object-cover"
-                />
-              ) : (
-                <LayoutContainer className="w-full h-full flex items-center justify-center text-primary font-bold">
-                  {user.firstName?.[0] || 'U'}
-                </LayoutContainer>
-              )}
+              <UserAvatar
+                src={user.avatarUrl}
+                alt="Avatar"
+                fallbackInitials={user.firstName?.[0] || 'U'}
+                sizes="40px"
+                className="text-primary font-bold"
+              />
             </LayoutContainer>
             <LayoutContainer className="flex flex-col overflow-hidden">
               <Text className="font-bold text-text-primary text-sm truncate">

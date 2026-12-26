@@ -1,7 +1,6 @@
 import React from 'react';
-import { LayoutContainer, Text, Button, Table, TableHeader, TableRow, TableHead, TableBody, TableCell, Badge, Spinner, Checkbox, isUnoptimizedImageUrl } from '@/shared/ui/components';
+import { LayoutContainer, Text, Button, Table, TableHeader, TableRow, TableHead, TableBody, TableCell, Badge, Spinner, Checkbox, UserAvatar } from '@/shared/ui/components';
 import { Shield, ShieldAlert, CheckCircle } from 'lucide-react';
-import Image from 'next/image';
 import { UserAdminData } from '@/features/admin/services/admin.service';
 import { ADMIN_TEXTS, USER_STATUS_MAP, USER_ROLE_MAP, canManageTargetUser } from '../../../constants/admin.constants';
 import { getUserRoleObjects, getUserRoleNames } from '../../../constants/admin-rbac.constants';
@@ -99,18 +98,12 @@ export const UsersList = ({
                     <TableCell>
                       <LayoutContainer className="flex items-center gap-3">
                         <LayoutContainer className="w-10 h-10 rounded-full bg-surface overflow-hidden relative border border-border flex items-center justify-center text-primary font-bold text-sm">
-                          {user.avatarUrl ? (
-                            <Image
-                              src={user.avatarUrl}
-                              alt={`${user.firstName} ${user.lastName}`}
-                              fill
-                              sizes="40px"
-                              className="object-cover"
-                              unoptimized={isUnoptimizedImageUrl(user.avatarUrl)}
-                            />
-                          ) : (
-                            user.firstName[0]
-                          )}
+                          <UserAvatar
+                            src={user.avatarUrl}
+                            alt={`${user.firstName} ${user.lastName}`}
+                            fallbackInitials={`${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}` || 'U'}
+                            sizes="40px"
+                          />
                         </LayoutContainer>
                         <LayoutContainer>
                           <LayoutContainer className="flex items-center gap-2">
