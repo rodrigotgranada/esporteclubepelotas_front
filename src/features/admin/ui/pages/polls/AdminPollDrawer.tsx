@@ -11,8 +11,9 @@ import {
   Switch,
   Spinner,
   IconButton,
+  Text,
 } from '@/shared/ui/components';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Globe, Crown, UserCheck, EyeOff } from 'lucide-react';
 import { Poll } from '@/features/poll/types/poll.types';
 import { POLL_TEXTS } from '@/features/poll/constants/poll.constants';
 import { useAdminPollDrawer } from '@/features/admin/hooks/useAdminPollDrawer';
@@ -36,7 +37,9 @@ export function AdminPollDrawer({
     description,
     setDescription,
     onlyMembers,
-    setOnlyMembers,
+    handleSelectAudienceMode,
+    requireIdentification,
+    setRequireIdentification,
     active,
     setActive,
     options,
@@ -122,40 +125,104 @@ export function AdminPollDrawer({
           </FormField>
         ) : (
           <LayoutContainer className="p-4 rounded-xl border border-gray-800 bg-[#071126]/50">
-            <span className="text-xs text-gray-400 font-medium mb-2 block">
-              Opções Cadastradas (Votos):
-            </span>
+            <Text className="text-xs text-gray-400 font-medium mb-2 block">
+              {POLL_TEXTS.ADMIN.OPTIONS_SUMMARY_TITLE}
+            </Text>
             <LayoutContainer className="flex flex-col gap-1.5">
               {poll.options.map((o) => (
                 <LayoutContainer key={o.id} className="flex items-center justify-between text-xs text-gray-300">
-                  <span>• {o.title}</span>
-                  <span className="font-bold text-amber-400">{o.votesCount} votos ({o.percentage}%)</span>
+                  <Text as="span">• {o.title}</Text>
+                  <Text as="span" className="font-bold text-amber-400">
+                    {o.votesCount} {POLL_TEXTS.VOTE_PLURAL} ({o.percentage}%)
+                  </Text>
                 </LayoutContainer>
               ))}
             </LayoutContainer>
           </LayoutContainer>
         )}
 
-        <LayoutContainer className="flex items-center justify-between border-t border-gray-800 pt-4">
-          <LayoutContainer className="flex flex-col">
-            <span className="text-sm font-medium text-gray-200">
-              {POLL_TEXTS.ADMIN.LABEL_ONLY_MEMBERS}
-            </span>
-            <span className="text-xs text-gray-400">
-              Apenas sócios adimplentes com plano ativo poderão votar
-            </span>
+        <FormField label={POLL_TEXTS.ADMIN.LABEL_AUDIENCE_MODE}>
+          <LayoutContainer className="grid grid-cols-1 gap-2">
+            <LayoutContainer
+              onClick={() => !isSaving && handleSelectAudienceMode(false)}
+              className={`cursor-pointer rounded-xl border p-3.5 transition-all ${
+                !onlyMembers
+                  ? 'border-amber-400 bg-amber-400/10'
+                  : 'border-gray-800 bg-[#071126]/40 hover:border-gray-700'
+              }`}
+            >
+              <LayoutContainer className="flex items-center gap-2 text-sm font-semibold text-white">
+                <Globe size={15} className={!onlyMembers ? 'text-amber-400' : 'text-gray-400'} />
+                <Text as="span">{POLL_TEXTS.ADMIN.OPTION_OPEN_PUBLIC_TITLE}</Text>
+              </LayoutContainer>
+              <Text className="mt-1 text-xs text-gray-400">
+                {POLL_TEXTS.ADMIN.OPTION_OPEN_PUBLIC_DESC}
+              </Text>
+            </LayoutContainer>
+
+            <LayoutContainer
+              onClick={() => !isSaving && handleSelectAudienceMode(true)}
+              className={`cursor-pointer rounded-xl border p-3.5 transition-all ${
+                onlyMembers
+                  ? 'border-amber-400 bg-amber-400/10'
+                  : 'border-gray-800 bg-[#071126]/40 hover:border-gray-700'
+              }`}
+            >
+              <LayoutContainer className="flex items-center gap-2 text-sm font-semibold text-white">
+                <Crown size={15} className={onlyMembers ? 'text-amber-400' : 'text-gray-400'} />
+                <Text as="span">{POLL_TEXTS.ADMIN.OPTION_MEMBERS_ONLY_TITLE}</Text>
+              </LayoutContainer>
+              <Text className="mt-1 text-xs text-gray-400">
+                {POLL_TEXTS.ADMIN.OPTION_MEMBERS_ONLY_DESC}
+              </Text>
+            </LayoutContainer>
           </LayoutContainer>
-          <Switch
-            checked={onlyMembers}
-            onChange={setOnlyMembers}
-            disabled={isSaving}
-          />
-        </LayoutContainer>
+        </FormField>
+
+        {!onlyMembers && (
+          <FormField label={POLL_TEXTS.ADMIN.LABEL_IDENTIFICATION_MODE}>
+            <LayoutContainer className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <LayoutContainer
+                onClick={() => !isSaving && setRequireIdentification(false)}
+                className={`cursor-pointer rounded-xl border p-3 transition-all ${
+                  !requireIdentification
+                    ? 'border-emerald-400 bg-emerald-500/10'
+                    : 'border-gray-800 bg-[#071126]/40 hover:border-gray-700'
+                }`}
+              >
+                <LayoutContainer className="flex items-center gap-2 text-xs font-semibold text-white">
+                  <EyeOff size={14} className={!requireIdentification ? 'text-emerald-400' : 'text-gray-400'} />
+                  <Text as="span">{POLL_TEXTS.ADMIN.OPTION_ALLOW_ANONYMOUS_TITLE}</Text>
+                </LayoutContainer>
+                <Text className="mt-1 text-[11px] text-gray-400">
+                  {POLL_TEXTS.ADMIN.OPTION_ALLOW_ANONYMOUS_DESC}
+                </Text>
+              </LayoutContainer>
+
+              <LayoutContainer
+                onClick={() => !isSaving && setRequireIdentification(true)}
+                className={`cursor-pointer rounded-xl border p-3 transition-all ${
+                  requireIdentification
+                    ? 'border-amber-400 bg-amber-400/10'
+                    : 'border-gray-800 bg-[#071126]/40 hover:border-gray-700'
+                }`}
+              >
+                <LayoutContainer className="flex items-center gap-2 text-xs font-semibold text-white">
+                  <UserCheck size={14} className={requireIdentification ? 'text-amber-400' : 'text-gray-400'} />
+                  <Text as="span">{POLL_TEXTS.ADMIN.OPTION_REQUIRE_ID_TITLE}</Text>
+                </LayoutContainer>
+                <Text className="mt-1 text-[11px] text-gray-400">
+                  {POLL_TEXTS.ADMIN.OPTION_REQUIRE_ID_DESC}
+                </Text>
+              </LayoutContainer>
+            </LayoutContainer>
+          </FormField>
+        )}
 
         <LayoutContainer className="flex items-center justify-between border-t border-gray-800 pt-4">
-          <span className="text-sm font-medium text-gray-200">
+          <Text as="span" className="text-sm font-medium text-gray-200">
             {POLL_TEXTS.ADMIN.LABEL_ACTIVE}
-          </span>
+          </Text>
           <Switch
             checked={active}
             onChange={setActive}
@@ -170,14 +237,14 @@ export function AdminPollDrawer({
             onClick={onClose}
             disabled={isSaving}
           >
-            Cancelar
+            {POLL_TEXTS.ADMIN.BUTTON_CANCEL}
           </Button>
           <Button
             type="submit"
             disabled={isSaving}
             className="bg-amber-400 font-bold text-[#0B1B3D] hover:bg-amber-300"
           >
-            {isSaving ? <Spinner size={16} /> : 'Salvar Enquete'}
+            {isSaving ? <Spinner size={16} /> : POLL_TEXTS.ADMIN.BUTTON_SAVE}
           </Button>
         </LayoutContainer>
       </form>

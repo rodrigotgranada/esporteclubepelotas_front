@@ -22,6 +22,7 @@ export function useAdminPollDrawer({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [onlyMembers, setOnlyMembers] = useState(true);
+  const [requireIdentification, setRequireIdentification] = useState(false);
   const [active, setActive] = useState(true);
   const [options, setOptions] = useState<string[]>(['', '']);
   const [isSaving, setIsSaving] = useState(false);
@@ -31,16 +32,25 @@ export function useAdminPollDrawer({
       setTitle(poll.title || '');
       setDescription(poll.description || '');
       setOnlyMembers(poll.onlyMembers ?? true);
+      setRequireIdentification(Boolean(poll.requireIdentification));
       setActive(poll.active ?? true);
       setOptions(poll.options?.map((o) => o.title) || ['', '']);
     } else {
       setTitle('');
       setDescription('');
-      setOnlyMembers(true);
+      setOnlyMembers(false);
+      setRequireIdentification(false);
       setActive(true);
       setOptions(['', '']);
     }
   }, [poll, isOpen]);
+
+  const handleSelectAudienceMode = (membersOnly: boolean) => {
+    setOnlyMembers(membersOnly);
+    if (membersOnly) {
+      setRequireIdentification(false);
+    }
+  };
 
   const handleAddOption = () => {
     setOptions((prev) => [...prev, '']);
@@ -66,7 +76,7 @@ export function useAdminPollDrawer({
     if (e) e.preventDefault();
 
     if (!title.trim()) {
-      toast.error('Informe o título da enquete.');
+      toast.error(POLL_TEXTS.ADMIN.TITLE_REQUIRED_ERROR);
       return;
     }
 
@@ -76,6 +86,8 @@ export function useAdminPollDrawer({
       return;
     }
 
+    const effectiveRequireId = onlyMembers ? false : requireIdentification;
+
     try {
       setIsSaving(true);
       if (poll) {
@@ -83,6 +95,7 @@ export function useAdminPollDrawer({
           title: title.trim(),
           description: description.trim() || undefined,
           onlyMembers,
+          requireIdentification: effectiveRequireId,
           active,
         });
       } else {
@@ -90,6 +103,7 @@ export function useAdminPollDrawer({
           title: title.trim(),
           description: description.trim() || undefined,
           onlyMembers,
+          requireIdentification: effectiveRequireId,
           active,
           options: validOptions,
         });
@@ -100,7 +114,8 @@ export function useAdminPollDrawer({
       onClose();
     } catch (err: unknown) {
       console.error('Erro ao salvar enquete:', err);
-      const msg = err instanceof Error ? err.message : 'Falha ao salvar enquete.';
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      const msg = axiosErr?.response?.data?.message || axiosErr?.message || 'Falha ao salvar enquete.';
       toast.error(msg);
     } finally {
       setIsSaving(false);
@@ -113,7 +128,9 @@ export function useAdminPollDrawer({
     description,
     setDescription,
     onlyMembers,
-    setOnlyMembers,
+    handleSelectAudienceMode,
+    requireIdentification,
+    setRequireIdentification,
     active,
     setActive,
     options,

@@ -12,10 +12,11 @@ import {
   ConfirmModal,
   Spinner,
 } from '@/shared/ui/components';
-import { Plus, Edit2, Trash2, Power, Crown, Vote } from 'lucide-react';
+import { Plus, Edit2, Trash2, Power, Crown, Vote, Globe, UserCheck, Users } from 'lucide-react';
 import { POLL_TEXTS } from '@/features/poll/constants/poll.constants';
 import { useAdminPolls } from '@/features/admin/hooks/useAdminPolls';
 import { AdminPollDrawer } from './AdminPollDrawer';
+import { AdminPollVotesDrawer } from './AdminPollVotesDrawer';
 
 export function AdminPollsPage() {
   const {
@@ -25,6 +26,11 @@ export function AdminPollsPage() {
     editingPoll,
     handleOpenDrawer,
     handleCloseDrawer,
+    votesPoll,
+    pollVotes,
+    isLoadingVotes,
+    handleOpenVotesDrawer,
+    handleCloseVotesDrawer,
     handleToggleActive,
     deleteTarget,
     setDeleteTarget,
@@ -61,7 +67,7 @@ export function AdminPollsPage() {
       {isLoading ? (
         <LayoutContainer className="flex flex-col items-center justify-center py-20 gap-3">
           <Spinner size={32} className="text-amber-400" />
-          <Text className="text-sm text-gray-400">Carregando enquetes...</Text>
+          <Text className="text-sm text-gray-400">{POLL_TEXTS.ADMIN.LOADING_POLLS}</Text>
         </LayoutContainer>
       ) : (
         <LayoutContainer className="rounded-xl border border-gray-800 bg-[#0B1B3D]/30 overflow-hidden">
@@ -79,7 +85,7 @@ export function AdminPollsPage() {
               {polls.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="p-8 text-center text-gray-400">
-                    Nenhuma enquete cadastrada até o momento.
+                    {POLL_TEXTS.ADMIN.EMPTY_POLLS}
                   </td>
                 </tr>
               ) : (
@@ -87,7 +93,7 @@ export function AdminPollsPage() {
                   <tr key={p.id} className="border-b border-gray-800/50 hover:bg-gray-800/20 text-sm">
                     <td className="p-4 font-medium text-white flex items-center gap-2">
                       <Vote size={16} className="text-amber-400 flex-shrink-0" />
-                      <span>{p.title}</span>
+                      <Text as="span">{p.title}</Text>
                     </td>
                     <td className="p-4">
                       {p.onlyMembers ? (
@@ -95,14 +101,20 @@ export function AdminPollsPage() {
                           <Crown size={12} />
                           {POLL_TEXTS.ADMIN.AUDIENCE_MEMBERS}
                         </Badge>
+                      ) : p.requireIdentification ? (
+                        <Badge className="bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs flex items-center gap-1 w-fit">
+                          <UserCheck size={12} />
+                          {POLL_TEXTS.ADMIN.AUDIENCE_PUBLIC_IDENTIFIED}
+                        </Badge>
                       ) : (
-                        <Badge className="bg-gray-800 text-gray-300 text-xs w-fit">
-                          {POLL_TEXTS.ADMIN.AUDIENCE_PUBLIC}
+                        <Badge className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs flex items-center gap-1 w-fit">
+                          <Globe size={12} />
+                          {POLL_TEXTS.ADMIN.AUDIENCE_PUBLIC_ANONYMOUS}
                         </Badge>
                       )}
                     </td>
                     <td className="p-4 text-amber-400 font-bold">
-                      {p.totalVotes} votos
+                      {p.totalVotes} {POLL_TEXTS.VOTE_PLURAL}
                     </td>
                     <td className="p-4">
                       {p.active ? (
@@ -118,6 +130,15 @@ export function AdminPollsPage() {
                     <td className="p-4 text-right">
                       <LayoutContainer className="inline-flex items-center gap-2">
                         <IconButton
+                          icon={<Users size={16} />}
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleOpenVotesDrawer(p)}
+                          aria-label={POLL_TEXTS.ADMIN.ACTION_VIEW_VOTES}
+                          title={POLL_TEXTS.ADMIN.ACTION_VIEW_VOTES}
+                          className="text-gray-400 hover:text-amber-400"
+                        />
+                        <IconButton
                           icon={<Power size={16} />}
                           variant="ghost"
                           size="sm"
@@ -131,7 +152,8 @@ export function AdminPollsPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleOpenDrawer(p)}
-                          aria-label="Editar"
+                          aria-label={POLL_TEXTS.ADMIN.ACTION_EDIT}
+                          title={POLL_TEXTS.ADMIN.ACTION_EDIT}
                           className="text-gray-400 hover:text-white"
                         />
                         <IconButton
@@ -139,7 +161,8 @@ export function AdminPollsPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => setDeleteTarget(p)}
-                          aria-label="Excluir"
+                          aria-label={POLL_TEXTS.ADMIN.ACTION_DELETE}
+                          title={POLL_TEXTS.ADMIN.ACTION_DELETE}
                           className="text-gray-400 hover:text-orange-500"
                         />
                       </LayoutContainer>
@@ -152,12 +175,21 @@ export function AdminPollsPage() {
         </LayoutContainer>
       )}
 
-      {/* Drawer */}
+      {/* Drawer de Cadastro/Edição */}
       <AdminPollDrawer
         poll={editingPoll}
         isOpen={isDrawerOpen}
         onSuccess={refetch}
         onClose={handleCloseDrawer}
+      />
+
+      {/* Drawer de Votos / Participantes */}
+      <AdminPollVotesDrawer
+        poll={votesPoll}
+        votes={pollVotes}
+        isLoading={isLoadingVotes}
+        isOpen={Boolean(votesPoll)}
+        onClose={handleCloseVotesDrawer}
       />
 
       {/* Modal de Exclusão */}
