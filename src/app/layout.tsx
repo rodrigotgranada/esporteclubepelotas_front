@@ -95,7 +95,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <CookieConsentBanner />
             <PwaInstallPrompt />
             <PromotionSplashModal />
-            <Toaster position="top-right" />
+            <Toaster
+              position="top-right"
+              toastOptions={{
+                className: 'max-w-md break-words text-sm leading-relaxed',
+              }}
+            />
           </SettingsProvider>
         </ThemeProvider>
       </body>

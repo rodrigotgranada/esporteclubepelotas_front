@@ -6,7 +6,11 @@ export const BACKUP_SETTINGS_TEXTS = {
   FIELD_TARGET_EMAIL_LABEL: 'E-mail de Destino do Backup',
   FIELD_TARGET_EMAIL_PLACEHOLDER: 'Ex: esporteclubepelotasadmin@gmail.com',
   FIELD_TARGET_EMAIL_HINT:
-    'Dica: se o Resend ainda estiver em modo onboarding sem domínio verificado, envie para o e-mail dono da conta Resend ou configure seu SMTP na aba E-mail.',
+    'Pré-preenchido automaticamente com o e-mail configurado no servidor (BACKUP_EMAIL_TO) ou remetente válido.',
+  ONBOARDING_WARNING_TITLE: 'Modo de testes do Resend ativo (onboarding@resend.dev)',
+  ONBOARDING_WARNING_DESC:
+    'Enquanto o domínio próprio não estiver verificado no Resend, os envios só são entregues para o e-mail dono da conta Resend.',
+  ERROR_BANNER_TITLE: 'Não foi possível concluir o envio',
   BUTTON_TRIGGER: 'Gerar Backup e Enviar por E-mail',
   BUTTON_SENDING: 'Gerando dump e enviando...',
   NOTE_TITLE: 'Escopo e Limites',

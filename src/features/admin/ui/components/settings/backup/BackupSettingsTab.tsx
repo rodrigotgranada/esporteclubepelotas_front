@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Database, MailCheck, Send, Shield } from 'lucide-react';
+import { AlertTriangle, Database, MailCheck, Send, Shield } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -17,8 +17,15 @@ import { useBackupSettingsTab } from '@/features/admin/hooks/settings/useBackupS
 import { BACKUP_SETTINGS_TEXTS } from './BackupSettingsTab.constants';
 
 export const BackupSettingsTab = () => {
-  const { form, isSending, lastBackup, handleTriggerBackup, formatBytesToKb } =
-    useBackupSettingsTab();
+  const {
+    form,
+    isSending,
+    lastBackup,
+    backupConfig,
+    errorMessage,
+    handleTriggerBackup,
+    formatBytesToKb,
+  } = useBackupSettingsTab();
 
   const {
     register,
@@ -65,6 +72,17 @@ export const BackupSettingsTab = () => {
           {BACKUP_SETTINGS_TEXTS.FIELD_TARGET_EMAIL_HINT}
         </Text>
 
+        {backupConfig?.onboardingMode && (
+          <LayoutContainer className="p-3.5 rounded-xl border border-primary/35 bg-primary/10 space-y-1">
+            <Text className="text-xs font-bold text-primary">
+              {BACKUP_SETTINGS_TEXTS.ONBOARDING_WARNING_TITLE}
+            </Text>
+            <Text className="text-xs text-text-secondary leading-relaxed">
+              {BACKUP_SETTINGS_TEXTS.ONBOARDING_WARNING_DESC}
+            </Text>
+          </LayoutContainer>
+        )}
+
         <LayoutContainer className="flex justify-end pt-2">
           <Button
             type="submit"
@@ -80,6 +98,18 @@ export const BackupSettingsTab = () => {
           </Button>
         </LayoutContainer>
       </Form>
+
+      {errorMessage && (
+        <LayoutContainer className="p-4 sm:p-5 rounded-2xl border border-[#ea580c]/40 bg-[#ea580c]/10 space-y-1.5">
+          <LayoutContainer className="flex items-center gap-2 text-[#ea580c] font-bold text-sm">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <Text as="span">{BACKUP_SETTINGS_TEXTS.ERROR_BANNER_TITLE}</Text>
+          </LayoutContainer>
+          <Text className="text-xs sm:text-sm text-text-primary leading-relaxed break-words">
+            {errorMessage}
+          </Text>
+        </LayoutContainer>
+      )}
 
       {lastBackup && (
         <LayoutContainer className="p-5 rounded-2xl border border-success/40 bg-success/10 space-y-2">
