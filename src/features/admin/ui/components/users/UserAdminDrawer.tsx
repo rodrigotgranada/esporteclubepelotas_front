@@ -189,6 +189,7 @@ export const UserAdminDrawer = ({ isOpen, onClose, user, onSaveSuccess }: UserAd
                   />
                   <FormField label={USER_ADMIN_DRAWER_TEXTS.LABELS.PHONE(idx)}>
                     <PhoneInput
+                      label=""
                       value={phone.number}
                       onChange={(e) => updatePhone(idx, 'number', e.target.value)}
                     />
