@@ -1,4 +1,4 @@
-import type { Settings } from '@/store/useSettingsStore';
+import { DEFAULT_CLUB_LOGO, type Settings } from '@/store/useSettingsStore';
 import { resolveMediaUrl } from './media-url.utils';
 
 const DEFAULT_SITE_URL = 'https://esporteclubepelotas.com.br';
@@ -127,4 +127,128 @@ export function buildWebSiteJsonLd(settings: Settings | null, siteUrl: string) {
 
 export function serializeJsonLd(payload: unknown): string {
   return JSON.stringify(payload).replace(/</g, '\\u003c');
+}
+
+export interface ClubFaviconEntry {
+  url: string;
+  type?: string;
+  sizes?: string;
+}
+
+export interface ClubFaviconConfig {
+  isCustom: boolean;
+  primaryUrl: string;
+  iconEntries: ClubFaviconEntry[];
+  shortcutUrl: string;
+  appleUrl: string;
+  ogImageUrl: string;
+}
+
+function isCustomClubLogoPath(rawUrl?: string | null): rawUrl is string {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) {
+    return false;
+  }
+  return trimmed !== DEFAULT_CLUB_LOGO && !trimmed.endsWith(DEFAULT_CLUB_LOGO);
+}
+
+/**
+ * Resolve os ícones da aba do navegador (favicon / apple-touch-icon / OG image):
+ * - Quando há um distintivo customizado salvo em Gestão > Logo e Identidade,
+ *   ele assume prioridade exclusiva para substituir o ícone padrão na aba.
+ * - Caso contrário, usa o pacote padrão oficial do Esporte Clube Pelotas.
+ */
+export function resolveClubFaviconConfig(
+  settings: Settings | null | undefined,
+  siteUrl?: string,
+): ClubFaviconConfig {
+  const base = (siteUrl || getSiteUrl()).replace(/\/+$/, '');
+  const rawLogo = settings?.clubLogoUrl;
+
+  if (isCustomClubLogoPath(rawLogo)) {
+    const resolvedUrl = resolveMediaUrl(rawLogo);
+    if (resolvedUrl) {
+      return {
+        isCustom: true,
+        primaryUrl: resolvedUrl,
+        iconEntries: [{ url: resolvedUrl }],
+        shortcutUrl: resolvedUrl,
+        appleUrl: resolvedUrl,
+        ogImageUrl: resolvedUrl,
+      };
+    }
+  }
+
+  return {
+    isCustom: false,
+    primaryUrl: '/favicon.ico?v=2',
+    iconEntries: [
+      { url: '/favicon.ico?v=2', sizes: 'any' },
+      { url: '/icons/icon-192x192.png', type: 'image/png', sizes: '192x192' },
+      { url: '/icons/icon-512x512.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcutUrl: '/favicon.ico?v=2',
+    appleUrl: '/icons/icon-192x192.png',
+    ogImageUrl: `${base}/icons/icon-512x512.png`,
+  };
+}
+
+function listCurrentHrefValues(head: HTMLHeadElement, selector: string): string[] {
+  return Array.from(head.querySelectorAll(selector))
+    .map((el) => el.getAttribute('href') || '')
+    .filter(Boolean);
+}
+
+/**
+ * Sincroniza as tags `<link rel="icon">`, `<link rel="shortcut icon">` e
+ * `<link rel="apple-touch-icon">` no `<head>` quando as configurações são carregadas
+ * ou atualizadas em tempo real pelo painel Gestão.
+ */
+export function syncDocumentFavicons(
+  config: ClubFaviconConfig,
+  doc: Document | null = typeof document !== 'undefined' ? document : null,
+): void {
+  if (!doc?.head) return;
+
+  const head = doc.head;
+  const expectedIcons = config.iconEntries.map((entry) => entry.url);
+  const currentIcons = listCurrentHrefValues(head, 'link[rel="icon"]');
+  const currentShortcuts = listCurrentHrefValues(head, 'link[rel="shortcut icon"]');
+  const currentApples = listCurrentHrefValues(head, 'link[rel="apple-touch-icon"]');
+
+  const matchesIcons =
+    currentIcons.length === expectedIcons.length &&
+    currentIcons.every((href, idx) => href === expectedIcons[idx]);
+  const matchesShortcut =
+    currentShortcuts.length === 1 && currentShortcuts[0] === config.shortcutUrl;
+  const matchesApple =
+    currentApples.length === 1 && currentApples[0] === config.appleUrl;
+
+  if (matchesIcons && matchesShortcut && matchesApple) {
+    return;
+  }
+
+  head
+    .querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]')
+    .forEach((node) => node.remove());
+
+  const shortcutLink = doc.createElement('link');
+  shortcutLink.rel = 'shortcut icon';
+  shortcutLink.href = config.shortcutUrl;
+  head.appendChild(shortcutLink);
+
+  config.iconEntries.forEach((entry) => {
+    const iconLink = doc.createElement('link');
+    iconLink.rel = 'icon';
+    iconLink.href = entry.url;
+    if (entry.type) iconLink.type = entry.type;
+    if (entry.sizes) iconLink.setAttribute('sizes', entry.sizes);
+    head.appendChild(iconLink);
+  });
+
+  const appleLink = doc.createElement('link');
+  appleLink.rel = 'apple-touch-icon';
+  appleLink.href = config.appleUrl;
+  head.appendChild(appleLink);
 }

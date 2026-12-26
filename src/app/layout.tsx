@@ -10,8 +10,7 @@ import { PwaInstallPrompt } from '@/features/pwa';
 import { CookieConsentBanner } from '@/features/privacy';
 import { PromotionSplashModal } from '@/features/promotions';
 import { fetchPublicServerJson } from '@/shared/utils/seo-fetch';
-import { resolveMediaUrl } from '@/shared/utils/media-url.utils';
-import { getSiteUrl } from '@/shared/utils/club-seo.utils';
+import { getSiteUrl, resolveClubFaviconConfig } from '@/shared/utils/club-seo.utils';
 import type { Settings } from '@/store/useSettingsStore';
 
 const getLayoutSettings = cache(async () => {
@@ -35,18 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     'Portal oficial do Esporte Clube Pelotas (EC Pelotas). Notícias, jogos, elenco, categorias de base, quadro social e história do Lobo no futebol gaúcho e brasileiro.';
 
-  const rawLogoUrl =
-    typeof data?.clubLogoUrl === 'string' && data.clubLogoUrl.trim() ? data.clubLogoUrl.trim() : null;
-  const resolvedLogoUrl = rawLogoUrl && !rawLogoUrl.startsWith('data:') ? resolveMediaUrl(rawLogoUrl) : null;
-
-  const iconEntries = [
-    { url: '/favicon.ico?v=2', sizes: 'any' },
-    { url: '/icons/icon-192x192.png', type: 'image/png', sizes: '192x192' },
-    { url: '/icons/icon-512x512.png', type: 'image/png', sizes: '512x512' },
-    ...(resolvedLogoUrl ? [{ url: resolvedLogoUrl }] : []),
-  ];
-
-  const ogImageUrl = resolvedLogoUrl || `${siteUrl}/icons/icon-512x512.png`;
+  const faviconConfig = resolveClubFaviconConfig(data, siteUrl);
 
   return {
     metadataBase: new URL(siteUrl),
@@ -57,9 +45,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     manifest: '/manifest.json',
     icons: {
-      icon: iconEntries,
-      shortcut: resolvedLogoUrl || '/icons/icon-192x192.png',
-      apple: '/icons/icon-192x192.png',
+      icon: faviconConfig.iconEntries,
+      shortcut: faviconConfig.shortcutUrl,
+      apple: faviconConfig.appleUrl,
     },
     openGraph: {
       type: 'website',
@@ -68,13 +56,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: clubName,
       title: `${clubName} | Site Oficial`,
       description,
-      images: [{ url: ogImageUrl, width: 512, height: 512, alt: clubName }],
+      images: [{ url: faviconConfig.ogImageUrl, width: 512, height: 512, alt: clubName }],
     },
     twitter: {
       card: 'summary',
       title: `${clubName} | Site Oficial`,
       description,
-      images: [ogImageUrl],
+      images: [faviconConfig.ogImageUrl],
     },
   };
 }
