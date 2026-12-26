@@ -100,7 +100,14 @@ export const UsersList = ({
                       <LayoutContainer className="flex items-center gap-3">
                         <LayoutContainer className="w-10 h-10 rounded-full bg-surface overflow-hidden relative border border-border flex items-center justify-center text-primary font-bold text-sm">
                           {user.avatarUrl ? (
-                            <Image src={user.avatarUrl} alt="Avatar" fill sizes="40px" className="object-cover" unoptimized={isUnoptimizedImageUrl(user.avatarUrl)} />
+                            <Image
+                              src={user.avatarUrl}
+                              alt={`${user.firstName} ${user.lastName}`}
+                              fill
+                              sizes="40px"
+                              className="object-cover"
+                              unoptimized={isUnoptimizedImageUrl(user.avatarUrl)}
+                            />
                           ) : (
                             user.firstName[0]
                           )}

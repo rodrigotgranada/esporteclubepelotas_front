@@ -20,6 +20,7 @@ export function isUnoptimizedImageUrl(url?: string | null): boolean {
   return (
     trimmed.startsWith('data:') ||
     trimmed.startsWith('blob:') ||
+    /\/uploads\//i.test(trimmed) ||
     /\.svg(\?|$)/i.test(trimmed)
   );
 }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UserAdminData, adminService } from '@/features/admin/services/admin.service';
+import { useAuthStore } from '@/store/useAuthStore';
 import { toast } from 'react-hot-toast';
 import { ADMIN_TEXTS } from '../../constants/admin.constants';
 import { fetchViaCEP, formatCEP, generateTemporaryPassword } from '@/shared/utils';
@@ -236,8 +237,17 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
         const partialData: Record<string, any> = {};
 
         // 1. Avatar update
+        const currentAuthUser = useAuthStore.getState().user;
+        const isEditingSelf = Boolean(
+          currentAuthUser &&
+            (user.id === currentAuthUser._id || user.id === currentAuthUser.id),
+        );
+
         if (avatarFile) {
-          await adminService.updateUserAvatar(user.id, avatarFile);
+          const uploadedAvatar = await adminService.updateUserAvatar(user.id, avatarFile);
+          if (isEditingSelf && uploadedAvatar?.url) {
+            useAuthStore.getState().updateUser({ avatarUrl: uploadedAvatar.url });
+          }
         } else if (data.avatarUrl === '' && user.avatarUrl) {
           partialData.avatarUrl = '';
         }
@@ -303,7 +313,15 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
         }
 
         if (Object.keys(partialData).length > 0) {
-          await adminService.updateUser(user.id, partialData);
+          const updatedUser = await adminService.updateUser(user.id, partialData);
+          if (isEditingSelf && updatedUser) {
+            useAuthStore.getState().updateUser({
+              firstName: updatedUser.firstName,
+              lastName: updatedUser.lastName,
+              email: updatedUser.email,
+              avatarUrl: updatedUser.avatarUrl,
+            });
+          }
         }
 
         toast.success(ADMIN_TEXTS.TOAST_USER_UPDATED);

@@ -138,9 +138,19 @@ export const UserAdminDrawer = ({ isOpen, onClose, user, onSaveSuccess }: UserAd
                   label={USER_ADMIN_DRAWER_TEXTS.LABELS.CPF}
                   error={errors.cpf?.message}
                 >
-                  <CpfInput
-                    {...register('cpf')}
-                    disabled={!!user}
+                  <Controller
+                    name="cpf"
+                    control={control}
+                    render={({ field }) => (
+                      <CpfInput
+                        label=""
+                        name={field.name}
+                        value={field.value || ''}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        disabled={!!user}
+                      />
+                    )}
                   />
                 </FormField>
 
