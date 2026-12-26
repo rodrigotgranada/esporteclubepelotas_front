@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const resolvedLogoUrl = rawLogoUrl && !rawLogoUrl.startsWith('data:') ? resolveMediaUrl(rawLogoUrl) : null;
 
   const iconEntries = [
-    { url: '/favicon.ico', sizes: 'any' },
+    { url: '/favicon.ico?v=2', sizes: 'any' },
     { url: '/icons/icon-192x192.png', type: 'image/png', sizes: '192x192' },
     { url: '/icons/icon-512x512.png', type: 'image/png', sizes: '512x512' },
     ...(resolvedLogoUrl ? [{ url: resolvedLogoUrl }] : []),
