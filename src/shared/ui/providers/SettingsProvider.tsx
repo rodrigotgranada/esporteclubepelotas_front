@@ -1,13 +1,32 @@
 'use client';
 
-import React, { useCallback, useEffect } from 'react';
-import { useSettingsStore } from '@/store/useSettingsStore';
+import React, { createContext, useCallback, useContext, useEffect } from 'react';
+import { Settings, useSettingsStore } from '@/store/useSettingsStore';
 import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 import { settingsApi } from '@/shared/api/settings.api';
 import { useRealtimeEvents } from '@/shared/hooks/useRealtimeEvents';
 import { logNonNetworkWarning } from '@/shared/utils';
 
-export const SettingsProvider = ({ children }: { children: React.ReactNode }) => {
+const InitialSettingsContext = createContext<Settings | null>(null);
+
+export const useResolvedSettings = (): Settings | null => {
+  const initialSettings = useContext(InitialSettingsContext);
+  const storeSettings = useSettingsStore((state) => state.settings);
+  const hasLoadedFromApi = useSettingsStore((state) => state.hasLoadedFromApi);
+
+  if (hasLoadedFromApi) {
+    return storeSettings;
+  }
+  return initialSettings ?? storeSettings;
+};
+
+export const SettingsProvider = ({
+  children,
+  initialSettings = null,
+}: {
+  children: React.ReactNode;
+  initialSettings?: Settings | null;
+}) => {
   const { setSettings } = useSettingsStore();
   const { fetchModules } = useSystemModulesStore();
 
@@ -26,9 +45,12 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
   }, [setSettings]);
 
   useEffect(() => {
+    if (initialSettings) {
+      setSettings(initialSettings);
+    }
     fetchSettings();
     fetchModules();
-  }, [fetchSettings, fetchModules]);
+  }, [initialSettings, setSettings, fetchSettings, fetchModules]);
 
   useRealtimeEvents('settings', () => {
     fetchSettings();
@@ -38,5 +60,9 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
     fetchModules(true);
   });
 
-  return <>{children}</>;
+  return (
+    <InitialSettingsContext.Provider value={initialSettings}>
+      {children}
+    </InitialSettingsContext.Provider>
+  );
 };

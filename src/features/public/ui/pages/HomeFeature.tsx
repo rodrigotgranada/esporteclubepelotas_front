@@ -11,7 +11,8 @@ import {
   isUnoptimizedImageUrl,
 } from '@/shared/ui/components';
 import { HOME_FEATURE_TEXTS } from './HomeFeature.constants';
-import { useSettingsStore } from '@/store/useSettingsStore';
+import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
+import { isPublicAuthActive } from '@/shared/utils';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 import { useMembershipLink } from '@/features/membership/hooks/useMembershipLink';
@@ -25,7 +26,8 @@ import { NewsletterSection } from '@/features/newsletter';
 import { useHomeFeature } from '../../hooks/useHomeFeature';
 
 export const HomeFeature = () => {
-  const { settings } = useSettingsStore();
+  const settings = useResolvedSettings();
+  const isPublicAuthEnabled = isPublicAuthActive(settings);
   const { user } = useAuthStore();
   const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
   const membershipLink = useMembershipLink();
@@ -135,18 +137,20 @@ export const HomeFeature = () => {
               </Link>
             )}
 
-            {user ? (
-              <Link href="/profile" className="w-full sm:w-auto">
-                <Button variant="secondary" size="lg" className="w-full sm:w-auto px-6 py-3 font-bold text-sm sm:text-base">
-                  {HOME_FEATURE_TEXTS.BUTTON_PROFILE}
-                </Button>
-              </Link>
-            ) : (
-              <Link href="/login" className="w-full sm:w-auto">
-                <Button variant="secondary" size="lg" className="w-full sm:w-auto px-6 py-3 font-bold text-sm sm:text-base">
-                  {HOME_FEATURE_TEXTS.BUTTON_LOGIN}
-                </Button>
-              </Link>
+            {isPublicAuthEnabled && (
+              user ? (
+                <Link href="/profile" className="w-full sm:w-auto">
+                  <Button variant="secondary" size="lg" className="w-full sm:w-auto px-6 py-3 font-bold text-sm sm:text-base">
+                    {HOME_FEATURE_TEXTS.BUTTON_PROFILE}
+                  </Button>
+                </Link>
+              ) : (
+                <Link href="/login" className="w-full sm:w-auto">
+                  <Button variant="secondary" size="lg" className="w-full sm:w-auto px-6 py-3 font-bold text-sm sm:text-base">
+                    {HOME_FEATURE_TEXTS.BUTTON_LOGIN}
+                  </Button>
+                </Link>
+              )
             )}
           </LayoutContainer>
         </LayoutContainer>

@@ -19,6 +19,13 @@ export const GENERAL_SETTINGS_TEXTS = {
   GALLERY_REMOVE_TITLE: 'Remover da Galeria',
   LABEL_NEWSLETTER_ACTIVE: 'Ativar Captação de Newsletter',
   DESCRIPTION_NEWSLETTER_ACTIVE: 'Exibe a caixa de inscrição de e-mails de novidades oficiais no portal público.',
+  LABEL_PUBLIC_AUTH_ENABLED: 'Habilitar Login e Cadastro Público (Torcedores)',
+  DESCRIPTION_PUBLIC_AUTH_ENABLED:
+    'Quando desativado, oculta os botões "Entrar", /login e /register para o público; colaboradores da gestão seguem entrando exclusivamente via /adm/login.',
+  PUBLIC_AUTH_DISABLED_BADGE: 'Modo Somente Gestão',
+  PUBLIC_AUTH_DISABLED_NOTICE:
+    'Login público desativado: a rota /login fica oculta e o acesso ao painel ocorre exclusivamente em',
+  PUBLIC_AUTH_ADMIN_ROUTE: '/adm/login',
   DEVELOPER_CREDIT_SECTION_TITLE: 'Créditos de Desenvolvimento no Rodapé',
   DEVELOPER_CREDIT_OWNER_BADGE: 'Exclusivo OWNER',
   LABEL_DEVELOPER_CREDIT_ENABLED: 'Exibir crédito do desenvolvedor no rodapé',

@@ -8,35 +8,29 @@ import { ENVIRONMENT_BADGE_TEXTS } from './EnvironmentBadge.constants';
 import { useEnvironmentBadge } from '@/shared/hooks/useEnvironmentBadge';
 
 export const EnvironmentBadge = () => {
-  const { status, envData, isOpen, setIsOpen, containerRef } =
+  const { status, envData, isOpen, setIsOpen, containerRef, isProdHost } =
     useEnvironmentBadge();
 
   const isProd = status === 'ok' && envData?.stage === 'PROD';
 
+  if (status === 'loading' || isProd || (isProdHost && status === 'error')) {
+    return null;
+  }
+
   const getCircleStyles = () => {
-    if (status === 'loading') {
-      return 'bg-neutral-500/30 border-neutral-400/60 text-white animate-pulse';
-    }
     if (status === 'error') {
       return 'bg-[#ea580c]/35 border-[#ea580c]/80 text-white hover:bg-[#ea580c]/50';
-    }
-    if (isProd) {
-      return 'bg-emerald-500/35 border-emerald-400/80 text-white hover:bg-emerald-500/50';
     }
     return 'bg-yellow-500/35 border-yellow-400/80 text-white hover:bg-yellow-500/50';
   };
 
   const getLabel = () => {
-    if (status === 'loading') return ENVIRONMENT_BADGE_TEXTS.LOADING_LABEL;
     if (status === 'error') return ENVIRONMENT_BADGE_TEXTS.ERROR_LABEL;
-    if (isProd) return ENVIRONMENT_BADGE_TEXTS.PROD_LABEL;
     return ENVIRONMENT_BADGE_TEXTS.DEV_LABEL;
   };
 
   const getPanelTitle = () => {
-    if (status === 'loading') return ENVIRONMENT_BADGE_TEXTS.PANEL_TITLE_LOADING;
     if (status === 'error') return ENVIRONMENT_BADGE_TEXTS.PANEL_TITLE_ERROR;
-    if (isProd) return ENVIRONMENT_BADGE_TEXTS.PANEL_TITLE_PROD;
     return ENVIRONMENT_BADGE_TEXTS.PANEL_TITLE_DEV;
   };
 

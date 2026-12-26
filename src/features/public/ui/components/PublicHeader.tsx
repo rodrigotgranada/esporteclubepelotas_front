@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { LayoutContainer, Button, IconButton, SafeImage, isUnoptimizedImageUrl } from '@/shared/ui/components';
 import { Menu, User, Settings, LogOut, Search } from 'lucide-react';
-import { useSettingsStore } from '@/store/useSettingsStore';
+import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
+import { isPublicAuthActive } from '@/shared/utils';
 import { useHeaderSearch, GlobalSearchInputBar, GlobalSearchResults, GLOBAL_SEARCH_TEXTS } from '@/features/search';
 import { PUBLIC_HEADER_TEXTS } from './PublicHeader.constants';
 import { PublicNavigationDrawer } from './PublicNavigationDrawer';
@@ -16,7 +17,8 @@ import { hasAdminPanelAccess } from '@/features/admin/constants/admin-rbac.const
 
 export const PublicHeader = () => {
   const { user, logout } = useAuthStore();
-  const { settings } = useSettingsStore();
+  const settings = useResolvedSettings();
+  const isPublicAuthEnabled = isPublicAuthActive(settings);
   const router = useRouter();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -163,11 +165,13 @@ export const PublicHeader = () => {
                 {/* Dropdown do Usuário */}
                 {isDropdownOpen && (
                   <LayoutContainer className="absolute top-12 right-0 w-48 bg-surface border border-border rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50">
-                    <Link href="/profile" onClick={() => setIsDropdownOpen(false)}>
-                      <LayoutContainer className="px-4 py-3 hover:bg-background flex items-center gap-3 text-sm text-text-secondary hover:text-primary transition-colors">
-                        <User size={16} /> {PUBLIC_HEADER_TEXTS.MENU_PROFILE}
-                      </LayoutContainer>
-                    </Link>
+                    {isPublicAuthEnabled && (
+                      <Link href="/profile" onClick={() => setIsDropdownOpen(false)}>
+                        <LayoutContainer className="px-4 py-3 hover:bg-background flex items-center gap-3 text-sm text-text-secondary hover:text-primary transition-colors">
+                          <User size={16} /> {PUBLIC_HEADER_TEXTS.MENU_PROFILE}
+                        </LayoutContainer>
+                      </Link>
+                    )}
                     {hasAdminPanelAccess(user) && (
                         <Link href="/gestao" onClick={() => setIsDropdownOpen(false)}>
                           <LayoutContainer className="px-4 py-3 hover:bg-background flex items-center gap-3 text-sm text-text-secondary hover:text-primary transition-colors">
@@ -184,7 +188,7 @@ export const PublicHeader = () => {
                   </LayoutContainer>
                 )}
               </LayoutContainer>
-            ) : (
+            ) : isPublicAuthEnabled ? (
               <Link href="/login" className="shrink-0">
                 <Button
                   variant="primary"
@@ -194,7 +198,7 @@ export const PublicHeader = () => {
                   {PUBLIC_HEADER_TEXTS.BUTTON_LOGIN}
                 </Button>
               </Link>
-            )}
+            ) : null}
           </LayoutContainer>
         </LayoutContainer>
 

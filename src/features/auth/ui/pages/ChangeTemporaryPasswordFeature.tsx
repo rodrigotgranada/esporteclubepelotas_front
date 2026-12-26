@@ -14,10 +14,13 @@ import {
 import { KeyRound, ShieldAlert, Check } from 'lucide-react';
 import { CHANGE_TEMPORARY_PASSWORD_TEXTS } from '../../constants/change-temporary-password.constants';
 import { useChangeTemporaryPassword } from '../../hooks/useChangeTemporaryPassword';
+import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
+import { resolveLoginPath } from '@/shared/utils';
 
 export const ChangeTemporaryPasswordFeature = () => {
   const { form, isLoading, handleSubmit, logout, router } =
     useChangeTemporaryPassword();
+  const settings = useResolvedSettings();
 
   const newPassword = form.watch('newPassword');
 
@@ -114,7 +117,7 @@ export const ChangeTemporaryPasswordFeature = () => {
             className="w-full text-text-secondary"
             onClick={() => {
               logout();
-              router.push('/login');
+              router.push(resolveLoginPath({ publicAuthEnabled: settings?.publicAuthEnabled }));
             }}
           >
             {CHANGE_TEMPORARY_PASSWORD_TEXTS.BUTTON_LOGOUT}

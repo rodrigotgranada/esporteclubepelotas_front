@@ -42,6 +42,7 @@ export const useGeneralSettingsTab = () => {
       clubLogoUrl: null,
       clubLogoGallery: [],
       newsletterIsActive: true,
+      publicAuthEnabled: true,
       developerCreditEnabled: false,
       developerCreditName: '',
       developerCreditUrl: '',
@@ -51,6 +52,7 @@ export const useGeneralSettingsTab = () => {
   const previewLogo = form.watch('clubLogoUrl');
   const gallery = form.watch('clubLogoGallery') || [];
   const newsletterIsActive = form.watch('newsletterIsActive');
+  const publicAuthEnabled = form.watch('publicAuthEnabled');
   const developerCreditEnabled = form.watch('developerCreditEnabled');
   const developerCreditName = form.watch('developerCreditName') || '';
   const developerCreditUrl = form.watch('developerCreditUrl') || '';
@@ -61,6 +63,10 @@ export const useGeneralSettingsTab = () => {
       form.setValue(
         'newsletterIsActive',
         settings.newsletterIsActive !== undefined ? settings.newsletterIsActive : true,
+      );
+      form.setValue(
+        'publicAuthEnabled',
+        settings.publicAuthEnabled !== undefined ? settings.publicAuthEnabled : true,
       );
       form.setValue('developerCreditEnabled', Boolean(settings.developerCreditEnabled));
       form.setValue('developerCreditName', settings.developerCreditName || '');
@@ -150,6 +156,7 @@ export const useGeneralSettingsTab = () => {
           clubLogoUrl: finalUrl,
           clubLogoGallery: finalGallery,
           newsletterIsActive: data.newsletterIsActive !== undefined ? data.newsletterIsActive : true,
+          publicAuthEnabled: data.publicAuthEnabled !== undefined ? data.publicAuthEnabled : true,
         };
 
         if (isOwner) {
@@ -185,6 +192,8 @@ export const useGeneralSettingsTab = () => {
     gallery,
     newsletterIsActive,
     setNewsletterIsActive: (val: boolean) => form.setValue('newsletterIsActive', val),
+    publicAuthEnabled,
+    setPublicAuthEnabled: (val: boolean) => form.setValue('publicAuthEnabled', val),
     developerCreditEnabled,
     setDeveloperCreditEnabled: (val: boolean) =>
       form.setValue('developerCreditEnabled', val, { shouldValidate: true }),

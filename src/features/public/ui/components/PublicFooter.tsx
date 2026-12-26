@@ -10,11 +10,12 @@ import {
   Badge,
   isUnoptimizedImageUrl,
 } from '@/shared/ui/components';
-import { useSettingsStore, SocialPlatform } from '@/store/useSettingsStore';
+import type { SocialPlatform } from '@/store/useSettingsStore';
+import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
 import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 import { useStoreLink } from '@/features/store';
 import { resolveModuleSlugForPath } from '@/shared/constants/module-routes.constants';
-import { sanitizeSafeUrl } from '@/shared/utils';
+import { isPublicAuthActive, sanitizeSafeUrl } from '@/shared/utils';
 import {
   FaInstagram,
   FaFacebookF,
@@ -86,7 +87,8 @@ const formatPhoneLink = (rawNumber: string, isWhatsapp?: boolean) => {
 };
 
 export const PublicFooter = () => {
-  const { settings } = useSettingsStore();
+  const settings = useResolvedSettings();
+  const isPublicAuthEnabled = isPublicAuthActive(settings);
   const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
   const storeLink = useStoreLink();
 
@@ -122,6 +124,15 @@ export const PublicFooter = () => {
       if (item.isVisible === false) return false;
       if (!item.isExternal) {
         const cleanUrl = (item.url || '').trim().toLowerCase();
+        if (
+          !isPublicAuthEnabled &&
+          (cleanUrl === '/profile' ||
+            cleanUrl.startsWith('/profile/') ||
+            cleanUrl === '/login' ||
+            cleanUrl === '/register')
+        ) {
+          return false;
+        }
         if (cleanUrl === '/loja' || cleanUrl.startsWith('/loja/')) {
           const storeModuleOk = !isModulesLoaded || isModuleActive('store');
           return storeModuleOk && storeLink.isActive && Boolean(storeLink.url);

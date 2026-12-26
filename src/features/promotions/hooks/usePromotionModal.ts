@@ -9,7 +9,7 @@ import { useRealtimeEvents } from '@/shared/hooks/useRealtimeEvents';
 import { logNonNetworkWarning } from '@/shared/utils';
 import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 
-const HIDDEN_PATH_PREFIXES = ['/gestao', '/login', '/register', '/verify-email', '/forgot-password', '/reset-password'];
+const HIDDEN_PATH_PREFIXES = ['/gestao', '/adm/login', '/login', '/register', '/verify-email', '/forgot-password', '/reset-password'];
 
 function getStorageKey(promo: PromotionItem): string {
   const version = promo.updatedAt || promo.createdAt || 'v1';

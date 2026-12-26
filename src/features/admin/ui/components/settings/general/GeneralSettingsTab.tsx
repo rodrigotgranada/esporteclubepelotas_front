@@ -27,6 +27,8 @@ export const GeneralSettingsTab = () => {
     gallery,
     newsletterIsActive,
     setNewsletterIsActive,
+    publicAuthEnabled,
+    setPublicAuthEnabled,
     developerCreditEnabled,
     setDeveloperCreditEnabled,
     developerCreditName,
@@ -183,6 +185,38 @@ export const GeneralSettingsTab = () => {
               onChange={setNewsletterIsActive}
               disabled={isSaving}
             />
+          </LayoutContainer>
+
+          <LayoutContainer className="p-4 rounded-xl border border-border bg-surface/50 space-y-3 mt-4">
+            <LayoutContainer className="flex items-center justify-between gap-4">
+              <LayoutContainer className="flex flex-col">
+                <Text className="text-sm font-semibold text-text-primary">
+                  {GENERAL_SETTINGS_TEXTS.LABEL_PUBLIC_AUTH_ENABLED}
+                </Text>
+                <Text className="text-xs text-text-secondary">
+                  {GENERAL_SETTINGS_TEXTS.DESCRIPTION_PUBLIC_AUTH_ENABLED}
+                </Text>
+              </LayoutContainer>
+              <Switch
+                checked={publicAuthEnabled ?? true}
+                onChange={setPublicAuthEnabled}
+                disabled={isSaving}
+              />
+            </LayoutContainer>
+
+            {publicAuthEnabled === false && (
+              <LayoutContainer className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-xs text-text-primary">
+                <Badge variant="primary" size="sm">
+                  {GENERAL_SETTINGS_TEXTS.PUBLIC_AUTH_DISABLED_BADGE}
+                </Badge>
+                <Text as="span" className="text-text-secondary">
+                  {GENERAL_SETTINGS_TEXTS.PUBLIC_AUTH_DISABLED_NOTICE}{' '}
+                  <Text as="span" className="font-mono font-bold text-primary">
+                    {GENERAL_SETTINGS_TEXTS.PUBLIC_AUTH_ADMIN_ROUTE}
+                  </Text>
+                </Text>
+              </LayoutContainer>
+            )}
           </LayoutContainer>
 
           {isOwner && (

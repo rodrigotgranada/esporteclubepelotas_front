@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { resetPasswordSchema, ResetPasswordForm } from '../schemas';
 import { authRepository } from '../repositories';
 import { Toast } from '@/shared/ui/components';
+import { useSettingsStore } from '@/store/useSettingsStore';
+import { resolveLoginPath } from '@/shared/utils';
 
 export const useResetPassword = () => {
   const router = useRouter();
@@ -17,7 +19,8 @@ export const useResetPassword = () => {
       setToken(t);
     } else {
       Toast.error('Token de recuperação não encontrado.');
-      router.push('/login');
+      const publicAuthEnabled = useSettingsStore.getState().settings?.publicAuthEnabled;
+      router.push(resolveLoginPath({ publicAuthEnabled }));
     }
   }, [searchParams, router]);
 
@@ -31,7 +34,8 @@ export const useResetPassword = () => {
     try {
       await authRepository.resetPassword({ token, newPassword: data.password });
       Toast.success('Senha redefinida com sucesso! Você já pode fazer login.');
-      router.push('/login');
+      const publicAuthEnabled = useSettingsStore.getState().settings?.publicAuthEnabled;
+      router.push(resolveLoginPath({ publicAuthEnabled }));
     } catch (error: unknown) {
       const err = error as { response?: { status?: number, data?: { message?: string } } };
       if (err.response?.status === 400 && err.response?.data?.message === 'Token de redefinição inválido ou expirado') {

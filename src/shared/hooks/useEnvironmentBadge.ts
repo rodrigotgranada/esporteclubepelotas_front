@@ -5,7 +5,17 @@ export const useEnvironmentBadge = () => {
   const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
   const [envData, setEnvData] = useState<EnvTestResponse | null>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [isProdHost, setIsProdHost] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const host = window.location.hostname.toLowerCase();
+      setIsProdHost(
+        host === 'esporteclubepelotas.com.br' || host === 'www.esporteclubepelotas.com.br',
+      );
+    }
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -51,6 +61,7 @@ export const useEnvironmentBadge = () => {
     isOpen,
     setIsOpen,
     containerRef,
+    isProdHost,
   };
 };
 

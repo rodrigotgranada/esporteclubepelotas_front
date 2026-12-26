@@ -4,7 +4,7 @@ import { LoginForm } from '../schemas';
 import { fetchViaCEP } from '@/shared/utils/viacep';
 
 export const authRepository = {
-  login: async (data: LoginForm) => {
+  login: async (data: LoginForm & { adminPortal?: boolean }) => {
     const response = await api.post('/auth/login', data);
     return response.data;
   },

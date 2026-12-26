@@ -4,6 +4,12 @@ import { resolveModuleSlugForPath } from '@/shared/constants/module-routes.const
 import { hasManagementAccessFromToken } from '@/shared/utils/proxy-auth';
 import { getServerApiUrl } from '@/shared/utils/server-api-url';
 
+interface ProxySettingsSnapshot {
+  storeIsOnlineActive?: boolean;
+  storeExternalUrl?: string | null;
+  publicAuthEnabled?: boolean;
+}
+
 function fetchTagOptions(tag: string): RequestInit {
   const hasOnDemandRevalidate = Boolean(process.env.REVALIDATE_SECRET);
   return {
@@ -12,6 +18,16 @@ function fetchTagOptions(tag: string): RequestInit {
       : { cache: 'no-store' }),
     signal: AbortSignal.timeout(1500),
   };
+}
+
+async function fetchProxySettings(): Promise<ProxySettingsSnapshot | null> {
+  try {
+    const res = await fetch(`${getServerApiUrl()}/settings`, fetchTagOptions('settings'));
+    if (!res.ok) return null;
+    return (await res.json()) as ProxySettingsSnapshot;
+  } catch {
+    return null;
+  }
 }
 
 async function isPublicRouteModuleActive(pathname: string): Promise<boolean> {
@@ -44,9 +60,9 @@ async function isPublicRouteModuleActive(pathname: string): Promise<boolean> {
 async function resolveStoreRedirectUrl(): Promise<{ enabled: boolean; url: string | null }> {
   try {
     const apiUrl = getServerApiUrl();
-    const [modulesRes, settingsRes] = await Promise.all([
+    const [modulesRes, settings] = await Promise.all([
       fetch(`${apiUrl}/system-modules`, fetchTagOptions('system-modules')),
-      fetch(`${apiUrl}/settings`, fetchTagOptions('settings')),
+      fetchProxySettings(),
     ]);
 
     if (modulesRes.ok) {
@@ -59,13 +75,9 @@ async function resolveStoreRedirectUrl(): Promise<{ enabled: boolean; url: strin
       }
     }
 
-    if (!settingsRes.ok) {
+    if (!settings) {
       return { enabled: false, url: null };
     }
-    const settings = (await settingsRes.json()) as {
-      storeIsOnlineActive?: boolean;
-      storeExternalUrl?: string | null;
-    };
     const rawUrl = (settings.storeExternalUrl || '').trim();
     const isValidHttp = /^https?:\/\/.+/i.test(rawUrl);
     if (!settings.storeIsOnlineActive || !isValidHttp) {
@@ -80,11 +92,23 @@ async function resolveStoreRedirectUrl(): Promise<{ enabled: boolean; url: strin
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Tornar a rota /gestao e todas as suas subrotas invisíveis para usuários não autenticados ou sem acesso ao painel
   if (pathname.startsWith('/gestao')) {
     const accessToken = request.cookies.get('ecp_access_token')?.value;
 
     if (!hasManagementAccessFromToken(accessToken)) {
+      request.nextUrl.pathname = '/404';
+      return NextResponse.rewrite(request.nextUrl);
+    }
+  } else if (
+    pathname === '/login' ||
+    pathname.startsWith('/login/') ||
+    pathname === '/register' ||
+    pathname.startsWith('/register/') ||
+    pathname === '/profile' ||
+    pathname.startsWith('/profile/')
+  ) {
+    const settings = await fetchProxySettings();
+    if (settings?.publicAuthEnabled === false) {
       request.nextUrl.pathname = '/404';
       return NextResponse.rewrite(request.nextUrl);
     }
@@ -109,6 +133,12 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     '/gestao/:path*',
+    '/login',
+    '/login/:path*',
+    '/register',
+    '/register/:path*',
+    '/profile',
+    '/profile/:path*',
     '/feminino/:path*',
     '/base/:path*',
     '/elenco/:path*',

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from 'react-hot-toast';
 import "./globals.css";
@@ -9,6 +10,11 @@ import { PwaInstallPrompt } from '@/features/pwa';
 import { CookieConsentBanner } from '@/features/privacy';
 import { PromotionSplashModal } from '@/features/promotions';
 import { fetchPublicServerJson } from '@/shared/utils/seo-fetch';
+import type { Settings } from '@/store/useSettingsStore';
+
+const getLayoutSettings = cache(async () => {
+  return fetchPublicServerJson<Settings>('/settings', 60, 3000);
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,7 +27,7 @@ const geistMono = Geist_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await fetchPublicServerJson<{ clubLogoUrl?: string; clubName?: string }>('/settings', 60, 3000);
+  const data = await getLayoutSettings();
   if (data) {
     const logoUrl = typeof data.clubLogoUrl === 'string' && data.clubLogoUrl.trim() ? data.clubLogoUrl.trim() : null;
     const icons = logoUrl
@@ -52,7 +58,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const initialSettings = await getLayoutSettings();
+
   return (
     <html
       lang="pt-BR"
@@ -60,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full flex flex-col bg-background text-text-primary">
         <ThemeProvider>
-          <SettingsProvider>
+          <SettingsProvider initialSettings={initialSettings}>
             {children}
             <EnvironmentBadge />
             <CookieConsentBanner />

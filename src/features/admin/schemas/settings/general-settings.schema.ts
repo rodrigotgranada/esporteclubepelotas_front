@@ -10,6 +10,7 @@ export const generalSettingsSchema = z
     clubLogoUrl: z.string().nullable().optional(),
     clubLogoGallery: z.array(z.string()).optional(),
     newsletterIsActive: z.boolean().optional(),
+    publicAuthEnabled: z.boolean().optional(),
     developerCreditEnabled: z.boolean().optional(),
     developerCreditName: z
       .string()
