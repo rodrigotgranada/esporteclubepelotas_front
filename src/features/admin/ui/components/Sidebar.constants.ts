@@ -2,6 +2,16 @@ export const SIDEBAR_TEXTS = {
   LOGO_TEXT: 'E.C. PELOTAS',
   BADGE_TEXT: 'Gestão',
   LOGOUT_BUTTON: 'Sair do Painel',
+  SEARCH_PLACEHOLDER: 'Filtrar menu...',
+  SEARCH_EMPTY: 'Nenhum item encontrado.',
+  CLEAR_SEARCH_ARIA: 'Limpar filtro do menu',
+  GROUPS: {
+    HISTORY_ARCHIVE: 'Acervo & História',
+    ADMIN_SYSTEM: 'Administração & Sistema',
+    COMMERCIAL_INSTITUTIONAL: 'Comercial & Institucional',
+    COMMUNICATION_FANS: 'Comunicação & Torcida',
+    FOOTBALL_COMPETITIONS: 'Futebol & Competições',
+  },
   NAV: {
     DASHBOARD: 'Dashboard',
     USERS: 'Usuários',
