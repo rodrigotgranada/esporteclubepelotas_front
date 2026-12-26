@@ -1,7 +1,6 @@
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7998';
+import { getServerApiUrl } from './server-api-url';
 
 interface ServerSystemModule {
   slug?: string;
@@ -12,8 +11,9 @@ interface ServerSystemModule {
 export const fetchModuleStatusMapServer = cache(
   async (): Promise<Map<string, boolean> | null> => {
     try {
+      const apiUrl = getServerApiUrl();
       const hasOnDemandRevalidate = Boolean(process.env.REVALIDATE_SECRET);
-      const res = await fetch(`${API_URL}/system-modules`, {
+      const res = await fetch(`${apiUrl}/system-modules`, {
         ...(hasOnDemandRevalidate
           ? { next: { revalidate: 30, tags: ['system-modules'] } }
           : { cache: 'no-store' }),

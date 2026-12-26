@@ -1,7 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { assertModuleActiveServer } from '@/shared/utils/module-guard.server';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7998';
+import { getServerApiUrl } from '@/shared/utils/server-api-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +10,7 @@ export default async function LojaPage() {
   let redirectTarget: string | null = null;
 
   try {
-    const res = await fetch(`${API_URL}/settings`, {
+    const res = await fetch(`${getServerApiUrl()}/settings`, {
       cache: 'no-store',
       signal: AbortSignal.timeout(2000),
     });

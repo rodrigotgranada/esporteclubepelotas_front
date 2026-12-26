@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { resolveModuleSlugForPath } from '@/shared/constants/module-routes.constants';
 import { hasManagementAccessFromToken } from '@/shared/utils/proxy-auth';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7998';
+import { getServerApiUrl } from '@/shared/utils/server-api-url';
 
 function fetchTagOptions(tag: string): RequestInit {
   const hasOnDemandRevalidate = Boolean(process.env.REVALIDATE_SECRET);
@@ -25,7 +24,7 @@ async function isPublicRouteModuleActive(pathname: string): Promise<boolean> {
       : [matchedSlug];
 
   try {
-    const res = await fetch(`${API_URL}/system-modules`, fetchTagOptions('system-modules'));
+    const res = await fetch(`${getServerApiUrl()}/system-modules`, fetchTagOptions('system-modules'));
     if (!res.ok) return true;
 
     const modules = (await res.json()) as Array<{ slug?: string; isActive?: boolean; active?: boolean }>;
@@ -44,9 +43,10 @@ async function isPublicRouteModuleActive(pathname: string): Promise<boolean> {
 
 async function resolveStoreRedirectUrl(): Promise<{ enabled: boolean; url: string | null }> {
   try {
+    const apiUrl = getServerApiUrl();
     const [modulesRes, settingsRes] = await Promise.all([
-      fetch(`${API_URL}/system-modules`, fetchTagOptions('system-modules')),
-      fetch(`${API_URL}/settings`, fetchTagOptions('settings')),
+      fetch(`${apiUrl}/system-modules`, fetchTagOptions('system-modules')),
+      fetch(`${apiUrl}/settings`, fetchTagOptions('settings')),
     ]);
 
     if (modulesRes.ok) {

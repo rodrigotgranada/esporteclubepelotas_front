@@ -10,7 +10,7 @@ interface Props {
   }>;
 }
 
-const DEFAULT_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ecpelotas.com.br';
+const DEFAULT_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://esporteclubepelotas.com.br';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

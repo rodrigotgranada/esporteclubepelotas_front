@@ -3,7 +3,7 @@ import { fetchPublicServerJson } from '@/shared/utils/seo-fetch';
 import { fetchModuleStatusMapServer } from '@/shared/utils/module-guard.server';
 import { resolveModuleSlugForPath } from '@/shared/constants/module-routes.constants';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ecpelotas.com.br';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://esporteclubepelotas.com.br';
 
 const STATIC_ROUTES = [
   '/',

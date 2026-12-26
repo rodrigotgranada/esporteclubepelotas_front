@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7998';
+import { getServerApiUrl } from './server-api-url';
 
 export async function fetchPublicServerJson<T>(
   path: string,
@@ -6,7 +6,8 @@ export async function fetchPublicServerJson<T>(
   timeoutMs = 4000,
 ): Promise<T | null> {
   try {
-    const res = await fetch(`${API_URL}${path}`, {
+    const apiUrl = getServerApiUrl();
+    const res = await fetch(`${apiUrl}${path}`, {
       next: { revalidate: revalidateSeconds },
       signal: AbortSignal.timeout(timeoutMs),
     });
