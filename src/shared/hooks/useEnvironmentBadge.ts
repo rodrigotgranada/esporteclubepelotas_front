@@ -12,7 +12,10 @@ export const useEnvironmentBadge = () => {
     if (typeof window !== 'undefined') {
       const host = window.location.hostname.toLowerCase();
       setIsProdHost(
-        host === 'esporteclubepelotas.com.br' || host === 'www.esporteclubepelotas.com.br',
+        host === 'esporteclubepelotas.com.br' ||
+          host === 'www.esporteclubepelotas.com.br' ||
+          host === 'ecpelotas.com.br' ||
+          host === 'www.ecpelotas.com.br',
       );
     }
   }, []);

@@ -16,6 +16,14 @@ const nextConfig: NextConfig = {
         hostname: '*.esporteclubepelotas.com.br',
       },
       {
+        protocol: 'https',
+        hostname: 'ecpelotas.com.br',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.ecpelotas.com.br',
+      },
+      {
         protocol: 'http',
         hostname: 'localhost',
         port: '7998',
