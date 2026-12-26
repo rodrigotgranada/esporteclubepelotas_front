@@ -8,6 +8,7 @@ export const SETTINGS_TEXTS = {
   TAB_STORE: 'Loja Oficial',
   TAB_EMAIL: 'E-mail & Disparos',
   TAB_EMAIL_TEMPLATES: 'Templates de E-mail',
+  TAB_BACKUP: 'Backup do Banco',
   THEMES: {
     LOADING: 'Carregando campanhas...',
     LIST_DESC: 'Cadastre e gerencie as campanhas sazonais do clube (Outubro Rosa, Novembro Azul, etc.) com cálculo automático de cores e agendamento de vigência.',

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { getUserRoleNames, hasModulePermissionForUser } from '../../constants/admin-rbac.constants';
 
-export type SettingsTabId = 'LOGO' | 'THEME' | 'SOCIAL' | 'CONTACTS' | 'STORE' | 'EMAIL' | 'EMAIL_TEMPLATES';
+export type SettingsTabId = 'LOGO' | 'THEME' | 'SOCIAL' | 'CONTACTS' | 'STORE' | 'EMAIL' | 'EMAIL_TEMPLATES' | 'BACKUP';
 
 export const useSettingsFeature = () => {
   const { user } = useAuthStore();
@@ -30,7 +30,7 @@ export const useSettingsFeature = () => {
       ids.push('STORE');
     }
     if (isOwner) {
-      ids.push('EMAIL', 'EMAIL_TEMPLATES');
+      ids.push('EMAIL', 'EMAIL_TEMPLATES', 'BACKUP');
     }
     return ids;
   }, [canManageGlobalSettings, canManageStore, isOwner]);

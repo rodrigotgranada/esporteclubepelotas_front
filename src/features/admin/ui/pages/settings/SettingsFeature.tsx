@@ -11,6 +11,7 @@ import { ContactsSettingsTab } from '../../components/settings/contacts/Contacts
 import { StoreSettingsTab } from '../../components/settings/store/StoreSettingsTab';
 import { EmailSettingsTab } from '../../components/settings/email/EmailSettingsTab';
 import { EmailTemplatesTab } from '../../components/settings/email/EmailTemplatesTab';
+import { BackupSettingsTab } from '../../components/settings/backup/BackupSettingsTab';
 
 export const SettingsFeature = () => {
   const { isMounted, defaultTab, allowedTabIds, handleTabChange } = useSettingsFeature();
@@ -76,6 +77,15 @@ export const SettingsFeature = () => {
       content: (
         <LayoutContainer>
           <EmailTemplatesTab />
+        </LayoutContainer>
+      ),
+    },
+    {
+      id: 'BACKUP',
+      label: SETTINGS_TEXTS.TAB_BACKUP,
+      content: (
+        <LayoutContainer>
+          <BackupSettingsTab />
         </LayoutContainer>
       ),
     },
