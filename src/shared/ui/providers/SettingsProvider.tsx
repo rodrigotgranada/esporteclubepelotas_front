@@ -6,6 +6,7 @@ import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 import { settingsApi } from '@/shared/api/settings.api';
 import { useRealtimeEvents } from '@/shared/hooks/useRealtimeEvents';
 import { logNonNetworkWarning } from '@/shared/utils';
+import { resolveClubFaviconConfig, syncDocumentFavicons } from '@/shared/utils/club-seo.utils';
 
 const InitialSettingsContext = createContext<Settings | null>(null);
 
@@ -28,6 +29,8 @@ export const SettingsProvider = ({
   initialSettings?: Settings | null;
 }) => {
   const { setSettings } = useSettingsStore();
+  const storeSettings = useSettingsStore((state) => state.settings);
+  const hasLoadedFromApi = useSettingsStore((state) => state.hasLoadedFromApi);
   const { fetchModules } = useSystemModulesStore();
 
   const fetchSettings = useCallback(async () => {
@@ -51,6 +54,13 @@ export const SettingsProvider = ({
     fetchSettings();
     fetchModules();
   }, [initialSettings, setSettings, fetchSettings, fetchModules]);
+
+  const effectiveFaviconSettings = hasLoadedFromApi ? storeSettings : initialSettings;
+
+  useEffect(() => {
+    if (!effectiveFaviconSettings) return;
+    syncDocumentFavicons(resolveClubFaviconConfig(effectiveFaviconSettings));
+  }, [effectiveFaviconSettings]);
 
   useRealtimeEvents('settings', () => {
     fetchSettings();
