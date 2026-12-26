@@ -13,8 +13,14 @@ import {
 import { Vote, CheckCircle2, Crown, LogIn, Lock } from 'lucide-react';
 import { POLL_TEXTS } from '../../constants/poll.constants';
 import { useClubPoll } from '../../hooks/useClubPoll';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
+import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
+import { isPublicAuthActive } from '@/shared/utils';
 
 export function ClubPollWidget() {
+  const settings = useResolvedSettings();
+  const isPublicAuthEnabled = isPublicAuthActive(settings);
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
   const {
     poll,
     isLoading,
@@ -26,7 +32,7 @@ export function ClubPollWidget() {
     handleVote,
   } = useClubPoll();
 
-  if (isLoading || !poll) {
+  if ((isModulesLoaded && !isModuleActive('polls')) || isLoading || !poll) {
     return null;
   }
 
@@ -155,21 +161,29 @@ export function ClubPollWidget() {
       <LayoutContainer className="pt-2 border-t border-gray-800/80">
         {!isAuthenticated ? (
           // Não Logado
-          <LayoutContainer className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl border border-gray-800 bg-[#040A18]/40">
-            <Text className="text-xs text-gray-400 text-center sm:text-left">
-              Entre com sua conta de sócio para votar nesta enquete oficial.
-            </Text>
-            <Link href="/auth/login">
-              <Button
-                size="sm"
-                variant="outline"
-                className="flex items-center gap-1.5 border-amber-400/40 text-amber-400 hover:bg-amber-400/10 font-bold"
-              >
-                <LogIn size={14} />
-                <Text as="span">{POLL_TEXTS.CTA_LOGIN_TO_VOTE}</Text>
-              </Button>
-            </Link>
-          </LayoutContainer>
+          isPublicAuthEnabled ? (
+            <LayoutContainer className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl border border-gray-800 bg-[#040A18]/40">
+              <Text className="text-xs text-gray-400 text-center sm:text-left">
+                {POLL_TEXTS.CTA_LOGIN_TO_VOTE_PROMPT}
+              </Text>
+              <Link href="/login">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex items-center gap-1.5 border-amber-400/40 text-amber-400 hover:bg-amber-400/10 font-bold"
+                >
+                  <LogIn size={14} />
+                  <Text as="span">{POLL_TEXTS.CTA_LOGIN_TO_VOTE}</Text>
+                </Button>
+              </Link>
+            </LayoutContainer>
+          ) : (
+            <LayoutContainer className="flex items-center justify-center p-4 rounded-xl border border-gray-800 bg-[#040A18]/40">
+              <Text className="text-xs text-gray-400 text-center">
+                {POLL_TEXTS.CTA_PUBLIC_AUTH_DISABLED_PROMPT}
+              </Text>
+            </LayoutContainer>
+          )
         ) : !isMember && poll.onlyMembers ? (
           // Logado como torcedor comum (não sócio) -> Banner Dourado Chamativo
           <LayoutContainer className="flex flex-col md:flex-row items-center justify-between gap-4 rounded-xl border border-yellow-500/30 bg-gradient-to-r from-yellow-500/15 via-amber-500/10 to-yellow-500/15 p-5 shadow-inner">

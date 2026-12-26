@@ -17,8 +17,12 @@ export const ANTHEM_TEXTS = {
   PLAYER_VOLUME: 'Controle de Volume',
   PLAYER_SEEK: 'Avançar ou Retroceder',
   PLAYER_NO_AUDIO: 'Arquivo de áudio não disponível para esta versão.',
+  PLAYER_LOAD_ERROR: 'Não foi possível carregar o áudio neste momento. Verifique sua conexão e tente novamente.',
+  PLAYER_RETRY: 'Tentar novamente',
   PLAYER_DOWNLOADING: 'Baixar Hino Oficial',
   PLAYER_STATUS_PLAYING: 'Reproduzindo agora',
+  PLAYER_STATUS_LOADING: 'Carregando áudio...',
+  PLAYER_STATUS_ERROR: 'Falha ao carregar áudio',
   PLAYER_STATUS_PAUSED: 'Hino pausado',
 
   // Letra

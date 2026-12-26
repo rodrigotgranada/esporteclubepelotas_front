@@ -6,6 +6,7 @@ import { Sparkles } from 'lucide-react';
 import { useHomeSponsorsSection } from '../../hooks';
 import { HOME_SPONSORS_SECTION_TEXTS } from '../../constants';
 import { HomeSponsorCard } from './HomeSponsorCard';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 
 export interface HomeSponsorsSectionProps {
   scope?: 'MAIN' | 'YOUTH' | 'FEMALE';
@@ -22,9 +23,10 @@ export const HomeSponsorsSection: React.FC<HomeSponsorsSectionProps> = ({
   titleHighlight = HOME_SPONSORS_SECTION_TEXTS.TITLE_HIGHLIGHT,
   subtitle = HOME_SPONSORS_SECTION_TEXTS.SUBTITLE,
 }) => {
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
   const { sponsors, isLoading, handleSponsorClick } = useHomeSponsorsSection({ scope });
 
-  if (isLoading && sponsors.length === 0) {
+  if ((isModulesLoaded && !isModuleActive('sponsors')) || (isLoading && sponsors.length === 0)) {
     return null;
   }
 

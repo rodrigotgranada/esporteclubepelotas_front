@@ -8,6 +8,7 @@ import { POLL_TEXTS } from '../constants/poll.constants';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useRealtimeEvents } from '@/shared/hooks/useRealtimeEvents';
 import { logNonNetworkWarning } from '@/shared/utils';
+import { getUserRoleNames } from '@/features/admin/constants/admin-rbac.constants';
 
 export function useClubPoll() {
   const { user, token } = useAuthStore();
@@ -41,11 +42,11 @@ export function useClubPoll() {
   });
 
   // Determinar se o usuário tem privilégio de sócio
-  const roleName = (typeof user?.role === 'string' ? user.role : user?.role?.name || '').toUpperCase();
+  const roleNames = getUserRoleNames(user);
   const isMember =
-    roleName.includes('SOCIO') ||
-    roleName.includes('ADMIN') ||
-    roleName.includes('OWNER') ||
+    roleNames.includes('SOCIO') ||
+    roleNames.includes('ADMIN') ||
+    roleNames.includes('OWNER') ||
     Boolean(user?.isSocio);
 
   const handleVote = async () => {

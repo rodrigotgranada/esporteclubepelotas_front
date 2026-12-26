@@ -4,7 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
 import { updatePassword } from '@/services/profile.service';
+import { hasAdminPanelAccess } from '@/features/admin/constants/admin-rbac.constants';
+import { resolveLoginPath } from '@/shared/utils';
 import { CHANGE_TEMPORARY_PASSWORD_TEXTS } from '../constants/change-temporary-password.constants';
 import {
   changeTemporaryPasswordSchema,
@@ -32,11 +35,11 @@ export const useChangeTemporaryPassword = () => {
       updateUser({ mustChangePassword: false });
       toast.success(CHANGE_TEMPORARY_PASSWORD_TEXTS.TOAST_SUCCESS);
 
-      const roleName = typeof user?.role === 'object' ? user?.role?.name : user?.role;
-      if (roleName === 'ADMIN' || roleName === 'OWNER') {
+      if (hasAdminPanelAccess(user)) {
         router.push('/gestao');
       } else {
-        router.push('/profile');
+        const publicAuthEnabled = useSettingsStore.getState().settings?.publicAuthEnabled;
+        router.push(publicAuthEnabled === false ? resolveLoginPath({ publicAuthEnabled }) : '/profile');
       }
     } catch (err: any) {
       const message =

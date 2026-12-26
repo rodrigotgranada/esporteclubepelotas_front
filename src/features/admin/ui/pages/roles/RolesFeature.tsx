@@ -15,15 +15,21 @@ import {
   Badge,
   Spinner,
 } from '@/shared/ui/components';
-import { Shield, Plus, Edit2, KeyRound, Grid } from 'lucide-react';
+import { Shield, Plus, Edit2, KeyRound, Grid, Layers } from 'lucide-react';
 import { RoleAdminDrawer } from '../../components/roles/RoleAdminDrawer';
 import { RoleMobileCard } from '../../components/roles/RoleMobileCard';
 import { RolesMatrixSection } from '../../components/roles/RolesMatrixSection';
+import { PermissionGroupsTab } from '../../components/roles/PermissionGroupsTab';
 import { useRolesList } from '../../../hooks/useRolesList';
+import { usePermissionGroupsList } from '../../../hooks/usePermissionGroupsList';
 import { ROLES_FEATURE_TEXTS } from './RolesFeature.constants';
+import { useAuthStore } from '@/store/useAuthStore';
+import { getUserRoleNames } from '../../../constants/admin-rbac.constants';
 
 export const RolesFeature = () => {
-  const [activeTab, setActiveTab] = useState<'roles' | 'matrix'>('roles');
+  const [activeTab, setActiveTab] = useState<'roles' | 'matrix' | 'groups'>('roles');
+  const { user } = useAuthStore();
+  const isOwner = getUserRoleNames(user).includes('OWNER');
   const {
     roles,
     isLoading,
@@ -34,6 +40,22 @@ export const RolesFeature = () => {
     handleAddRole,
     handleEditRole,
   } = useRolesList();
+
+  const {
+    groups,
+    isLoading: isLoadingGroups,
+    isDrawerOpen: isGroupDrawerOpen,
+    selectedGroup,
+    groupToDelete,
+    isDeleting: isDeletingGroup,
+    loadGroups,
+    handleCreateGroup,
+    handleEditGroup,
+    handleCloseDrawer: handleCloseGroupDrawer,
+    handleRequestDelete: handleRequestDeleteGroup,
+    handleCancelDelete: handleCancelDeleteGroup,
+    handleConfirmDelete: handleConfirmDeleteGroup,
+  } = usePermissionGroupsList();
 
   return (
     <LayoutContainer className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -52,10 +74,16 @@ export const RolesFeature = () => {
             <Plus size={18} /> {ROLES_FEATURE_TEXTS.BUTTON_NEW_ROLE}
           </Button>
         )}
+
+        {activeTab === 'groups' && isOwner && (
+          <Button variant="primary" onClick={handleCreateGroup} className="flex items-center gap-2">
+            <Plus size={18} /> {ROLES_FEATURE_TEXTS.BUTTON_NEW_GROUP}
+          </Button>
+        )}
       </LayoutContainer>
 
       {/* Tabs Switcher */}
-      <LayoutContainer className="flex items-center gap-2 border-b border-border pb-1">
+      <LayoutContainer className="flex items-center flex-wrap gap-2 border-b border-border pb-1">
         <Button
           type="button"
           variant={activeTab === 'roles' ? 'primary' : 'ghost'}
@@ -64,7 +92,18 @@ export const RolesFeature = () => {
           className="flex items-center gap-2 font-bold text-xs"
         >
           <KeyRound className="w-4 h-4" />
-          <span>{ROLES_FEATURE_TEXTS.TAB_ROLES}</span>
+          <Text as="span">{ROLES_FEATURE_TEXTS.TAB_ROLES}</Text>
+        </Button>
+
+        <Button
+          type="button"
+          variant={activeTab === 'groups' ? 'primary' : 'ghost'}
+          size="sm"
+          onClick={() => setActiveTab('groups')}
+          className="flex items-center gap-2 font-bold text-xs"
+        >
+          <Layers className="w-4 h-4" />
+          <Text as="span">{ROLES_FEATURE_TEXTS.TAB_GROUPS}</Text>
         </Button>
 
         <Button
@@ -75,12 +114,31 @@ export const RolesFeature = () => {
           className="flex items-center gap-2 font-bold text-xs"
         >
           <Grid className="w-4 h-4" />
-          <span>{ROLES_FEATURE_TEXTS.TAB_MATRIX}</span>
+          <Text as="span">{ROLES_FEATURE_TEXTS.TAB_MATRIX}</Text>
         </Button>
       </LayoutContainer>
 
       {activeTab === 'matrix' ? (
         <RolesMatrixSection />
+      ) : activeTab === 'groups' ? (
+        <PermissionGroupsTab
+          groups={groups}
+          isLoading={isLoadingGroups}
+          isOwner={isOwner}
+          isDrawerOpen={isGroupDrawerOpen}
+          selectedGroup={selectedGroup}
+          groupToDelete={groupToDelete}
+          isDeleting={isDeletingGroup}
+          onEditGroup={handleEditGroup}
+          onCloseDrawer={handleCloseGroupDrawer}
+          onSaveSuccess={() => {
+            handleCloseGroupDrawer();
+            loadGroups({ silent: true });
+          }}
+          onRequestDelete={handleRequestDeleteGroup}
+          onCancelDelete={handleCancelDeleteGroup}
+          onConfirmDelete={handleConfirmDeleteGroup}
+        />
       ) : (
         <LayoutContainer className="mt-4 flex flex-col gap-4 w-full min-w-0">
           {/* Mobile/Tablet View */}
@@ -171,11 +229,18 @@ export const RolesFeature = () => {
                           </LayoutContainer>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={role.isImmutable ? 'primary' : 'default'} size="sm">
-                            {role.isImmutable
-                              ? ROLES_FEATURE_TEXTS.BADGES.SYSTEM
-                              : ROLES_FEATURE_TEXTS.BADGES.CUSTOM}
-                          </Badge>
+                          <LayoutContainer className="flex flex-wrap gap-1.5">
+                            <Badge variant={role.isImmutable ? 'primary' : 'default'} size="sm">
+                              {role.isImmutable
+                                ? ROLES_FEATURE_TEXTS.BADGES.SYSTEM
+                                : ROLES_FEATURE_TEXTS.BADGES.CUSTOM}
+                            </Badge>
+                            {role.canAccessAdmin && (
+                              <Badge variant="success" size="sm">
+                                {ROLES_FEATURE_TEXTS.BADGES.ADMIN_ACCESS}
+                              </Badge>
+                            )}
+                          </LayoutContainer>
                         </TableCell>
                         <TableCell className="text-right">
                           <Button

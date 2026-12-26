@@ -1,5 +1,7 @@
 import axios, { AxiosRequestConfig } from 'axios';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
+import { resolveLoginPath } from '@/shared/utils/auth-routes';
 
 export const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7998',
@@ -78,7 +80,8 @@ api.interceptors.response.use(
             pathname.startsWith('/profile');
 
           if (isProtectedRoute) {
-            window.location.href = '/login';
+            const publicAuthEnabled = useSettingsStore.getState().settings?.publicAuthEnabled;
+            window.location.href = resolveLoginPath({ publicAuthEnabled, pathname });
           }
         }
         return Promise.reject(refreshError);

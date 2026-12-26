@@ -153,7 +153,6 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({ event, isEven }) => 
             className="object-cover transition-transform duration-500 group-hover/img:scale-105"
             fallbackSrc={DEFAULT_NEWS_COVER}
             loading="eager"
-            unoptimized={Boolean(event.imageUrl && event.imageUrl.startsWith('http'))}
           />
           <LayoutContainer className="absolute inset-0 bg-black/0 group-hover/img:bg-black/30 transition-colors flex items-center justify-center">
             <LayoutContainer className="w-9 h-9 rounded-full bg-surface/90 text-text-primary border border-border flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity shadow-lg">

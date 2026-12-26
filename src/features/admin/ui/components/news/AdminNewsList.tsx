@@ -27,6 +27,8 @@ import {
   Button,
   Spinner,
   ConfirmModal,
+  SafeImage,
+  DEFAULT_NEWS_COVER,
 } from '@/shared/ui/components';
 import { ADMIN_NEWS_TEXTS } from '../../../constants/admin-news.constants';
 import { NewsArticleData } from '../../../services/admin-news.service';
@@ -155,11 +157,13 @@ export const AdminNewsList: React.FC<AdminNewsListProps> = ({
                     <TableCell>
                       <LayoutContainer className="w-16 h-10 rounded-md overflow-hidden bg-background border border-border relative">
                         {item.coverImage ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <SafeImage
                             src={item.coverImage}
                             alt={item.title}
-                            className="w-full h-full object-cover"
+                            fill
+                            sizes="64px"
+                            fallbackSrc={DEFAULT_NEWS_COVER}
+                            className="object-cover"
                           />
                         ) : (
                           <LayoutContainer className="w-full h-full flex items-center justify-center text-text-secondary text-[10px]">
@@ -303,13 +307,15 @@ export const AdminNewsList: React.FC<AdminNewsListProps> = ({
                 className="bg-surface p-4 rounded-xl border border-border shadow-xs flex flex-col gap-3"
               >
                 <LayoutContainer className="flex items-start gap-3">
-                  <LayoutContainer className="w-20 h-14 rounded-lg overflow-hidden bg-background border border-border shrink-0">
+                  <LayoutContainer className="relative w-20 h-14 rounded-lg overflow-hidden bg-background border border-border shrink-0">
                     {item.coverImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <SafeImage
                         src={item.coverImage}
                         alt={item.title}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="80px"
+                        fallbackSrc={DEFAULT_NEWS_COVER}
+                        className="object-cover"
                       />
                     ) : (
                       <LayoutContainer className="w-full h-full flex items-center justify-center text-text-secondary text-[10px]">

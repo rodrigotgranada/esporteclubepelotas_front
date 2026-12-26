@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UserAdminData, adminService } from '@/features/admin/services/admin.service';
+import { useAuthStore } from '@/store/useAuthStore';
 import { toast } from 'react-hot-toast';
 import { ADMIN_TEXTS } from '../../constants/admin.constants';
 import { fetchViaCEP, formatCEP, generateTemporaryPassword } from '@/shared/utils';
@@ -12,21 +13,33 @@ const extractRoleId = (role: any): string => {
   if (!role) return '';
   if (typeof role === 'string') return role;
   if (typeof role === 'object') {
-    if (role._id) {
-      if (typeof role._id === 'string') return role._id;
-      if (typeof role._id === 'object' && role._id.toString) {
-        const str = role._id.toString();
-        if (str && str !== '[object Object]') return str;
-      }
-    }
-    if (role.name && typeof role.name === 'string') return role.name;
+    if (role._id && typeof role._id === 'string') return role._id;
     if (role.id && typeof role.id === 'string') return role.id;
-    if (role.toString) {
-      const str = role.toString();
-      if (str && str !== '[object Object]') return str;
-    }
+    if (role.name && typeof role.name === 'string') return role.name;
   }
   return '';
+};
+
+const extractRoleIds = (user: any, availableRoles: any[]): string[] => {
+  if (!user) return [];
+  const rawList = Array.isArray(user.roles) && user.roles.length > 0
+    ? user.roles
+    : user.role
+      ? [user.role]
+      : [];
+
+  const resolved = rawList
+    .map((item: any) => {
+      const token = extractRoleId(item);
+      if (!token) return '';
+      const matched = availableRoles.find(
+        (r) => r.id === token || r._id === token || r.name?.toUpperCase() === token.toUpperCase(),
+      );
+      return matched ? (matched._id || matched.id || matched.name) : token;
+    })
+    .filter(Boolean);
+
+  return Array.from(new Set(resolved));
 };
 
 const defaultUserValues: UserAdminFormData = {
@@ -35,6 +48,7 @@ const defaultUserValues: UserAdminFormData = {
   email: '',
   cpf: '',
   role: '',
+  roleIds: [],
   status: 'ACTIVE',
   birthDate: '',
   phones: [],
@@ -47,7 +61,20 @@ const defaultUserValues: UserAdminFormData = {
 
 export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => void, onSaveSuccess: () => void) => {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!avatarFile) {
+      setAvatarPreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(avatarFile);
+    setAvatarPreviewUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [avatarFile]);
 
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
@@ -75,12 +102,14 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
 
   useEffect(() => {
     if (user) {
+      const initialRoleIds = extractRoleIds(user, roles);
       form.reset({
         firstName: user.firstName || '',
         lastName: user.lastName || '',
         email: user.email || '',
         cpf: user.cpf || '',
-        role: extractRoleId(user.role),
+        role: initialRoleIds[0] || '',
+        roleIds: initialRoleIds,
         status: (user.status as 'ACTIVE' | 'PENDING' | 'BLOCKED' | 'INACTIVE') || 'ACTIVE',
         birthDate: user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '',
         phones: (user.phones || []).map((p) => ({
@@ -104,10 +133,12 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
         avatarUrl: user.avatarUrl || '',
       });
     } else {
-      const defaultRole = roles.find((r: any) => r.name === 'USER')?._id || '';
+      const defaultRole = roles.find((r: any) => r.name === 'USER');
+      const defaultRoleId = defaultRole ? (defaultRole._id || defaultRole.id || defaultRole.name) : '';
       form.reset({
         ...defaultUserValues,
-        role: defaultRole,
+        role: defaultRoleId,
+        roleIds: defaultRoleId ? [defaultRoleId] : [],
       });
     }
     setAvatarFile(null);
@@ -219,8 +250,17 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
         const partialData: Record<string, any> = {};
 
         // 1. Avatar update
+        const currentAuthUser = useAuthStore.getState().user;
+        const isEditingSelf = Boolean(
+          currentAuthUser &&
+            (user.id === currentAuthUser._id || user.id === currentAuthUser.id),
+        );
+
         if (avatarFile) {
-          await adminService.updateUserAvatar(user.id, avatarFile);
+          const uploadedAvatar = await adminService.updateUserAvatar(user.id, avatarFile);
+          if (isEditingSelf && uploadedAvatar?.url) {
+            useAuthStore.getState().updateUser({ avatarUrl: uploadedAvatar.url });
+          }
         } else if (data.avatarUrl === '' && user.avatarUrl) {
           partialData.avatarUrl = '';
         }
@@ -246,11 +286,12 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
           partialData.mustChangePassword = data.mustChangePassword;
         }
 
-        // 3. Role
-        const originalRoleId = extractRoleId(user.role);
-        const formRoleId = extractRoleId(data.role);
-        if (formRoleId && formRoleId !== originalRoleId) {
-          partialData.role = formRoleId;
+        // 3. Multi-Role
+        const originalRoleIds = extractRoleIds(user, roles).slice().sort();
+        const formRoleIds = Array.from(new Set(data.roleIds || [])).filter(Boolean).sort();
+        if (formRoleIds.length > 0 && JSON.stringify(originalRoleIds) !== JSON.stringify(formRoleIds)) {
+          partialData.roleIds = formRoleIds;
+          partialData.role = formRoleIds[0];
         }
 
         // 4. Phones
@@ -285,7 +326,15 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
         }
 
         if (Object.keys(partialData).length > 0) {
-          await adminService.updateUser(user.id, partialData);
+          const updatedUser = await adminService.updateUser(user.id, partialData);
+          if (isEditingSelf && updatedUser) {
+            useAuthStore.getState().updateUser({
+              firstName: updatedUser.firstName,
+              lastName: updatedUser.lastName,
+              email: updatedUser.email,
+              avatarUrl: updatedUser.avatarUrl,
+            });
+          }
         }
 
         toast.success(ADMIN_TEXTS.TOAST_USER_UPDATED);
@@ -297,10 +346,16 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
         if (!data.phones || data.phones.length === 0) throw new Error(ADMIN_TEXTS.TOAST_ERROR_NO_PHONE);
         if (!data.addresses || data.addresses.length === 0) throw new Error(ADMIN_TEXTS.TOAST_ERROR_NO_ADDRESS);
 
+        const defaultRole = roles.find((r: any) => r.name === 'USER');
+        const defaultRoleId = defaultRole ? (defaultRole._id || defaultRole.id || defaultRole.name) : '';
+        const selectedRoleIds = (data.roleIds || []).filter(Boolean);
+        const finalRoleIds = selectedRoleIds.length > 0 ? selectedRoleIds : (defaultRoleId ? [defaultRoleId] : []);
+
         const dataToSave: any = {
           ...data,
           birthDate: new Date(data.birthDate).toISOString(),
-          role: extractRoleId(data.role) || roles.find((r: any) => r.name === 'USER')?._id,
+          role: finalRoleIds[0] || extractRoleId(data.role),
+          roleIds: finalRoleIds,
           phones: (data.phones || []).map((p: any) => ({
             number: (p.number || '').replace(/\D/g, ''),
             isWhatsapp: Boolean(p.isWhatsapp),
@@ -441,6 +496,7 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
   return {
     form,
     avatarFile,
+    avatarPreviewUrl,
     setAvatarFile,
     isLoading,
     handleSubmit,

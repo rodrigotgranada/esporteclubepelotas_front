@@ -11,8 +11,10 @@ import {
   isUnoptimizedImageUrl,
 } from '@/shared/ui/components';
 import { HOME_FEATURE_TEXTS } from './HomeFeature.constants';
-import { useSettingsStore } from '@/store/useSettingsStore';
+import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
+import { isPublicAuthActive } from '@/shared/utils';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 import { useMembershipLink } from '@/features/membership/hooks/useMembershipLink';
 import { newsService } from '@/features/news/services/news.service';
 import { NewsBentoHero } from '@/features/news/ui/components/NewsBentoHero';
@@ -24,10 +26,16 @@ import { NewsletterSection } from '@/features/newsletter';
 import { useHomeFeature } from '../../hooks/useHomeFeature';
 
 export const HomeFeature = () => {
-  const { settings } = useSettingsStore();
+  const settings = useResolvedSettings();
+  const isPublicAuthEnabled = isPublicAuthActive(settings);
   const { user } = useAuthStore();
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
   const membershipLink = useMembershipLink();
   const { featuredNews, latestNews, nextMatch, isLoading } = useHomeFeature();
+
+  const newsActive = !isModulesLoaded || isModuleActive('news');
+  const matchesActive = !isModulesLoaded || isModuleActive('matches');
+  const membershipActive = !isModulesLoaded || isModuleActive('membership');
 
   return (
     <LayoutContainer className="flex flex-col bg-transparent">
@@ -35,7 +43,7 @@ export const HomeFeature = () => {
       <HomeSponsorsTicker />
 
       {/* 1. Primeira Seção: Vitrine Editorial de Notícias (Destaques & Bento Grid) */}
-      {isLoading && featuredNews.length === 0 && latestNews.length === 0 ? (
+      {newsActive && (isLoading && featuredNews.length === 0 && latestNews.length === 0 ? (
         <LayoutContainer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-8 sm:pb-12 w-full grid grid-cols-1 md:grid-cols-3 gap-6">
           <LayoutContainer className="md:col-span-2 h-72 sm:h-96 rounded-2xl bg-surface/60 border border-border/50 animate-pulse" />
           <LayoutContainer className="flex flex-col gap-6">
@@ -79,7 +87,7 @@ export const HomeFeature = () => {
             </LayoutContainer>
           )}
         </LayoutContainer>
-      )}
+      ))}
 
       {/* 2. Segunda Seção: Hero Institucional do Clube (Sócio Áureo-Cerúleo & Alcatéia) */}
       <LayoutContainer className="relative py-12 sm:py-20 px-4 flex items-center justify-center overflow-hidden border-t border-border/40 bg-transparent">
@@ -116,36 +124,40 @@ export const HomeFeature = () => {
           </Text>
 
           <LayoutContainer className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto px-4 max-w-xs sm:max-w-none mx-auto">
-            <Link
-              href={membershipLink.url}
-              target={membershipLink.target}
-              rel={membershipLink.rel}
-              className="w-full sm:w-auto"
-            >
-              <Button variant="primary" size="lg" className="w-full sm:w-auto px-6 py-3 font-bold text-sm sm:text-base shadow-md">
-                {user?.isSocio ? HOME_FEATURE_TEXTS.BUTTON_SOCIO_ACTIVE : HOME_FEATURE_TEXTS.BUTTON_REGISTER}
-              </Button>
-            </Link>
+            {membershipActive && (
+              <Link
+                href={membershipLink.url}
+                target={membershipLink.target}
+                rel={membershipLink.rel}
+                className="w-full sm:w-auto"
+              >
+                <Button variant="primary" size="lg" className="w-full sm:w-auto px-6 py-3 font-bold text-sm sm:text-base shadow-md">
+                  {user?.isSocio ? HOME_FEATURE_TEXTS.BUTTON_SOCIO_ACTIVE : HOME_FEATURE_TEXTS.BUTTON_REGISTER}
+                </Button>
+              </Link>
+            )}
 
-            {user ? (
-              <Link href="/profile" className="w-full sm:w-auto">
-                <Button variant="secondary" size="lg" className="w-full sm:w-auto px-6 py-3 font-bold text-sm sm:text-base">
-                  {HOME_FEATURE_TEXTS.BUTTON_PROFILE}
-                </Button>
-              </Link>
-            ) : (
-              <Link href="/login" className="w-full sm:w-auto">
-                <Button variant="secondary" size="lg" className="w-full sm:w-auto px-6 py-3 font-bold text-sm sm:text-base">
-                  {HOME_FEATURE_TEXTS.BUTTON_LOGIN}
-                </Button>
-              </Link>
+            {isPublicAuthEnabled && (
+              user ? (
+                <Link href="/profile" className="w-full sm:w-auto">
+                  <Button variant="secondary" size="lg" className="w-full sm:w-auto px-6 py-3 font-bold text-sm sm:text-base">
+                    {HOME_FEATURE_TEXTS.BUTTON_PROFILE}
+                  </Button>
+                </Link>
+              ) : (
+                <Link href="/login" className="w-full sm:w-auto">
+                  <Button variant="secondary" size="lg" className="w-full sm:w-auto px-6 py-3 font-bold text-sm sm:text-base">
+                    {HOME_FEATURE_TEXTS.BUTTON_LOGIN}
+                  </Button>
+                </Link>
+              )
             )}
           </LayoutContainer>
         </LayoutContainer>
       </LayoutContainer>
 
       {/* 3. Terceira Seção: Próximo Jogo Oficial (Aparece SOMENTE se houver campeonato ativo com partida futura ou ao vivo) */}
-      {nextMatch && (
+      {matchesActive && nextMatch && (
         <LayoutContainer className="max-w-7xl mx-auto px-4 py-8 sm:py-12 w-full bg-transparent">
           <NextMatchCard match={nextMatch} isHomeWidget={true} />
         </LayoutContainer>

@@ -104,7 +104,13 @@ export async function uploadMedia(
   if (typeof data === 'string') {
     returnedUrl = data;
   } else if (data && typeof data === 'object') {
-    returnedUrl = (data.url as string) || (data.publicUrl as string) || (data.logoUrl as string) || '';
+    returnedUrl =
+      (data.url as string) ||
+      (data.publicUrl as string) ||
+      (data.logoUrl as string) ||
+      (data.photoUrl as string) ||
+      (data.coverUrl as string) ||
+      '';
   }
 
   if (!returnedUrl) {

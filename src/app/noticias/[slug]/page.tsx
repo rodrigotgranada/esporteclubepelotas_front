@@ -1,6 +1,9 @@
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { NewsDetailFeature } from '@/features/news/ui/pages/NewsDetailFeature';
 import { fetchArticleServer, buildNewsJsonLd } from '@/features/news/utils/news-seo.utils';
+import { fetchModuleStatusMapServer } from '@/shared/utils/module-guard.server';
+import { resolveMediaUrl } from '@/shared/utils/media-url.utils';
 
 interface Props {
   params: Promise<{
@@ -8,7 +11,7 @@ interface Props {
   }>;
 }
 
-const DEFAULT_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ecpelotas.com.br';
+const DEFAULT_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://esporteclubepelotas.com.br';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -24,7 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${article.title} | E.C. Pelotas`;
   const description = article.summary || article.subtitle || `Leia a matéria completa no portal oficial do Lobo.`;
   const articleUrl = `${DEFAULT_SITE_URL}/noticias/${article.slug}`;
-  const images = article.coverImage ? [{ url: article.coverImage, alt: article.title }] : [];
+  const coverUrl = resolveMediaUrl(article.coverImage);
+  const images = coverUrl ? [{ url: coverUrl, alt: article.title }] : [];
 
   return {
     title,
@@ -48,14 +52,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title: article.title,
       description,
-      images: article.coverImage ? [article.coverImage] : [],
+      images: coverUrl ? [coverUrl] : [],
     },
   };
 }
 
 export default async function NoticiaSlugPage({ params }: Props) {
   const { slug } = await params;
-  const article = await fetchArticleServer(slug);
+  const [article, moduleMap] = await Promise.all([
+    fetchArticleServer(slug),
+    fetchModuleStatusMapServer(),
+  ]);
+
+  if (moduleMap) {
+    if (
+      moduleMap.get('news') === false ||
+      !article ||
+      (article.isFemale && moduleMap.get('female') === false) ||
+      (article.isYouth && moduleMap.get('youth') === false)
+    ) {
+      notFound();
+    }
+  }
+
   const jsonLd = article ? buildNewsJsonLd(article, DEFAULT_SITE_URL) : null;
 
   return (

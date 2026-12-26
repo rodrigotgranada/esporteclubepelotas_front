@@ -6,6 +6,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 import { useMembershipLink } from '@/features/membership/hooks/useMembershipLink';
+import { useStoreLink } from '@/features/store';
 import { useGlobalSearch } from '@/features/search';
 
 export const usePublicNavigationDrawer = (isOpen: boolean, onClose: () => void) => {
@@ -13,6 +14,7 @@ export const usePublicNavigationDrawer = (isOpen: boolean, onClose: () => void) 
   const { settings } = useSettingsStore();
   const { isLoaded: isModulesLoaded, isModuleActive, fetchModules } = useSystemModulesStore();
   const membershipLink = useMembershipLink();
+  const storeLink = useStoreLink();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const drawerSearch = useGlobalSearch(5);
@@ -72,7 +74,7 @@ export const usePublicNavigationDrawer = (isOpen: boolean, onClose: () => void) 
     anthem: isModulesLoaded ? isModuleActive('anthem') : true,
     symbols: isModulesLoaded ? isModuleActive('symbols') : true,
     kits: isModulesLoaded ? isModuleActive('kits') : true,
-    store: isModulesLoaded ? isModuleActive('store') : true,
+    store: (isModulesLoaded ? isModuleActive('store') : true) && storeLink.isActive && Boolean(storeLink.url),
     membership: isModulesLoaded ? isModuleActive('membership') : true,
     news: isModulesLoaded ? isModuleActive('news') : true,
     transparency: isModulesLoaded ? isModuleActive('transparency') : true,
@@ -83,6 +85,7 @@ export const usePublicNavigationDrawer = (isOpen: boolean, onClose: () => void) 
     user,
     settings,
     membershipLink,
+    storeLink,
     drawerSearch,
     modules,
     handleLogout,

@@ -1,11 +1,19 @@
 import React from 'react';
 import { PublicLayout } from '@/features/public/ui/layouts/PublicLayout';
+import { ModuleGuard } from '@/shared/ui/components';
+import { assertModuleActiveServer } from '@/shared/utils/module-guard.server';
 
-export default function BaseLayout({
+export default async function BaseLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <PublicLayout>{children}</PublicLayout>;
+  await assertModuleActiveServer('youth');
+  return (
+    <PublicLayout>
+      <ModuleGuard moduleSlug="youth" moduleName="Categorias de Base">
+        {children}
+      </ModuleGuard>
+    </PublicLayout>
+  );
 }
-

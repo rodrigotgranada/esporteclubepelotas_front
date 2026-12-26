@@ -6,8 +6,10 @@ import Image from 'next/image';
 import { Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { LayoutContainer, Title, Text, Button } from '@/shared/ui/components';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 import { useMembershipLink } from '@/features/membership/hooks/useMembershipLink';
 import { MEMBERSHIP_CTA_CONSTANTS } from './MembershipCtaCard.constants';
+import { getUserRoleNames } from '@/features/admin/constants/admin-rbac.constants';
 
 export interface MembershipCtaCardProps {
   title?: string;
@@ -36,14 +38,14 @@ export const MembershipCtaCard: React.FC<MembershipCtaCardProps> = ({
   className = '',
 }) => {
   const { user } = useAuthStore();
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
   const membershipLink = useMembershipLink();
 
   // Verifica se o usuário autenticado já é sócio do clube
-  const roleName = user?.role?.name || '';
-  const isSocio = Boolean(user?.isSocio) || roleName.toUpperCase() === 'SOCIO';
+  const isSocio = Boolean(user?.isSocio) || getUserRoleNames(user).includes('SOCIO');
 
-  // Se o usuário já for sócio, não exibe o convite para associação
-  if (hideIfSocio && isSocio) {
+  // Se o módulo de sócios estiver desativado ou usuário já for sócio, não exibe o convite
+  if ((isModulesLoaded && !isModuleActive('membership')) || (hideIfSocio && isSocio)) {
     return null;
   }
 

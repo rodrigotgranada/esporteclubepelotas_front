@@ -15,14 +15,16 @@ interface SystemModulesState {
   modules: SystemModuleData[];
   isLoading: boolean;
   isLoaded: boolean;
+  hasError: boolean;
   fetchModules: (force?: boolean) => Promise<void>;
-  isModuleActive: (slug: string) => boolean;
+  isModuleActive: (slugOrSlugs: string | string[]) => boolean;
 }
 
 export const useSystemModulesStore = create<SystemModulesState>((set, get) => ({
   modules: [],
   isLoading: false,
   isLoaded: false,
+  hasError: false,
   fetchModules: async (force?: boolean) => {
     if ((get().isLoaded && !force) || get().isLoading) return;
 
@@ -30,20 +32,25 @@ export const useSystemModulesStore = create<SystemModulesState>((set, get) => ({
     try {
       const response = await api.get('/system-modules');
       const list = Array.isArray(response.data) ? response.data : [];
-      set({ modules: list, isLoaded: true });
+      set({ modules: list, isLoaded: true, hasError: false });
     } catch (error) {
       logNonNetworkWarning('Failed to fetch system modules:', error);
+      set({ isLoaded: true, hasError: true });
     } finally {
       set({ isLoading: false });
     }
   },
-  isModuleActive: (slug: string) => {
-    const { modules, isLoaded } = get();
-    // Se ainda não carregou, por padrão assume ativo para não quebrar primeira renderização
-    if (!isLoaded || modules.length === 0) return true;
-    const mod = modules.find((m) => m.slug === slug);
-    if (!mod) return true;
-    const active = mod.isActive ?? (mod as any).active;
-    return active !== undefined ? Boolean(active) : true;
+  isModuleActive: (slugOrSlugs: string | string[]) => {
+    const { modules, isLoaded, hasError } = get();
+    if (!isLoaded || hasError || modules.length === 0) return true;
+
+    const slugs = Array.isArray(slugOrSlugs) ? slugOrSlugs : [slugOrSlugs];
+    return slugs.some((rawSlug) => {
+      const target = rawSlug.trim().toLowerCase();
+      const mod = modules.find((m) => (m.slug || '').trim().toLowerCase() === target);
+      if (!mod) return true;
+      const active = mod.isActive ?? (mod as { active?: boolean }).active;
+      return active !== undefined ? Boolean(active) : true;
+    });
   },
 }));

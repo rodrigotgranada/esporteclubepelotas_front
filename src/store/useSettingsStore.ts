@@ -55,21 +55,10 @@ export interface Settings {
   copyrightText?: string;
   membershipSystemProvider?: 'ELEVENTICKETS' | 'NATIVE';
   membershipExternalUrl?: string;
-  storeName?: string;
-  storeDescription?: string;
-  storeFacadeUrl?: string | null;
-  storeExternalUrl?: string;
+  storeExternalUrl?: string | null;
   storeIsOnlineActive?: boolean;
-  storeInstagramUrl?: string;
-  storeInstagramDescription?: string;
-  storeWhatsappNumber?: string;
-  storeWhatsappDescription?: string;
-  storeWhatsappMessage?: string;
-  storeOpeningHours?: string;
-  storeAddress?: string;
-  storeHasMemberDiscount?: boolean;
-  storeMemberDiscountText?: string;
   newsletterIsActive?: boolean;
+  publicAuthEnabled?: boolean;
   developerCreditEnabled?: boolean;
   developerCreditName?: string | null;
   developerCreditUrl?: string | null;
@@ -77,6 +66,7 @@ export interface Settings {
 
 interface SettingsState {
   settings: Settings | null;
+  hasLoadedFromApi: boolean;
   setSettings: (settings: Settings) => void;
   updateSettings: (partial: Partial<Settings>) => void;
 }
@@ -87,17 +77,21 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     clubName: DEFAULT_CLUB_NAME,
     clubLogoGallery: [],
     newsletterIsActive: true,
+    publicAuthEnabled: true,
     developerCreditEnabled: false,
     developerCreditName: null,
     developerCreditUrl: null,
   },
+  hasLoadedFromApi: false,
   setSettings: (newSettings) =>
     set((state) => ({
+      hasLoadedFromApi: true,
       settings: {
         ...state.settings,
         ...newSettings,
         clubLogoUrl: newSettings.clubLogoUrl || DEFAULT_CLUB_LOGO,
         clubName: newSettings.clubName || DEFAULT_CLUB_NAME,
+        publicAuthEnabled: newSettings.publicAuthEnabled !== undefined ? newSettings.publicAuthEnabled : true,
       },
     })),
   updateSettings: (partial) =>

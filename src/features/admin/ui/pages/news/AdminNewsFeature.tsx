@@ -1,19 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Newspaper, Sparkles, MessageSquare, CalendarClock } from 'lucide-react';
+import { Newspaper, Sparkles, CalendarClock } from 'lucide-react';
 import { LayoutContainer, Title, Text, Button } from '@/shared/ui/components';
 import { ADMIN_NEWS_TEXTS } from '../../../constants/admin-news.constants';
 import { useAdminNewsList } from '../../../hooks/news/useAdminNewsList';
 import { AdminNewsFilterBar } from '../../components/news/AdminNewsFilterBar';
 import { AdminNewsList } from '../../components/news/AdminNewsList';
 import { AdminShowcaseTab } from '../../components/news/AdminShowcaseTab';
-import { AdminCommentsModerationTab } from '../../components/news/AdminCommentsModerationTab';
 import { AdminScheduledTab } from '../../components/news/AdminScheduledTab';
 import { NewsEditorDrawer } from '../../components/news/NewsEditorDrawer';
 
 export const AdminNewsFeature = () => {
-  const [activeTab, setActiveTab] = useState<'articles' | 'scheduled' | 'showcase' | 'comments'>('articles');
+  const [activeTab, setActiveTab] = useState<'articles' | 'scheduled' | 'showcase'>('articles');
 
   const {
     news,
@@ -75,7 +74,7 @@ export const AdminNewsFeature = () => {
           leftIcon={<Newspaper className="w-4 h-4" />}
           className="rounded-lg font-bold text-xs"
         >
-          {ADMIN_NEWS_TEXTS.COMMENTS_MODERATION.TAB_ARTICLES}
+          {ADMIN_NEWS_TEXTS.TABS.TAB_ARTICLES}
         </Button>
         <Button
           type="button"
@@ -96,16 +95,6 @@ export const AdminNewsFeature = () => {
           className="rounded-lg font-bold text-xs"
         >
           {ADMIN_NEWS_TEXTS.SHOWCASE.TAB_TITLE}
-        </Button>
-        <Button
-          type="button"
-          variant={activeTab === 'comments' ? 'primary' : 'ghost'}
-          size="sm"
-          onClick={() => setActiveTab('comments')}
-          leftIcon={<MessageSquare className="w-4 h-4" />}
-          className="rounded-lg font-bold text-xs"
-        >
-          {ADMIN_NEWS_TEXTS.COMMENTS_MODERATION.TAB_COMMENTS}
         </Button>
       </LayoutContainer>
 
@@ -159,9 +148,6 @@ export const AdminNewsFeature = () => {
 
       {/* Tab 3: Showcase Visual Manager (Vitrine da Capa) */}
       {activeTab === 'showcase' && <AdminShowcaseTab />}
-
-      {/* Tab 4: Comments Moderation */}
-      {activeTab === 'comments' && <AdminCommentsModerationTab />}
 
       {/* Editor Drawer */}
       <NewsEditorDrawer

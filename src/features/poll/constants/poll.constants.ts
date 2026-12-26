@@ -2,6 +2,8 @@ export const POLL_TEXTS = {
   BADGE: 'ENQUETE OFICIAL',
   MEMBERS_ONLY_BADGE: 'EXCLUSIVA PARA SÓCIOS',
   CTA_LOGIN_TO_VOTE: 'Faça login para votar',
+  CTA_LOGIN_TO_VOTE_PROMPT: 'Entre com sua conta de sócio para votar nesta enquete oficial.',
+  CTA_PUBLIC_AUTH_DISABLED_PROMPT: 'A votação on-line para sócios está temporariamente indisponível.',
   CTA_NON_MEMBER_TITLE: 'Votação Exclusiva para Sócios',
   CTA_NON_MEMBER_DESC: 'Apenas sócios adimplentes do Esporte Clube Pelotas participam das votações oficiais. Associe-se hoje e faça parte das decisões!',
   CTA_BECOME_MEMBER_BUTTON: 'Seja Sócio do Lobo',

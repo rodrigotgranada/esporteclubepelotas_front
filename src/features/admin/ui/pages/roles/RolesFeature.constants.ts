@@ -3,7 +3,10 @@ export const ROLES_FEATURE_TEXTS = {
   SUBTITLE: 'Gerencie os níveis de acesso e o que cada cargo pode fazer no painel.',
   TAB_ROLES: 'Perfis do Sistema',
   TAB_MATRIX: 'Matriz de Permissões & Casos de Uso',
+  TAB_GROUPS: 'Grupos de Permissões',
   BUTTON_NEW_ROLE: 'Novo Cargo',
+  BUTTON_NEW_GROUP: 'Novo Grupo',
+  LOADING_ROLES: 'Carregando cargos...',
   TABLE_HEADERS: {
     ROLE: 'Cargo',
     DESCRIPTION: 'Descrição',
@@ -14,6 +17,7 @@ export const ROLES_FEATURE_TEXTS = {
   BADGES: {
     SYSTEM: 'Sistema',
     CUSTOM: 'Customizado',
+    ADMIN_ACCESS: 'Painel /gestao',
     NONE: 'Nenhuma',
   },
   BUTTON_EDIT: 'Editar',

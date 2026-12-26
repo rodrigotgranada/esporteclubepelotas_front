@@ -8,10 +8,14 @@ import {
   Text,
   Title,
   Badge,
-  ShieldPlaceholder, isUnoptimizedImageUrl,
+  isUnoptimizedImageUrl,
 } from '@/shared/ui/components';
-import { useSettingsStore, SocialPlatform } from '@/store/useSettingsStore';
-import { sanitizeSafeUrl } from '@/shared/utils';
+import type { SocialPlatform } from '@/store/useSettingsStore';
+import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
+import { useStoreLink } from '@/features/store';
+import { resolveModuleSlugForPath } from '@/shared/constants/module-routes.constants';
+import { isPublicAuthActive, sanitizeSafeUrl } from '@/shared/utils';
 import {
   FaInstagram,
   FaFacebookF,
@@ -83,7 +87,10 @@ const formatPhoneLink = (rawNumber: string, isWhatsapp?: boolean) => {
 };
 
 export const PublicFooter = () => {
-  const { settings } = useSettingsStore();
+  const settings = useResolvedSettings();
+  const isPublicAuthEnabled = isPublicAuthActive(settings);
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
+  const storeLink = useStoreLink();
 
   const clubName = settings?.clubName || PUBLIC_FOOTER_TEXTS.CLUB_NAME;
   const stadiumName = settings?.stadiumName || PUBLIC_FOOTER_TEXTS.STADIUM_NAME_DEFAULT;
@@ -112,7 +119,44 @@ export const PublicFooter = () => {
       ? settings.footerNavigationLinks
       : PUBLIC_FOOTER_TEXTS.DEFAULT_NAV_LINKS;
 
-  const visibleNavLinks = rawNavLinks.filter((item) => item.isVisible !== false);
+  const visibleNavLinks = rawNavLinks
+    .filter((item) => {
+      if (item.isVisible === false) return false;
+      if (!item.isExternal) {
+        const cleanUrl = (item.url || '').trim().toLowerCase();
+        if (
+          !isPublicAuthEnabled &&
+          (cleanUrl === '/profile' ||
+            cleanUrl.startsWith('/profile/') ||
+            cleanUrl === '/login' ||
+            cleanUrl === '/register')
+        ) {
+          return false;
+        }
+        if (cleanUrl === '/loja' || cleanUrl.startsWith('/loja/')) {
+          const storeModuleOk = !isModulesLoaded || isModuleActive('store');
+          return storeModuleOk && storeLink.isActive && Boolean(storeLink.url);
+        }
+        if (isModulesLoaded) {
+          const moduleSlug = resolveModuleSlugForPath(item.url);
+          if (moduleSlug && !isModuleActive(moduleSlug)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    })
+    .map((item) => {
+      const cleanUrl = (item.url || '').trim().toLowerCase();
+      if (!item.isExternal && (cleanUrl === '/loja' || cleanUrl.startsWith('/loja/')) && storeLink.url) {
+        return {
+          ...item,
+          url: storeLink.url,
+          isExternal: true,
+        };
+      }
+      return item;
+    });
 
   const developerCreditName = settings?.developerCreditName?.trim() || '';
   const showDeveloperCredit = Boolean(settings?.developerCreditEnabled && developerCreditName);

@@ -1,11 +1,19 @@
 import React from 'react';
 import { PublicLayout } from '@/features/public/ui/layouts/PublicLayout';
+import { ModuleGuard } from '@/shared/ui/components';
+import { assertModuleActiveServer } from '@/shared/utils/module-guard.server';
 
-export default function TransparenciaLayout({
+export default async function TransparenciaLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <PublicLayout>{children}</PublicLayout>;
+  await assertModuleActiveServer('transparency');
+  return (
+    <PublicLayout>
+      <ModuleGuard moduleSlug="transparency" moduleName="Transparência & Governança">
+        {children}
+      </ModuleGuard>
+    </PublicLayout>
+  );
 }
-

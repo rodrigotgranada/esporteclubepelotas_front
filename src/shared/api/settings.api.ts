@@ -17,15 +17,6 @@ export const settingsApi = {
     return res.url;
   },
 
-  uploadFacadeMedia: async (file: File): Promise<string> => {
-    const res = await uploadMedia(file, {
-      endpoint: '/settings/upload-facade',
-      folder: 'settings',
-      legacyFieldName: 'facade',
-    });
-    return res.url;
-  },
-
   updateSettings: async (data: any, file?: File): Promise<Settings> => {
     if (!file) {
       const response = await api.put('/settings', data);

@@ -82,7 +82,6 @@ export const AdminAuditFeature: React.FC = () => {
             <Option value="">{ADMIN_AUDIT_TEXTS.FILTER_MODULE_ALL}</Option>
             <Option value="users">Usuários</Option>
             <Option value="news">Matérias</Option>
-            <Option value="news-comments">Comentários</Option>
             <Option value="squads">Futebol & Elenco</Option>
             <Option value="matches">Campeonatos & Jogos</Option>
             <Option value="idols">Ídolos</Option>
@@ -102,7 +101,6 @@ export const AdminAuditFeature: React.FC = () => {
             <Option value="CREATE">CREATE / INSERT</Option>
             <Option value="UPDATE">UPDATE / EDIT</Option>
             <Option value="DELETE">DELETE / REMOVE</Option>
-            <Option value="REPORT">REPORT / DENÚNCIA</Option>
           </Select>
         </LayoutContainer>
       </LayoutContainer>

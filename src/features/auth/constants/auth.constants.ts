@@ -10,6 +10,12 @@ export const AUTH_TEXTS = {
   LOGIN_NO_ACCOUNT: 'Não tem uma conta?',
   LOGIN_REGISTER_LINK: 'Cadastre-se',
   LOGIN_WELCOME_TEXT: 'Bem-vindo ao portal oficial. Acesso exclusivo para sócios, torcedores e administração.',
+  ADMIN_LOGIN_BADGE: 'PORTAL DE GESTÃO',
+  ADMIN_LOGIN_TITLE: 'Acesso Administrativo',
+  ADMIN_LOGIN_SUBTITLE: 'Acesso restrito a colaboradores autorizados com permissão de gestão.',
+  ADMIN_LOGIN_WELCOME_TEXT: 'Área restrita para administração de conteúdos, futebol, finanças e configurações do clube.',
+  ADMIN_LOGIN_SUBMIT_BUTTON: 'Entrar no Gestão',
+  ADMIN_LOGIN_FORBIDDEN_ERROR: 'Sua conta não possui permissão para acessar o painel de gestão.',
 
   REGISTER_TITLE: 'Cadastro de Torcedor',
   REGISTER_SUBTITLE: 'Preencha as informações abaixo para prosseguir.',

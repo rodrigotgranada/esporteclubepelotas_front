@@ -13,6 +13,14 @@ import {
 import { ADMIN_FOOTBALL_CONSTANTS } from '../../constants/admin-football.constants';
 import { athleteSchema, AthleteFormData } from '../../schemas/football/athlete.schema';
 
+function createAthleteFolderId(editingId?: string | null): string {
+  if (editingId) return editingId;
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `athlete-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export const useAdminAthleteDrawer = (
   onSuccess: () => void,
   defaultAthleteType: AthleteType = 'PROFESSIONAL',
@@ -123,11 +131,7 @@ export const useAdminAthleteDrawer = (
   const save = form.handleSubmit(async (data) => {
     if (isSaving) return;
 
-    const folderId =
-      editingAthleteId ||
-      (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? crypto.randomUUID()
-        : String(Date.now()));
+    const folderId = createAthleteFolderId(editingAthleteId);
 
     await runTransactionalSave({
       hasPendingMedia: Boolean(pendingPhotoFile),

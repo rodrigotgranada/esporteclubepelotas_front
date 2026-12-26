@@ -1,11 +1,11 @@
 import React from 'react';
-import { PublicLayout } from '@/features/public/ui/layouts/PublicLayout';
+import { assertModuleActiveServer } from '@/shared/utils/module-guard.server';
 
-export default function LojaLayout({
+export default async function LojaLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <PublicLayout>{children}</PublicLayout>;
+  await assertModuleActiveServer('store');
+  return <>{children}</>;
 }
-

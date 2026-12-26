@@ -41,8 +41,6 @@ const defaultNewsValues: NewsArticleFormData = {
   showOnHomepage: true,
   reporterName: '',
   photographerName: '',
-  allowReactions: true,
-  allowComments: true,
   sendNewsletter: false,
   status: 'DRAFT',
   publishedAt: '',
@@ -231,8 +229,6 @@ export const useAdminNewsDrawer = (
           showOnHomepage: art.showOnHomepage ?? true,
           reporterName: art.reporterName || '',
           photographerName: art.photographerName || '',
-          allowReactions: art.allowReactions ?? true,
-          allowComments: art.allowComments ?? true,
           sendNewsletter: Boolean(art.sendNewsletter),
           status: art.status || 'DRAFT',
           publishedAt: (() => {
@@ -471,8 +467,6 @@ export const useAdminNewsDrawer = (
             showOnHomepage: (data.isYouth || data.isFemale) ? data.showOnHomepage : true,
             reporterName: data.reporterName?.trim() || undefined,
             photographerName: data.photographerName?.trim() || undefined,
-            allowReactions: data.allowReactions,
-            allowComments: data.allowComments,
             sendNewsletter: Boolean(data.sendNewsletter),
             status: chosenStatus,
             publishedAt:

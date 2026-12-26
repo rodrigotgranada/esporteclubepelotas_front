@@ -1,9 +1,9 @@
 import React from 'react';
-import { LayoutContainer, Text, Badge, Button, isUnoptimizedImageUrl } from '@/shared/ui/components';
+import { LayoutContainer, Text, Badge, Button, UserAvatar } from '@/shared/ui/components';
 import { Shield, ShieldAlert, CheckCircle, ChevronRight, Ban, Unlock } from 'lucide-react';
-import Image from 'next/image';
 import { UserAdminData } from '@/features/admin/services/admin.service';
 import { ADMIN_TEXTS, USER_STATUS_MAP, USER_ROLE_MAP, canManageTargetUser } from '../../../constants/admin.constants';
+import { getUserRoleObjects, getUserRoleNames } from '../../../constants/admin-rbac.constants';
 import { formatCPF } from '@/shared/utils/formatters';
 
 interface UserMobileCardProps {
@@ -14,10 +14,8 @@ interface UserMobileCardProps {
 }
 
 export const UserMobileCard = ({ user, onEditUser, onToggleStatus, currentUserRole }: UserMobileCardProps) => {
-  const roleObj = typeof user.role === 'object' ? user.role : null;
-  const roleName = roleObj?.name || user.role;
-  const roleLabel = roleObj?.label || USER_ROLE_MAP[roleName as keyof typeof USER_ROLE_MAP] || roleName;
-  const canEdit = canManageTargetUser(currentUserRole, roleName);
+  const roleObjs = getUserRoleObjects(user);
+  const canEdit = canManageTargetUser(currentUserRole, getUserRoleNames(user));
 
   return (
     <LayoutContainer 
@@ -27,11 +25,12 @@ export const UserMobileCard = ({ user, onEditUser, onToggleStatus, currentUserRo
       <LayoutContainer className="flex items-start justify-between">
         <LayoutContainer className="flex items-center gap-3">
           <LayoutContainer className="w-12 h-12 rounded-full bg-background border border-border flex items-center justify-center text-primary font-bold overflow-hidden relative">
-            {user.avatarUrl ? (
-              <Image src={user.avatarUrl} alt="Avatar" fill sizes="48px" className="object-cover" unoptimized={isUnoptimizedImageUrl(user.avatarUrl)} />
-            ) : (
-              user.firstName[0]
-            )}
+            <UserAvatar
+              src={user.avatarUrl}
+              alt={`${user.firstName} ${user.lastName}`}
+              fallbackInitials={`${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}` || 'U'}
+              sizes="48px"
+            />
           </LayoutContainer>
           <LayoutContainer>
             <LayoutContainer className="flex items-center gap-2">
@@ -50,11 +49,17 @@ export const UserMobileCard = ({ user, onEditUser, onToggleStatus, currentUserRo
       </LayoutContainer>
 
       <LayoutContainer className="flex items-center justify-between border-t border-border pt-4">
-        <LayoutContainer className="flex gap-2">
-          <Badge variant={roleName === 'ADMIN' || roleName === 'OWNER' ? 'primary' : 'default'} size="sm">
-            {roleName === 'ADMIN' || roleName === 'OWNER' ? <Shield size={12} /> : null}
-            {roleLabel}
-          </Badge>
+        <LayoutContainer className="flex flex-wrap gap-2">
+          {roleObjs.map((r, idx) => {
+            const rName = (r.name || '').toUpperCase();
+            const rLabel = r.label || USER_ROLE_MAP[rName] || r.name;
+            return (
+              <Badge key={r.id || r._id || rName || idx} variant={rName === 'ADMIN' || rName === 'OWNER' ? 'primary' : 'default'} size="sm">
+                {rName === 'ADMIN' || rName === 'OWNER' ? <Shield size={12} /> : null}
+                {rLabel}
+              </Badge>
+            );
+          })}
           <Badge variant={user.status === 'ACTIVE' ? 'success' : user.status === 'BLOCKED' ? 'danger' : user.status === 'INACTIVE' ? 'default' : 'warning'} size="sm">
             {user.status === 'ACTIVE' ? <CheckCircle size={12} /> : user.status === 'BLOCKED' ? <ShieldAlert size={12} /> : null}
             {USER_STATUS_MAP[user.status] || user.status}

@@ -137,16 +137,17 @@ export function useRealtimeEvents(
   onEvent: (event: RealtimeEventPayload) => void,
 ) {
   const callbackRef = useRef(onEvent);
-  callbackRef.current = onEvent;
-
-  const topicsKey = Array.isArray(topic) ? topic.join(',') : topic;
 
   useEffect(() => {
+    callbackRef.current = onEvent;
+  }, [onEvent]);
+
+  const topicsKey: string = typeof topic === 'string' ? topic : topic.join(',');
+
+  useEffect(() => {
+    const subscribedTopics = topicsKey.split(',').filter(Boolean);
     const listener: RealtimeListener = (event) => {
-      const matches = Array.isArray(topic)
-        ? topic.includes(event.topic)
-        : event.topic === topic;
-      if (matches) {
+      if (subscribedTopics.includes(event.topic)) {
         callbackRef.current(event);
       }
     };

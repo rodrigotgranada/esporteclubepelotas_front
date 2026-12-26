@@ -1,6 +1,8 @@
 export const SYSTEM_MODULES_FEATURE_TEXTS = {
   TITLE: 'Módulos do Sistema',
   SUBTITLE: 'Gerencie quais módulos estão ativos na plataforma.',
+  OWNER_HINT: 'Clique em um módulo ou em "Configurar Acessos" para definir quais cargos podem ler, criar, editar ou excluir.',
+  LOADING: 'Carregando módulos...',
   TABLE_HEADERS: {
     MODULE: 'Módulo',
     DESCRIPTION: 'Descrição',
@@ -15,6 +17,7 @@ export const SYSTEM_MODULES_FEATURE_TEXTS = {
   ACTIONS: {
     DEACTIVATE: 'Desativar',
     ACTIVATE: 'Ativar',
+    CONFIGURE_ACCESS: 'Configurar Acessos',
   },
   EMPTY_STATE: 'Nenhum módulo encontrado.',
   MESSAGES: {

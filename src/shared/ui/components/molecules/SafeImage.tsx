@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image, { ImageProps } from 'next/image';
+import { resolveMediaUrl } from '@/shared/utils/media-url.utils';
 
 export interface SafeImageProps extends Omit<ImageProps, 'src'> {
   src?: string | null;
@@ -14,23 +15,56 @@ export const DEFAULT_IDOL_COVER = '/images/default-idol-cover.svg';
 const SYNTHETIC_UNSPLASH_REGEX = /^https?:\/\/images\.unsplash\.com\/photo-\d+(\?|$)/i;
 const KNOWN_DEAD_IMAGE_TOKENS = ['photo-1508098682722', 'photo-1517649763962'];
 
-export function isUnoptimizedImageUrl(url?: string | null): boolean {
-  if (!url || typeof url !== 'string') return false;
-  const trimmed = url.trim();
-  return (
-    trimmed.startsWith('data:') ||
-    trimmed.startsWith('blob:') ||
-    /\.svg(\?|$)/i.test(trimmed)
-  );
+const CONFIGURED_IMAGE_HOSTS: ReadonlyArray<(hostname: string, protocol: string, port: string) => boolean> = [
+  (h, p) => p === 'https:' && (h === 'esporteclubepelotas.com.br' || h.endsWith('.esporteclubepelotas.com.br')),
+  (h, p) => p === 'https:' && (h === 'ecpelotas.com.br' || h.endsWith('.ecpelotas.com.br')),
+  (h, p, port) => p === 'http:' && h === 'localhost' && port === '7998',
+  (h, p) => p === 'https:' && h === 'storage.googleapis.com',
+  (h, p) => p === 'https:' && h === 'firebasestorage.googleapis.com',
+  (h, p) => p === 'https:' && h.endsWith('.firebasestorage.app'),
+  (h, p) => p === 'https:' && h.endsWith('.googleusercontent.com'),
+  (h, p) => p === 'https:' && (h === 's3.amazonaws.com' || h.endsWith('.amazonaws.com')),
+  (h, p) => p === 'https:' && h === 'images.unsplash.com',
+  (h, p) => p === 'https:' && h === 'upload.wikimedia.org',
+];
+
+function isConfiguredNextImageHost(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return CONFIGURED_IMAGE_HOSTS.some((matcher) =>
+      matcher(parsed.hostname.toLowerCase(), parsed.protocol.toLowerCase(), parsed.port),
+    );
+  } catch {
+    return false;
+  }
 }
 
-function isUsableImageSrc(url?: string | null): url is string {
-  if (!url) return false;
-  const trimmed = url.trim();
+export function isUnoptimizedImageUrl(url?: string | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = resolveMediaUrl(url);
   if (!trimmed) return false;
-  if (SYNTHETIC_UNSPLASH_REGEX.test(trimmed)) return false;
-  if (KNOWN_DEAD_IMAGE_TOKENS.some((token) => trimmed.includes(token))) return false;
-  return true;
+  if (
+    trimmed.startsWith('data:') ||
+    trimmed.startsWith('blob:') ||
+    /\/uploads\//i.test(trimmed) ||
+    /\.svg(\?|$)/i.test(trimmed)
+  ) {
+    return true;
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return !isConfiguredNextImageHost(trimmed);
+  }
+
+  return false;
+}
+
+function resolveUsableImageSrc(url?: string | null): string | null {
+  const resolved = resolveMediaUrl(url);
+  if (!resolved) return null;
+  if (SYNTHETIC_UNSPLASH_REGEX.test(resolved)) return null;
+  if (KNOWN_DEAD_IMAGE_TOKENS.some((token) => resolved.includes(token))) return null;
+  return resolved;
 }
 
 export const SafeImage: React.FC<SafeImageProps> = ({
@@ -39,23 +73,25 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   alt = '',
   className = '',
   unoptimized,
-  loading = "eager",
+  loading = 'eager',
   ...props
 }) => {
-  const usable = isUsableImageSrc(src);
-  const initialSrc = usable ? src.trim() : fallbackSrc;
+  const normalizedFallback = resolveMediaUrl(fallbackSrc) || DEFAULT_NEWS_COVER;
+  const usableSrc = resolveUsableImageSrc(src);
+  const initialSrc = usableSrc || normalizedFallback;
   const [currentSrc, setCurrentSrc] = useState<string>(initialSrc);
-  const [hasFailed, setHasFailed] = useState<boolean>(!usable);
+  const [hasFailed, setHasFailed] = useState<boolean>(!usableSrc);
 
   useEffect(() => {
-    if (isUsableImageSrc(src)) {
-      setCurrentSrc(src.trim());
+    const nextUsable = resolveUsableImageSrc(src);
+    if (nextUsable) {
+      setCurrentSrc(nextUsable);
       setHasFailed(false);
     } else {
-      setCurrentSrc(fallbackSrc);
+      setCurrentSrc(normalizedFallback);
       setHasFailed(true);
     }
-  }, [src, fallbackSrc]);
+  }, [src, normalizedFallback]);
 
   return (
     <Image
@@ -68,9 +104,9 @@ export const SafeImage: React.FC<SafeImageProps> = ({
       className={className}
       unoptimized={unoptimized ?? (isUnoptimizedImageUrl(currentSrc) || hasFailed)}
       onError={() => {
-        if (!hasFailed && currentSrc !== fallbackSrc) {
+        if (!hasFailed && currentSrc !== normalizedFallback) {
           setHasFailed(true);
-          setCurrentSrc(fallbackSrc);
+          setCurrentSrc(normalizedFallback);
         }
       }}
     />

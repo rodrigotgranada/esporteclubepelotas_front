@@ -70,6 +70,7 @@ export const USER_ROLE_MAP: Record<string, string> = {
   USER: 'Usuário',
   SOCIETY: 'Sócio',
   SOCIO: 'Sócio',
+  HISTORY: 'História',
   EDITOR: 'Editor',
   ADMIN: 'Administrador',
   OWNER: 'Proprietário',
@@ -84,15 +85,29 @@ export const ROLE_HIERARCHY: Record<string, number> = {
   USER: 10,
 };
 
-export const canManageTargetUser = (actorRole: string, targetRole: string): boolean => {
-  const upperActor = (actorRole || '').toUpperCase();
-  const upperTarget = (targetRole || '').toUpperCase();
+export const getRoleHierarchyLevel = (roleName: string): number => {
+  const upper = (roleName || '').trim().toUpperCase();
+  return ROLE_HIERARCHY[upper] ?? 30;
+};
 
-  if (upperActor === 'OWNER') return true;
-  if (upperTarget === 'OWNER') return false;
+export const getHighestHierarchyRole = (roleNames: string[]): string => {
+  if (!roleNames || roleNames.length === 0) return 'USER';
+  return roleNames.reduce((best, curr) =>
+    getRoleHierarchyLevel(curr) > getRoleHierarchyLevel(best) ? curr : best,
+  );
+};
 
-  const actorLevel = ROLE_HIERARCHY[upperActor] || 0;
-  const targetLevel = ROLE_HIERARCHY[upperTarget] || 0;
+export const canManageTargetUser = (actorRoleOrRoles: string | string[], targetRoleOrRoles: string | string[]): boolean => {
+  const actorList = Array.isArray(actorRoleOrRoles) ? actorRoleOrRoles : [actorRoleOrRoles];
+  const targetList = Array.isArray(targetRoleOrRoles) ? targetRoleOrRoles : [targetRoleOrRoles];
+  const actorPrimary = getHighestHierarchyRole(actorList).toUpperCase();
+  const targetHighest = getHighestHierarchyRole(targetList).toUpperCase();
+
+  if (actorPrimary === 'OWNER') return true;
+  if (targetList.some((r) => (r || '').toUpperCase() === 'OWNER')) return false;
+
+  const actorLevel = getRoleHierarchyLevel(actorPrimary);
+  const targetLevel = getRoleHierarchyLevel(targetHighest);
 
   // Um usuário menor NUNCA pode editar um usuário de nível superior
   return actorLevel > targetLevel;

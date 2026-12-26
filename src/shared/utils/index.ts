@@ -4,4 +4,7 @@ export * from './colorPaletteGenerator';
 export * from './passwordGenerator';
 export * from './youtube.utils';
 export * from './url.utils';
+export * from './media-url.utils';
+export * from './club-seo.utils';
 export * from './api-error.utils';
+export * from './auth-routes';

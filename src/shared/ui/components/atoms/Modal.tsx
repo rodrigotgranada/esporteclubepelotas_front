@@ -22,7 +22,10 @@ export interface ModalProps {
   onClose: () => void;
   children: React.ReactNode;
   className?: string;
+  backdropClassName?: string;
   showCloseButton?: boolean;
+  closeButtonPosition?: 'card' | 'viewport';
+  floating?: boolean;
   size?: ModalSize;
   noPadding?: boolean;
 }
@@ -46,7 +49,10 @@ export const Modal = ({
   onClose, 
   children, 
   className = '',
+  backdropClassName = 'bg-black/80 backdrop-blur-sm',
   showCloseButton = true,
+  closeButtonPosition = 'card',
+  floating = false,
   size = 'md',
   noPadding = false,
 }: ModalProps) => {
@@ -75,20 +81,34 @@ export const Modal = ({
 
   if (!isOpen || !mounted) return null;
 
+  const containerClasses = floating
+    ? `relative w-fit max-w-[92vw] animate-in zoom-in-95 duration-200 ${className}`
+    : `relative bg-drawer border border-border rounded-2xl shadow-2xl w-full animate-in zoom-in-95 duration-200 ${
+        noPadding ? '' : 'p-6'
+      } ${SIZE_CLASSES[size] || 'max-w-md'} ${className}`;
+
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className={`fixed inset-0 z-[9999] flex items-center justify-center p-4 animate-in fade-in duration-200 ${backdropClassName}`}>
       <div 
         className="absolute inset-0" 
         onClick={onClose}
         aria-hidden="true"
       />
+      {showCloseButton && closeButtonPosition === 'viewport' && (
+        <button
+          type="button"
+          onClick={onClose}
+          className="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 p-2.5 rounded-full bg-black/60 hover:bg-black/85 text-white border border-white/25 shadow-xl backdrop-blur-md transition-all cursor-pointer"
+          aria-label="Fechar modal"
+        >
+          <X size={22} />
+        </button>
+      )}
       <LayoutContainer 
         ref={modalRef}
-        className={`relative bg-drawer border border-border rounded-2xl shadow-2xl w-full animate-in zoom-in-95 duration-200 ${
-          noPadding ? '' : 'p-6'
-        } ${SIZE_CLASSES[size] || 'max-w-md'} ${className}`}
+        className={containerClasses}
       >
-        {showCloseButton && (
+        {showCloseButton && closeButtonPosition === 'card' && (
           <button 
             onClick={onClose}
             className="absolute top-4 right-4 text-text-secondary hover:text-text-primary transition-colors z-20 p-1 rounded-lg hover:bg-surface"

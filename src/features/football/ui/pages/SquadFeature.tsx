@@ -1,13 +1,12 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import { AlertCircle, ArrowLeft, Users } from 'lucide-react';
+import { notFound } from 'next/navigation';
+import { Users } from 'lucide-react';
 import {
   LayoutContainer,
   Title,
   Text,
-  Button,
   Spinner,
 } from '@/shared/ui/components';
 import { FOOTBALL_CONSTANTS } from '../../constants/football.constants';
@@ -34,24 +33,7 @@ export const SquadFeature: React.FC = () => {
 
   // Módulo desativado
   if (!isLoading && !isModuleActive) {
-    return (
-      <LayoutContainer className="max-w-4xl mx-auto px-4 sm:px-6 py-20 flex flex-col items-center text-center gap-4 animate-in fade-in duration-300">
-        <LayoutContainer className="p-5 rounded-3xl bg-surface border border-border shadow-xs text-text-muted mb-2">
-          <AlertCircle className="w-12 h-12 text-primary" />
-        </LayoutContainer>
-        <Title level="h2" className="text-2xl font-black text-text-primary">
-          {FOOTBALL_CONSTANTS.MODULE_DISABLED.TITLE}
-        </Title>
-        <Text as="p" className="text-text-secondary text-sm max-w-md leading-relaxed">
-          {FOOTBALL_CONSTANTS.MODULE_DISABLED.DESC}
-        </Text>
-        <Link href="/" className="mt-4">
-          <Button variant="primary" leftIcon={<ArrowLeft className="w-4 h-4" />} className="font-bold">
-            {FOOTBALL_CONSTANTS.MODULE_DISABLED.BTN_HOME}
-          </Button>
-        </Link>
-      </LayoutContainer>
-    );
+    notFound();
   }
 
   return (

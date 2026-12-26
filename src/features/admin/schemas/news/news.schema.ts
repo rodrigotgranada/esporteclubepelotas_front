@@ -27,8 +27,6 @@ export const newsArticleSchema = z.object({
   showOnHomepage: z.boolean(),
   reporterName: z.string().trim().optional(),
   photographerName: z.string().trim().optional(),
-  allowReactions: z.boolean(),
-  allowComments: z.boolean(),
   sendNewsletter: z.boolean().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED', 'SCHEDULED', 'ARCHIVED'] as const),
   publishedAt: z.string().optional(),

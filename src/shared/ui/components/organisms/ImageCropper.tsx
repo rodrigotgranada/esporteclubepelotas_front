@@ -5,6 +5,7 @@ import { Camera, Trash2, Edit2 } from 'lucide-react';
 import { CropModal, CropAspectOption } from '../molecules/CropModal';
 import { LayoutContainer } from '../atoms/LayoutContainer';
 import { IMAGE_CROPPER_TEXTS } from './ImageCropper.constants';
+import { resolveMediaUrl } from '@/shared/utils/media-url.utils';
 
 export interface ImageCropperProps {
   onCropSave: (croppedImageBlob: Blob) => void;
@@ -30,13 +31,28 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
   className = '',
 }) => {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
-  const [croppedImagePreview, setCroppedImagePreview] = useState<string | null>(initialImage || null);
+  const resolvedInitial = resolveMediaUrl(initialImage) || null;
+  const [croppedImagePreview, setCroppedImagePreview] = useState<string | null>(resolvedInitial);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const createdBlobUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
-    setCroppedImagePreview(initialImage || null);
-  }, [initialImage]);
+    if (createdBlobUrlRef.current && createdBlobUrlRef.current !== resolvedInitial) {
+      URL.revokeObjectURL(createdBlobUrlRef.current);
+      createdBlobUrlRef.current = null;
+    }
+    setCroppedImagePreview(resolvedInitial);
+  }, [resolvedInitial]);
+
+  useEffect(() => {
+    return () => {
+      if (createdBlobUrlRef.current) {
+        URL.revokeObjectURL(createdBlobUrlRef.current);
+        createdBlobUrlRef.current = null;
+      }
+    };
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -52,7 +68,11 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
   };
 
   const handleCropSave = (croppedBlob: Blob) => {
+    if (createdBlobUrlRef.current) {
+      URL.revokeObjectURL(createdBlobUrlRef.current);
+    }
     const croppedUrl = URL.createObjectURL(croppedBlob);
+    createdBlobUrlRef.current = croppedUrl;
     setCroppedImagePreview(croppedUrl);
     setIsModalOpen(false);
     setImageSrc(null);
@@ -61,6 +81,10 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
 
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (createdBlobUrlRef.current) {
+      URL.revokeObjectURL(createdBlobUrlRef.current);
+      createdBlobUrlRef.current = null;
+    }
     setCroppedImagePreview(null);
     setImageSrc(null);
     if (fileInputRef.current) {
@@ -100,6 +124,7 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
             <img
               src={croppedImagePreview}
               alt={IMAGE_CROPPER_TEXTS.ALT_AVATAR}
+              onError={() => setCroppedImagePreview(null)}
               className={`w-full h-full ${shape === 'rect' ? 'object-contain bg-background/60' : 'object-cover'}`}
             />
             <LayoutContainer className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-4 transition-opacity">

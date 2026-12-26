@@ -4,17 +4,33 @@ import React, { useEffect } from 'react';
 import { PublicHeader, PublicFooter, PelotasWatermarkBackground } from '../components';
 import { LayoutContainer } from '@/shared/ui/components';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
+import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
+import { isPublicAuthActive } from '@/shared/utils';
+import { hasAdminPanelAccess } from '@/features/admin/constants/admin-rbac.constants';
 import { useRouter } from 'next/navigation';
 
 export const PublicLayout = ({ children }: { children: React.ReactNode }) => {
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
+  const settings = useResolvedSettings();
+  const hasLoadedFromApi = useSettingsStore((state) => state.hasLoadedFromApi);
   const router = useRouter();
 
   useEffect(() => {
     if (user && user.status === 'PENDING') {
       router.push('/verify-email');
+      return;
     }
-  }, [user, router]);
+
+    if (
+      hasLoadedFromApi &&
+      user &&
+      !isPublicAuthActive(settings) &&
+      !hasAdminPanelAccess(user)
+    ) {
+      logout();
+    }
+  }, [user, settings, hasLoadedFromApi, logout, router]);
 
   return (
     <LayoutContainer

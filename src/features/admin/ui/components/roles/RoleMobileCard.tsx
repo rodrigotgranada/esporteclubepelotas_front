@@ -22,9 +22,16 @@ export const RoleMobileCard = ({ role, onEditRole }: RoleMobileCardProps) => {
             <Text className="text-xs text-text-secondary font-mono">{role.name}</Text>
           </LayoutContainer>
         </LayoutContainer>
-        <Badge variant={role.isImmutable ? 'primary' : 'default'} size="sm">
-          {role.isImmutable ? ROLES_FEATURE_TEXTS.BADGES.SYSTEM : ROLES_FEATURE_TEXTS.BADGES.CUSTOM}
-        </Badge>
+        <LayoutContainer className="flex flex-wrap gap-1.5 justify-end">
+          <Badge variant={role.isImmutable ? 'primary' : 'default'} size="sm">
+            {role.isImmutable ? ROLES_FEATURE_TEXTS.BADGES.SYSTEM : ROLES_FEATURE_TEXTS.BADGES.CUSTOM}
+          </Badge>
+          {role.canAccessAdmin && (
+            <Badge variant="success" size="sm">
+              {ROLES_FEATURE_TEXTS.BADGES.ADMIN_ACCESS}
+            </Badge>
+          )}
+        </LayoutContainer>
       </LayoutContainer>
 
       <Text className="text-sm text-text-secondary">{role.description}</Text>

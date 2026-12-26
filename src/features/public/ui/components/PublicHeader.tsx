@@ -2,25 +2,32 @@
 
 import React, { useState, startTransition, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
-import { LayoutContainer, Button, IconButton, SafeImage, isUnoptimizedImageUrl } from '@/shared/ui/components';
+import { LayoutContainer, Button, IconButton, SafeImage, UserAvatar, isUnoptimizedImageUrl } from '@/shared/ui/components';
 import { Menu, User, Settings, LogOut, Search } from 'lucide-react';
-import { useSettingsStore } from '@/store/useSettingsStore';
+import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
+import { isPublicAuthActive } from '@/shared/utils';
 import { useHeaderSearch, GlobalSearchInputBar, GlobalSearchResults, GLOBAL_SEARCH_TEXTS } from '@/features/search';
 import { PUBLIC_HEADER_TEXTS } from './PublicHeader.constants';
 import { PublicNavigationDrawer } from './PublicNavigationDrawer';
 import { HeaderReadingProgressBar } from './HeaderReadingProgressBar';
+import { hasAdminPanelAccess } from '@/features/admin/constants/admin-rbac.constants';
 
 export const PublicHeader = () => {
   const { user, logout } = useAuthStore();
-  const { settings } = useSettingsStore();
+  const settings = useResolvedSettings();
+  const isPublicAuthEnabled = isPublicAuthActive(settings);
   const router = useRouter();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const headerSearch = useHeaderSearch();
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const headerSearch = useHeaderSearch({
+    containerRef: searchContainerRef,
+    inputRef: searchInputRef,
+  });
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -46,7 +53,7 @@ export const PublicHeader = () => {
     <>
       <LayoutContainer
         as="header"
-        ref={headerSearch.containerRef}
+        ref={searchContainerRef}
         className="sticky top-0 z-40 w-full bg-header/95 backdrop-blur-md border-b border-header-border transition-colors duration-200 relative"
       >
         <LayoutContainer className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 relative flex items-center justify-between">
@@ -95,7 +102,7 @@ export const PublicHeader = () => {
                   value={headerSearch.query}
                   onChange={headerSearch.handleChange}
                   onClear={headerSearch.handleClear}
-                  inputRef={headerSearch.inputRef}
+                  inputRef={searchInputRef}
                   className="w-48 lg:w-72 xl:w-96"
                 />
               </LayoutContainer>
@@ -137,34 +144,27 @@ export const PublicHeader = () => {
                   aria-label={PUBLIC_HEADER_TEXTS.MENU_PROFILE}
                 >
                   <LayoutContainer className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface border-2 border-primary overflow-hidden relative shadow-sm">
-                    {user.avatarUrl ? (
-                      <Image
-                        src={user.avatarUrl}
-                        alt="Avatar"
-                        fill
-                        sizes="36px"
-                        unoptimized={isUnoptimizedImageUrl(user.avatarUrl)}
-                        className="object-cover"
-                      />
-                    ) : (
-                      <LayoutContainer className="w-full h-full flex items-center justify-center text-primary font-bold text-xs sm:text-sm">
-                        {user.firstName[0]}
-                      </LayoutContainer>
-                    )}
+                    <UserAvatar
+                      src={user.avatarUrl}
+                      alt="Avatar"
+                      fallbackInitials={user.firstName?.[0] || 'U'}
+                      sizes="36px"
+                      className="text-primary font-bold text-xs sm:text-sm"
+                    />
                   </LayoutContainer>
                 </button>
 
                 {/* Dropdown do Usuário */}
                 {isDropdownOpen && (
                   <LayoutContainer className="absolute top-12 right-0 w-48 bg-surface border border-border rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50">
-                    <Link href="/profile" onClick={() => setIsDropdownOpen(false)}>
-                      <LayoutContainer className="px-4 py-3 hover:bg-background flex items-center gap-3 text-sm text-text-secondary hover:text-primary transition-colors">
-                        <User size={16} /> {PUBLIC_HEADER_TEXTS.MENU_PROFILE}
-                      </LayoutContainer>
-                    </Link>
-                    {['ADMIN', 'OWNER', 'EDITOR'].includes(
-                      typeof user.role === 'string' ? user.role : user.role?.name || '',
-                    ) && (
+                    {isPublicAuthEnabled && (
+                      <Link href="/profile" onClick={() => setIsDropdownOpen(false)}>
+                        <LayoutContainer className="px-4 py-3 hover:bg-background flex items-center gap-3 text-sm text-text-secondary hover:text-primary transition-colors">
+                          <User size={16} /> {PUBLIC_HEADER_TEXTS.MENU_PROFILE}
+                        </LayoutContainer>
+                      </Link>
+                    )}
+                    {hasAdminPanelAccess(user) && (
                         <Link href="/gestao" onClick={() => setIsDropdownOpen(false)}>
                           <LayoutContainer className="px-4 py-3 hover:bg-background flex items-center gap-3 text-sm text-text-secondary hover:text-primary transition-colors">
                             <Settings size={16} /> {PUBLIC_HEADER_TEXTS.MENU_ADMIN}
@@ -180,7 +180,7 @@ export const PublicHeader = () => {
                   </LayoutContainer>
                 )}
               </LayoutContainer>
-            ) : (
+            ) : isPublicAuthEnabled ? (
               <Link href="/login" className="shrink-0">
                 <Button
                   variant="primary"
@@ -190,7 +190,7 @@ export const PublicHeader = () => {
                   {PUBLIC_HEADER_TEXTS.BUTTON_LOGIN}
                 </Button>
               </Link>
-            )}
+            ) : null}
           </LayoutContainer>
         </LayoutContainer>
 

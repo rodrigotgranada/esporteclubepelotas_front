@@ -5,11 +5,13 @@ import { LayoutContainer, Text } from '@/shared/ui/components';
 import { useHomeSponsorsTicker } from '../../hooks';
 import { HOME_SPONSORS_TICKER_TEXTS } from '../../constants';
 import { HomeSponsorTickerItem } from './HomeSponsorTickerItem';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 
 export const HomeSponsorsTicker = () => {
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
   const { sponsors, isLoading, handleSponsorClick } = useHomeSponsorsTicker();
 
-  if (isLoading || sponsors.length === 0) {
+  if ((isModulesLoaded && !isModuleActive('sponsors')) || isLoading || sponsors.length === 0) {
     return null;
   }
 

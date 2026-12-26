@@ -27,6 +27,8 @@ export const GeneralSettingsTab = () => {
     gallery,
     newsletterIsActive,
     setNewsletterIsActive,
+    publicAuthEnabled,
+    setPublicAuthEnabled,
     developerCreditEnabled,
     setDeveloperCreditEnabled,
     developerCreditName,
@@ -76,7 +78,7 @@ export const GeneralSettingsTab = () => {
               type="file"
               ref={fileInputRef}
               onChange={handleFileChange}
-              accept="image/png, image/jpeg, image/webp, image/svg+xml"
+              accept="image/png, image/jpeg, image/webp"
             />
           </LayoutContainer>
           <LayoutContainer className="w-32 h-32 rounded-full bg-surface border-4 border-primary overflow-hidden relative shadow-xl group">
@@ -136,6 +138,7 @@ export const GeneralSettingsTab = () => {
                         alt={`Escudo Histórico ${idx + 1}`}
                         fill
                         sizes="48px"
+                        fallbackSrc="/images/pelotas-logo.png"
                         className="object-contain p-1"
                       />
                     </LayoutContainer>
@@ -183,6 +186,38 @@ export const GeneralSettingsTab = () => {
               onChange={setNewsletterIsActive}
               disabled={isSaving}
             />
+          </LayoutContainer>
+
+          <LayoutContainer className="p-4 rounded-xl border border-border bg-surface/50 space-y-3 mt-4">
+            <LayoutContainer className="flex items-center justify-between gap-4">
+              <LayoutContainer className="flex flex-col">
+                <Text className="text-sm font-semibold text-text-primary">
+                  {GENERAL_SETTINGS_TEXTS.LABEL_PUBLIC_AUTH_ENABLED}
+                </Text>
+                <Text className="text-xs text-text-secondary">
+                  {GENERAL_SETTINGS_TEXTS.DESCRIPTION_PUBLIC_AUTH_ENABLED}
+                </Text>
+              </LayoutContainer>
+              <Switch
+                checked={publicAuthEnabled ?? true}
+                onChange={setPublicAuthEnabled}
+                disabled={isSaving}
+              />
+            </LayoutContainer>
+
+            {publicAuthEnabled === false && (
+              <LayoutContainer className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-xs text-text-primary">
+                <Badge variant="primary" size="sm">
+                  {GENERAL_SETTINGS_TEXTS.PUBLIC_AUTH_DISABLED_BADGE}
+                </Badge>
+                <Text as="span" className="text-text-secondary">
+                  {GENERAL_SETTINGS_TEXTS.PUBLIC_AUTH_DISABLED_NOTICE}{' '}
+                  <Text as="span" className="font-mono font-bold text-primary">
+                    {GENERAL_SETTINGS_TEXTS.PUBLIC_AUTH_ADMIN_ROUTE}
+                  </Text>
+                </Text>
+              </LayoutContainer>
+            )}
           </LayoutContainer>
 
           {isOwner && (

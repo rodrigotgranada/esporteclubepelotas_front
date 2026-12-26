@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, notFound } from 'next/navigation';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 import {
   ArrowLeft,
   Calendar,
@@ -45,8 +46,21 @@ const InstagramIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4'
 export const AthleteDetailFeature: React.FC = () => {
   const params = useParams();
   const slug = params?.slug as string;
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
 
   const { athlete, isLoading, error } = useAthleteDetail(slug);
+
+  if (athlete && isModulesLoaded) {
+    const scopeSlug =
+      athlete.athleteType === 'YOUTH'
+        ? 'youth'
+        : athlete.gender === 'FEMALE'
+          ? 'female'
+          : 'football';
+    if (!isModuleActive(scopeSlug)) {
+      notFound();
+    }
+  }
 
   if (isLoading) {
     return (
@@ -60,21 +74,7 @@ export const AthleteDetailFeature: React.FC = () => {
   }
 
   if (error || !athlete) {
-    return (
-      <LayoutContainer className="max-w-xl mx-auto px-4 py-24 text-center flex flex-col items-center gap-4">
-        <Title level="h2" className="text-2xl font-black text-text-primary">
-          Atleta Não Encontrado
-        </Title>
-        <Text as="p" className="text-sm text-text-secondary">
-          {error || 'Não encontramos as informações deste atleta.'}
-        </Text>
-        <Link href="/elenco">
-          <Button variant="primary" leftIcon={<ArrowLeft className="w-4 h-4" />}>
-            {FOOTBALL_CONSTANTS.ATHLETE_DETAIL.BACK_TO_SQUAD}
-          </Button>
-        </Link>
-      </LayoutContainer>
-    );
+    notFound();
   }
 
   const footLabel = athlete?.preferredFoot

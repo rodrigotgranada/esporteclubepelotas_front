@@ -19,7 +19,8 @@ export const NewsSocialShareBar: React.FC<NewsSocialShareBarProps> = ({ title, s
     if (typeof window !== 'undefined') {
       return window.location.href;
     }
-    return `https://ecpelotas.com.br/noticias/${slug}`;
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://esporteclubepelotas.com.br').replace(/\/+$/, '');
+    return `${siteUrl}/noticias/${slug}`;
   };
 
   const handleCopyLink = () => {

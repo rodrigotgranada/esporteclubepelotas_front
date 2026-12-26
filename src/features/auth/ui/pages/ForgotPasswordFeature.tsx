@@ -5,10 +5,14 @@ import { ArrowRight, ArrowLeft, MailCheck } from 'lucide-react';
 import { AUTH_TEXTS } from '../../constants';
 import { useForgotPassword } from '../../hooks/useForgotPassword';
 import { LayoutContainer, Title, Text, Form, CpfInput, Button } from '@/shared/ui/components';
+import { useResolvedSettings } from '@/shared/ui/providers/SettingsProvider';
+import { resolveLoginPath } from '@/shared/utils';
 
 export const ForgotPasswordFeature = () => {
   const { form, isSuccess, maskedEmailOutput, onSubmit, router } = useForgotPassword();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = form;
+  const settings = useResolvedSettings();
+  const loginHref = resolveLoginPath({ publicAuthEnabled: settings?.publicAuthEnabled });
 
   return (
     <LayoutContainer className="min-h-screen w-full flex bg-[#111111] text-white">
@@ -35,7 +39,7 @@ export const ForgotPasswordFeature = () => {
           </LayoutContainer>
 
           <LayoutContainer className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl relative">
-            <Link href="/login" className="absolute top-8 left-8 text-gray-400 hover:text-white transition-colors">
+            <Link href={loginHref} className="absolute top-8 left-8 text-gray-400 hover:text-white transition-colors">
               <ArrowLeft size={24} />
             </Link>
 
@@ -58,7 +62,7 @@ export const ForgotPasswordFeature = () => {
                   <Button
                     variant="primary"
                     size="lg"
-                    onClick={() => router.push('/login')}
+                    onClick={() => router.push(loginHref)}
                     className="w-full flex items-center justify-center gap-2"
                   >
                     {AUTH_TEXTS.FORGOT_PASSWORD_SUCCESS_BACK_BUTTON}

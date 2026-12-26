@@ -1,6 +1,9 @@
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { AthleteDetailFeature } from '@/features/football/ui/pages/AthleteDetailFeature';
 import { fetchPublicServerJson } from '@/shared/utils/seo-fetch';
+import { resolveMediaUrl } from '@/shared/utils/media-url.utils';
+import { assertModuleActiveServer, fetchModuleStatusMapServer } from '@/shared/utils/module-guard.server';
 import type { AthleteData } from '@/features/football/services/football.service';
 
 interface Props {
@@ -26,17 +29,39 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     athlete.biography?.slice(0, 160) ||
     `Ficha técnica de ${displayName} (${roleLabel}) no Esporte Clube Pelotas.`;
 
+  const photoUrl = resolveMediaUrl(athlete.photoUrl);
+
   return {
     title: `${displayName} — ${roleLabel} | E.C. Pelotas`,
     description,
     openGraph: {
       title: `${displayName} | Elenco E.C. Pelotas`,
       description,
-      images: athlete.photoUrl ? [{ url: athlete.photoUrl, alt: displayName }] : undefined,
+      images: photoUrl ? [{ url: photoUrl, alt: displayName }] : undefined,
     },
   };
 }
 
-export default function AthletePage() {
+export default async function AthletePage({ params }: Props) {
+  await assertModuleActiveServer(['football', 'female', 'youth']);
+  const { slug } = await params;
+  const moduleMap = await fetchModuleStatusMapServer();
+
+  if (moduleMap) {
+    const athlete = await fetchPublicServerJson<AthleteData>(`/athletes/${encodeURIComponent(slug)}`, 10, 2000);
+    if (!athlete) {
+      notFound();
+    }
+    const scopeSlug =
+      athlete.athleteType === 'YOUTH'
+        ? 'youth'
+        : athlete.gender === 'FEMALE'
+          ? 'female'
+          : 'football';
+    if (moduleMap.get(scopeSlug) === false) {
+      notFound();
+    }
+  }
+
   return <AthleteDetailFeature />;
 }
