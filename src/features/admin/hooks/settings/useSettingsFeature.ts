@@ -41,10 +41,18 @@ export const useSettingsFeature = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const requestedTab = params.get('tab')?.toUpperCase() as SettingsTabId | undefined;
     if (params.has('tab')) {
       params.delete('tab');
       const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
       window.history.replaceState(null, '', newUrl);
+    }
+
+    if (requestedTab && allowedTabIds.includes(requestedTab)) {
+      localStorage.setItem('ecp_settings_tab', requestedTab);
+      setDefaultTab(requestedTab);
+      setIsMounted(true);
+      return;
     }
 
     const savedTab = localStorage.getItem('ecp_settings_tab') as SettingsTabId | null;

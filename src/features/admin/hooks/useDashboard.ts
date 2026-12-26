@@ -1,53 +1,91 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { adminService } from '../services/admin.service';
-
-export interface DashboardStats {
-  total: number;
-  active: number;
-  blocked: number;
-  pending: number;
-}
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  adminDashboardApi,
+  type AdminDashboardSummary,
+} from '@/shared/api/admin-dashboard.api';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useRealtimeEvents } from '@/shared/hooks/useRealtimeEvents';
+import {
+  canAccessAdminRoute,
+  getUserRoleNames,
+} from '../constants/admin-rbac.constants';
 
 export const useDashboard = () => {
-  const [stats, setStats] = useState<DashboardStats>({
-    total: 0,
-    active: 0,
-    blocked: 0,
-    pending: 0,
-  });
+  const { user } = useAuthStore();
+  const [summary, setSummary] = useState<AdminDashboardSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const loadStats = useCallback(async () => {
-    setIsLoading(true);
+  const permissions = useMemo(() => {
+    const roleNames = getUserRoleNames(user);
+    const isOwner = roleNames.includes('OWNER');
+    const isSystemAdmin = isOwner || roleNames.includes('ADMIN');
+
+    return {
+      isOwner,
+      isSystemAdmin,
+      canNews: canAccessAdminRoute(user, '/gestao/news'),
+      canMatches: canAccessAdminRoute(user, '/gestao/jogos'),
+      canFootball: canAccessAdminRoute(user, '/gestao/football'),
+      canNewsletter: canAccessAdminRoute(user, '/gestao/newsletter'),
+      canMembership: canAccessAdminRoute(user, '/gestao/membership'),
+      canSponsors: canAccessAdminRoute(user, '/gestao/sponsors'),
+      canPromotions: canAccessAdminRoute(user, '/gestao/promocoes'),
+      canPolls: canAccessAdminRoute(user, '/gestao/enquetes'),
+      canUsers: canAccessAdminRoute(user, '/gestao/users'),
+      canAudit: canAccessAdminRoute(user, '/gestao/audit'),
+      canSettings: canAccessAdminRoute(user, '/gestao/settings'),
+      canIdols: canAccessAdminRoute(user, '/gestao/idols'),
+      canTimeline: canAccessAdminRoute(user, '/gestao/timeline'),
+      canKits: canAccessAdminRoute(user, '/gestao/uniformes'),
+      canSymbols: canAccessAdminRoute(user, '/gestao/simbolos'),
+      canTransparency: canAccessAdminRoute(user, '/gestao/transparencia'),
+    };
+  }, [user]);
+
+  const loadSummary = useCallback(async (silent = false) => {
+    if (silent) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
+    setErrorMessage(null);
+
     try {
-      const [totalRes, activeRes, blockedRes, pendingRes] = await Promise.allSettled([
-        adminService.getUsers({ limit: 1 }),
-        adminService.getUsers({ limit: 1, status: 'ACTIVE' }),
-        adminService.getUsers({ limit: 1, status: 'BLOCKED' }),
-        adminService.getUsers({ limit: 1, status: 'PENDING' }),
-      ]);
-
-      setStats({
-        total: totalRes.status === 'fulfilled' ? totalRes.value?.total || 0 : 0,
-        active: activeRes.status === 'fulfilled' ? activeRes.value?.total || 0 : 0,
-        blocked: blockedRes.status === 'fulfilled' ? blockedRes.value?.total || 0 : 0,
-        pending: pendingRes.status === 'fulfilled' ? pendingRes.value?.total || 0 : 0,
-      });
+      const data = await adminDashboardApi.getSummary();
+      setSummary(data);
+    } catch {
+      setErrorMessage('ERROR_LOAD');
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
-    loadStats();
-  }, [loadStats]);
+    loadSummary(false);
+  }, [loadSummary]);
+
+  const handleRealtimeRefresh = useCallback(() => {
+    loadSummary(true);
+  }, [loadSummary]);
+
+  useRealtimeEvents('news', handleRealtimeRefresh);
+  useRealtimeEvents('matches', handleRealtimeRefresh);
+  useRealtimeEvents('settings', handleRealtimeRefresh);
+  useRealtimeEvents('users', handleRealtimeRefresh);
+  useRealtimeEvents('promotions', handleRealtimeRefresh);
+  useRealtimeEvents('system-modules', handleRealtimeRefresh);
 
   return {
-    stats,
+    summary,
+    permissions,
     isLoading,
-    reload: loadStats,
+    isRefreshing,
+    errorMessage,
+    reload: () => loadSummary(true),
   };
 };
-
