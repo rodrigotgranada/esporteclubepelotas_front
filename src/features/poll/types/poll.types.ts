@@ -11,6 +11,7 @@ export interface Poll {
   title: string;
   description?: string;
   onlyMembers: boolean;
+  requireIdentification: boolean;
   active: boolean;
   startsAt?: string;
   endsAt?: string;
@@ -26,6 +27,7 @@ export interface CreatePollPayload {
   title: string;
   description?: string;
   onlyMembers?: boolean;
+  requireIdentification?: boolean;
   active?: boolean;
   startsAt?: string;
   endsAt?: string;
@@ -36,8 +38,24 @@ export interface UpdatePollPayload {
   title?: string;
   description?: string;
   onlyMembers?: boolean;
+  requireIdentification?: boolean;
   active?: boolean;
   startsAt?: string;
   endsAt?: string;
+}
+
+export interface VotePollPayload {
+  optionId: string;
+  voterName?: string;
+}
+
+export interface PollVoteRecord {
+  id: string;
+  optionId: string;
+  optionTitle: string;
+  voterDisplayName: string;
+  voterOrigin: string;
+  anonymous: boolean;
+  createdAt: string;
 }
 
