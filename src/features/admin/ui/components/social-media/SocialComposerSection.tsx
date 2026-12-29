@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   LayoutContainer,
   Title,
@@ -8,8 +8,8 @@ import {
   Button,
   Input,
   Textarea,
-  Select,
-  Option,
+  SearchableSelect,
+  SearchableSelectOption,
   FormField,
   SafeImage,
   Checkbox,
@@ -27,6 +27,8 @@ interface SocialComposerSectionProps {
   publishedArticles: NewsArticleData[];
   selectedArticleId: string;
   onSelectArticle: (id: string) => void;
+  onSearchArticles: (query: string) => void;
+  isSearchingArticles: boolean;
   articleUrl: string;
   onChangeArticleUrl: (value: string) => void;
   imageUrl: string;
@@ -53,6 +55,8 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
   publishedArticles,
   selectedArticleId,
   onSelectArticle,
+  onSearchArticles,
+  isSearchingArticles,
   articleUrl,
   onChangeArticleUrl,
   imageUrl,
@@ -81,6 +85,27 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
       : resolveMediaUrl(imageUrl)
     : '';
 
+  const articleOptions = useMemo<SearchableSelectOption[]>(() => {
+    const manual: SearchableSelectOption = {
+      value: '',
+      label: texts.EMPTY_NEWS_OPTION,
+    };
+    const mapped = publishedArticles.map((art) => {
+      const id = art.id || art._id || '';
+      const rawDate = art.publishedAt || art.createdAt;
+      const dateBadge = rawDate
+        ? new Date(rawDate).toLocaleDateString('pt-BR')
+        : undefined;
+      return {
+        value: id,
+        label: art.title,
+        badge: dateBadge,
+        keywords: `${art.subtitle || ''} ${art.summary || ''}`.trim() || undefined,
+      };
+    });
+    return [manual, ...mapped];
+  }, [publishedArticles, texts.EMPTY_NEWS_OPTION]);
+
   return (
     <LayoutContainer className="rounded-2xl border border-border bg-surface p-5 space-y-5">
       <LayoutContainer className="flex items-center gap-2">
@@ -91,21 +116,19 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
       </LayoutContainer>
 
       <FormField label={texts.LABEL_SELECT_NEWS}>
-        <Select
+        <SearchableSelect
+          options={articleOptions}
           value={selectedArticleId}
-          onChange={(e) => onSelectArticle(e.target.value)}
+          clearValue=""
+          onChange={onSelectArticle}
+          onSearchChange={onSearchArticles}
+          isSearching={isSearchingArticles}
+          placeholder={texts.PLACEHOLDER_SELECT_NEWS}
+          searchPlaceholder={texts.SEARCH_NEWS_PLACEHOLDER}
+          emptyText={texts.NO_NEWS_FOUND}
+          loadingText={texts.SEARCHING_NEWS}
           disabled={isSaving}
-        >
-          <Option value="">{texts.EMPTY_NEWS_OPTION}</Option>
-          {publishedArticles.map((art) => {
-            const id = art.id || art._id || '';
-            return (
-              <Option key={id} value={id}>
-                {art.title}
-              </Option>
-            );
-          })}
-        </Select>
+        />
       </FormField>
 
       <FormField label={texts.LABEL_ARTICLE_URL} required>

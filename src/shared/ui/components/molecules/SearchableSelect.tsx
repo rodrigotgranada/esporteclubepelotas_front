@@ -8,24 +8,43 @@ export interface SearchableSelectOption {
   value: string;
   label: string;
   badge?: string;
+  keywords?: string;
 }
 
 export interface SearchableSelectProps {
   options: SearchableSelectOption[];
   value: string;
   onChange: (value: string) => void;
+  clearValue?: string;
+  onSearchChange?: (query: string) => void;
+  isSearching?: boolean;
   placeholder?: string;
   searchPlaceholder?: string;
+  emptyText?: string;
+  loadingText?: string;
   className?: string;
   disabled?: boolean;
+}
+
+function normalizeSearchText(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 }
 
 export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   options,
   value,
   onChange,
+  clearValue = 'ALL',
+  onSearchChange,
+  isSearching = false,
   placeholder = 'Selecione uma opção...',
   searchPlaceholder = 'Digite para filtrar...',
+  emptyText = 'Nenhuma opção encontrada',
+  loadingText = 'Buscando...',
   className = '',
   disabled = false,
 }) => {
@@ -39,11 +58,14 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     return options.find((opt) => opt.value === value);
   }, [options, value]);
 
-  // Filtragem das opções com base na digitação
+  // Filtragem das opções com base na digitação (accent-insensitive)
   const filteredOptions = useMemo(() => {
-    if (!search.trim()) return options;
-    const q = search.toLowerCase().trim();
-    return options.filter((opt) => opt.label.toLowerCase().includes(q));
+    const q = normalizeSearchText(search);
+    if (!q) return options;
+    return options.filter((opt) => {
+      const target = normalizeSearchText(`${opt.label} ${opt.keywords || ''}`);
+      return target.includes(q);
+    });
   }, [options, search]);
 
   // Fechar ao clicar fora ou apertar Escape
@@ -75,11 +97,17 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   useEffect(() => {
     if (isOpen) {
       setSearch('');
+      onSearchChange?.('');
       setTimeout(() => {
         searchInputRef.current?.focus();
       }, 50);
     }
-  }, [isOpen]);
+  }, [isOpen, onSearchChange]);
+
+  const handleSearchInput = (nextVal: string) => {
+    setSearch(nextVal);
+    onSearchChange?.(nextVal);
+  };
 
   const handleSelect = (val: string) => {
     onChange(val);
@@ -88,7 +116,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onChange('ALL');
+    onChange(clearValue);
   };
 
   return (
@@ -107,7 +135,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         <LayoutContainer className="flex items-center gap-2 truncate flex-1 min-w-0 pr-2">
           <Text
             className={`text-sm truncate ${
-              selectedOption && selectedOption.value !== 'ALL'
+              selectedOption && selectedOption.value !== clearValue
                 ? 'text-text-primary font-medium'
                 : 'text-text-muted'
             }`}
@@ -126,7 +154,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         </LayoutContainer>
 
         <LayoutContainer className="flex items-center gap-1 shrink-0 text-text-muted">
-          {selectedOption && selectedOption.value !== 'ALL' && !disabled && (
+          {selectedOption && selectedOption.value !== clearValue && !disabled && (
             <LayoutContainer
               onClick={handleClear}
               className="p-1 rounded-full hover:bg-surface-hover hover:text-text-primary transition-colors cursor-pointer"
@@ -153,13 +181,13 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                 ref={searchInputRef}
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => handleSearchInput(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-surface border border-border/80 rounded-lg text-text-primary placeholder:text-text-muted/60 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition-all"
+                className="w-full pl-8 pr-7 py-1.5 text-xs bg-surface border border-border/80 rounded-lg text-text-primary placeholder:text-text-muted/60 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/30 transition-all"
               />
               {search && (
                 <LayoutContainer
-                  onClick={() => setSearch('')}
+                  onClick={() => handleSearchInput('')}
                   className="absolute right-2.5 text-text-muted hover:text-text-primary cursor-pointer"
                 >
                   <X size={12} />
@@ -170,11 +198,13 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
           {/* Lista de Opções Filtradas */}
           <LayoutContainer className="max-h-60 overflow-y-auto py-1 divide-y divide-border/20">
-            {filteredOptions.length === 0 ? (
+            {isSearching && filteredOptions.length === 0 ? (
               <LayoutContainer className="py-4 px-3 text-center">
-                <Text className="text-xs text-text-muted">
-                  Nenhuma opção encontrada
-                </Text>
+                <Text className="text-xs text-text-muted">{loadingText}</Text>
+              </LayoutContainer>
+            ) : filteredOptions.length === 0 ? (
+              <LayoutContainer className="py-4 px-3 text-center">
+                <Text className="text-xs text-text-muted">{emptyText}</Text>
               </LayoutContainer>
             ) : (
               filteredOptions.map((opt) => {

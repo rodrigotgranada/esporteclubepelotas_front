@@ -53,12 +53,24 @@ export function buildPreviewCaptionForPlatform(
   return `${trimmedBase}\n\n${cta}`;
 }
 
+function sortArticlesByMostRecent(list: NewsArticleData[]): NewsArticleData[] {
+  return [...list].sort((a, b) => {
+    const aTime = new Date(a.publishedAt || a.createdAt || a.updatedAt || 0).getTime();
+    const bTime = new Date(b.publishedAt || b.createdAt || b.updatedAt || 0).getTime();
+    return bTime - aTime;
+  });
+}
+
 export function useAdminSocialMedia() {
   const { user } = useAuthStore();
   const isOwner = useMemo(() => getUserRoleNames(user).includes('OWNER'), [user]);
   const [channels, setChannels] = useState<SocialChannelItem[]>([]);
   const [posts, setPosts] = useState<SocialPostItem[]>([]);
-  const [publishedArticles, setPublishedArticles] = useState<NewsArticleData[]>([]);
+  const [recentArticles, setRecentArticles] = useState<NewsArticleData[]>([]);
+  const [searchedArticles, setSearchedArticles] = useState<NewsArticleData[] | null>(null);
+  const [selectedArticleSnapshot, setSelectedArticleSnapshot] = useState<NewsArticleData | null>(null);
+  const [isSearchingArticles, setIsSearchingArticles] = useState(false);
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [togglingPlatform, setTogglingPlatform] = useState<SocialPlatform | null>(null);
   const [savingChannelPlatform, setSavingChannelPlatform] = useState<SocialPlatform | null>(null);
@@ -100,7 +112,7 @@ export function useAdminSocialMedia() {
       ]);
       setChannels(channelsRes);
       setPosts(postsRes);
-      setPublishedArticles(newsRes?.data || []);
+      setRecentArticles(sortArticlesByMostRecent(newsRes?.data || []));
 
       const enabledList = channelsRes.filter((c) => c.enabled).map((c) => c.platform);
       setSelectedPlatforms((prev) => {
@@ -189,14 +201,61 @@ export function useAdminSocialMedia() {
     }
   };
 
+  const publishedArticles = useMemo(() => {
+    const base = searchedArticles ?? recentArticles;
+    const sorted = sortArticlesByMostRecent(base);
+    if (!selectedArticleSnapshot) return sorted;
+    const snapId = selectedArticleSnapshot.id || selectedArticleSnapshot._id;
+    const exists = sorted.some((a) => (a.id || a._id) === snapId);
+    return exists ? sorted : [selectedArticleSnapshot, ...sorted];
+  }, [searchedArticles, recentArticles, selectedArticleSnapshot]);
+
+  const handleArticleSearchChange = useCallback((query: string) => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+    }
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setSearchedArticles(null);
+      setIsSearchingArticles(false);
+      return;
+    }
+    setIsSearchingArticles(true);
+    searchDebounceRef.current = setTimeout(async () => {
+      try {
+        const res = await adminNewsService.getNews({
+          page: 1,
+          limit: 50,
+          status: 'PUBLISHED',
+          search: trimmed,
+        });
+        setSearchedArticles(sortArticlesByMostRecent(res?.data || []));
+      } catch (err) {
+        console.error('Erro ao buscar matérias:', err);
+      } finally {
+        setIsSearchingArticles(false);
+      }
+    }, 250);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current);
+      }
+    };
+  }, []);
+
   const handleSelectNewsArticle = (articleId: string) => {
     setSelectedArticleId(articleId);
     if (!articleId) {
       setNewsTitle('');
+      setSelectedArticleSnapshot(null);
       return;
     }
     const found = publishedArticles.find((a) => (a.id || a._id) === articleId);
     if (!found) return;
+    setSelectedArticleSnapshot(found);
 
     const siteUrl = getSiteUrl();
     const targetUrl = found.slug ? `${siteUrl}/noticias/${found.slug}` : siteUrl;
@@ -414,6 +473,7 @@ export function useAdminSocialMedia() {
     enabledChannels,
     posts,
     publishedArticles,
+    isSearchingArticles,
     isLoading,
     isSaving,
     savingLabel,
@@ -442,6 +502,7 @@ export function useAdminSocialMedia() {
     handleToggleChannel,
     handleUpdateChannelMeta,
     handleSelectNewsArticle,
+    handleArticleSearchChange,
     handleTriggerImageUpload,
     handleFileChange,
     handleOpenCropCurrent,

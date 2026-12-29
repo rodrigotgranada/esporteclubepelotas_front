@@ -27,7 +27,10 @@ export const ADMIN_SOCIAL_MEDIA_TEXTS = {
   COMPOSER: {
     SECTION_TITLE: 'Preparar Postagem a partir de Matéria',
     LABEL_SELECT_NEWS: 'Importar Matéria Publicada (Opcional)',
-    PLACEHOLDER_SELECT_NEWS: 'Selecione uma matéria para preencher capa, texto e link...',
+    PLACEHOLDER_SELECT_NEWS: 'Selecione ou busque uma matéria para preencher capa, texto e link...',
+    SEARCH_NEWS_PLACEHOLDER: 'Digite o título ou assunto da matéria...',
+    NO_NEWS_FOUND: 'Nenhuma matéria publicada encontrada para esta busca.',
+    SEARCHING_NEWS: 'Buscando matérias...',
     EMPTY_NEWS_OPTION: 'Preenchimento manual (sem matéria vinculada)',
     LABEL_ARTICLE_URL: 'Link da Matéria no Portal',
     PLACEHOLDER_ARTICLE_URL: 'https://ecpelotas.com.br/noticias/...',

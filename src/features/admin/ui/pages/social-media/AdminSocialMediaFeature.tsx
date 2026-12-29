@@ -27,6 +27,7 @@ export const AdminSocialMediaFeature: React.FC = () => {
     channels,
     posts,
     publishedArticles,
+    isSearchingArticles,
     isLoading,
     isSaving,
     savingLabel,
@@ -55,6 +56,7 @@ export const AdminSocialMediaFeature: React.FC = () => {
     handleToggleChannel,
     handleUpdateChannelMeta,
     handleSelectNewsArticle,
+    handleArticleSearchChange,
     handleTriggerImageUpload,
     handleFileChange,
     handleOpenCropCurrent,
@@ -130,6 +132,8 @@ export const AdminSocialMediaFeature: React.FC = () => {
             publishedArticles={publishedArticles}
             selectedArticleId={selectedArticleId}
             onSelectArticle={handleSelectNewsArticle}
+            onSearchArticles={handleArticleSearchChange}
+            isSearchingArticles={isSearchingArticles}
             articleUrl={articleUrl}
             onChangeArticleUrl={setArticleUrl}
             imageUrl={imageUrl}
