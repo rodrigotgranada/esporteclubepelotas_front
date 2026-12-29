@@ -1,16 +1,18 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import {
   LayoutContainer,
   Title,
   Text,
   Badge,
+  Button,
   Spinner,
   ConfirmModal,
 } from '@/shared/ui/components';
 import { CropModal } from '@/shared/ui/components/molecules/CropModal';
-import { Share2, AlertCircle } from 'lucide-react';
+import { Share2, AlertCircle, KeyRound } from 'lucide-react';
 import { ADMIN_SOCIAL_MEDIA_TEXTS } from '../../../constants/admin-social-media.constants';
 import { useAdminSocialMedia } from '../../../hooks/social-media/useAdminSocialMedia';
 import { SocialChannelsBar } from '../../components/social-media/SocialChannelsBar';
@@ -21,6 +23,7 @@ import { SocialPostsHistoryTable } from '../../components/social-media/SocialPos
 export const AdminSocialMediaFeature: React.FC = () => {
   const texts = ADMIN_SOCIAL_MEDIA_TEXTS;
   const {
+    isOwner,
     channels,
     posts,
     publishedArticles,
@@ -75,17 +78,32 @@ export const AdminSocialMediaFeature: React.FC = () => {
 
   return (
     <LayoutContainer className="space-y-6 animate-in fade-in duration-300">
-      <LayoutContainer className="flex flex-col gap-2 border-b border-border pb-5">
-        <LayoutContainer className="flex flex-wrap items-center gap-3">
-          <Share2 className="w-6 h-6 text-primary shrink-0" />
-          <Title level="h1" className="text-2xl font-black text-text-primary">
-            {texts.PAGE_TITLE}
-          </Title>
-          <Badge variant="primary" size="sm">
-            {texts.CHANNELS.MODE_PREVIEW}
-          </Badge>
+      <LayoutContainer className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-border pb-5">
+        <LayoutContainer className="flex flex-col gap-2">
+          <LayoutContainer className="flex flex-wrap items-center gap-3">
+            <Share2 className="w-6 h-6 text-primary shrink-0" />
+            <Title level="h1" className="text-2xl font-black text-text-primary">
+              {texts.PAGE_TITLE}
+            </Title>
+            <Badge variant="primary" size="sm">
+              {texts.CHANNELS.MODE_PREVIEW}
+            </Badge>
+          </LayoutContainer>
+          <Text className="text-sm text-text-secondary">{texts.PAGE_SUBTITLE}</Text>
         </LayoutContainer>
-        <Text className="text-sm text-text-secondary">{texts.PAGE_SUBTITLE}</Text>
+
+        {isOwner && (
+          <Link href="/gestao/redes-sociais/configuracoes" className="shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              leftIcon={<KeyRound className="w-4 h-4 text-primary" />}
+            >
+              {texts.BTN_CONFIGURE_APPS}
+            </Button>
+          </Link>
+        )}
       </LayoutContainer>
 
       <LayoutContainer className="rounded-xl border border-primary/40 bg-primary/10 p-4 flex items-start gap-3">
@@ -97,6 +115,7 @@ export const AdminSocialMediaFeature: React.FC = () => {
       </LayoutContainer>
 
       <SocialChannelsBar
+        isOwner={isOwner}
         channels={channels}
         togglingPlatform={togglingPlatform}
         savingChannelPlatform={savingChannelPlatform}

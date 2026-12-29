@@ -5,6 +5,7 @@ export const ADMIN_SOCIAL_MEDIA_TEXTS = {
   PREVIEW_MODE_BANNER_TITLE: 'Modo Pré-visualização / Simulação Ativo',
   PREVIEW_MODE_BANNER_DESC:
     'Enquanto as credenciais oficiais da Meta e TikTok do clube não estiverem conectadas, este módulo simula e registra o histórico completo sem disparar postagens reais nas redes.',
+  BTN_CONFIGURE_APPS: 'Configurar Apps & Tokens (Meta / TikTok)',
   LOADING: 'Carregando módulo de Redes Sociais...',
 
   CHANNELS: {
@@ -17,6 +18,7 @@ export const ADMIN_SOCIAL_MEDIA_TEXTS = {
     LABEL_HANDLE: 'Perfil / Página',
     LABEL_CTA: 'Chamada de Link (CTA)',
     SAVE_CHANNEL_BTN: 'Salvar Canal',
+    BTN_CREDENTIALS: 'Credenciais',
     TOGGLE_SUCCESS: 'Status da rede social atualizado!',
     SAVE_SUCCESS: 'Configurações do canal salvas!',
     LOAD_ERROR: 'Não foi possível carregar os canais sociais.',

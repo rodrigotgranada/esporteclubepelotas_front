@@ -57,6 +57,61 @@ export interface UpdateSocialChannelPayload {
   bioLinkCta?: string;
 }
 
+export interface SocialChannelCredentialsItem {
+  id: string;
+  platform: SocialPlatform;
+  displayName: string;
+  enabled: boolean;
+  publishMode: SocialPublishMode;
+  accountHandle?: string | null;
+  bioLinkCta?: string | null;
+  appId?: string | null;
+  hasAppSecret: boolean;
+  appSecretMasked?: string | null;
+  externalAccountId?: string | null;
+  hasAccessToken: boolean;
+  accessTokenMasked?: string | null;
+  hasRefreshToken: boolean;
+  refreshTokenMasked?: string | null;
+  apiVersion?: string | null;
+  redirectUri?: string | null;
+  defaultPrivacyLevel?: string | null;
+  tokenExpiresAt?: string | null;
+  lastValidatedAt?: string | null;
+  connected: boolean;
+  updatedAt?: string;
+}
+
+export interface UpdateSocialChannelCredentialsPayload {
+  enabled?: boolean;
+  publishMode?: SocialPublishMode;
+  displayName?: string;
+  accountHandle?: string;
+  bioLinkCta?: string;
+  appId?: string;
+  appSecret?: string;
+  clearAppSecret?: boolean;
+  externalAccountId?: string;
+  accessToken?: string;
+  clearAccessToken?: boolean;
+  refreshToken?: string;
+  clearRefreshToken?: boolean;
+  apiVersion?: string;
+  redirectUri?: string;
+  defaultPrivacyLevel?: string;
+  tokenExpiresAt?: string | null;
+}
+
+export interface SocialCredentialValidationResult {
+  valid: boolean;
+  platform: SocialPlatform;
+  publishMode: SocialPublishMode;
+  remoteChecked: boolean;
+  accountLabel?: string | null;
+  message: string;
+  validatedAt: string;
+}
+
 export const adminSocialMediaService = {
   getChannels: async (): Promise<SocialChannelItem[]> => {
     const { data } = await api.get<SocialChannelItem[]>('/admin/social-media/channels');
@@ -77,6 +132,33 @@ export const adminSocialMediaService = {
     const { data } = await api.put<SocialChannelItem>(
       `/admin/social-media/channels/${platform}`,
       payload,
+    );
+    return data;
+  },
+
+  getChannelCredentials: async (): Promise<SocialChannelCredentialsItem[]> => {
+    const { data } = await api.get<SocialChannelCredentialsItem[]>(
+      '/admin/social-media/channels/credentials',
+    );
+    return data || [];
+  },
+
+  updateChannelCredentials: async (
+    platform: SocialPlatform,
+    payload: UpdateSocialChannelCredentialsPayload,
+  ): Promise<SocialChannelCredentialsItem> => {
+    const { data } = await api.put<SocialChannelCredentialsItem>(
+      `/admin/social-media/channels/${platform}/credentials`,
+      payload,
+    );
+    return data;
+  },
+
+  validateChannelCredentials: async (
+    platform: SocialPlatform,
+  ): Promise<SocialCredentialValidationResult> => {
+    const { data } = await api.post<SocialCredentialValidationResult>(
+      `/admin/social-media/channels/${platform}/credentials/validate`,
     );
     return data;
   },

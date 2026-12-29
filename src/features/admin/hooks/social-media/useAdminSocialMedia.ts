@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import toast from 'react-hot-toast';
+import { useAuthStore } from '@/store/useAuthStore';
+import { getUserRoleNames } from '../../constants/admin-rbac.constants';
 import {
   adminSocialMediaService,
   SocialChannelItem,
@@ -52,6 +54,8 @@ export function buildPreviewCaptionForPlatform(
 }
 
 export function useAdminSocialMedia() {
+  const { user } = useAuthStore();
+  const isOwner = useMemo(() => getUserRoleNames(user).includes('OWNER'), [user]);
   const [channels, setChannels] = useState<SocialChannelItem[]>([]);
   const [posts, setPosts] = useState<SocialPostItem[]>([]);
   const [publishedArticles, setPublishedArticles] = useState<NewsArticleData[]>([]);
@@ -405,6 +409,7 @@ export function useAdminSocialMedia() {
   }, [channelsByPlatform, caption, articleUrl, showCustomCaptions, customCaptions]);
 
   return {
+    isOwner,
     channels,
     enabledChannels,
     posts,
