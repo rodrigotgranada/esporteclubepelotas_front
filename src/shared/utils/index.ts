@@ -8,3 +8,4 @@ export * from './media-url.utils';
 export * from './club-seo.utils';
 export * from './api-error.utils';
 export * from './auth-routes';
+export * from './coming-soon.utils';

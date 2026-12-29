@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSettingsStore, Settings } from '@/store/useSettingsStore';
@@ -25,6 +25,8 @@ export const useGeneralSettingsTab = () => {
   const isOwner = getUserRoleNames(user).includes('OWNER');
   const isFetching = false;
   const [fileToUpload, setFileToUpload] = useState<File | null>(null);
+  const [comingSoonFileToUpload, setComingSoonFileToUpload] = useState<File | null>(null);
+  const comingSoonFileInputRef = useRef<HTMLInputElement>(null);
 
   const [isCropModalOpen, setIsCropModalOpen] = useState(false);
   const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
@@ -43,6 +45,8 @@ export const useGeneralSettingsTab = () => {
       clubLogoGallery: [],
       newsletterIsActive: true,
       publicAuthEnabled: true,
+      comingSoonEnabled: false,
+      comingSoonImageUrl: null,
       developerCreditEnabled: false,
       developerCreditName: '',
       developerCreditUrl: '',
@@ -53,6 +57,8 @@ export const useGeneralSettingsTab = () => {
   const gallery = form.watch('clubLogoGallery') || [];
   const newsletterIsActive = form.watch('newsletterIsActive');
   const publicAuthEnabled = form.watch('publicAuthEnabled');
+  const comingSoonEnabled = form.watch('comingSoonEnabled');
+  const comingSoonImageUrl = form.watch('comingSoonImageUrl');
   const developerCreditEnabled = form.watch('developerCreditEnabled');
   const developerCreditName = form.watch('developerCreditName') || '';
   const developerCreditUrl = form.watch('developerCreditUrl') || '';
@@ -68,6 +74,10 @@ export const useGeneralSettingsTab = () => {
         'publicAuthEnabled',
         settings.publicAuthEnabled !== undefined ? settings.publicAuthEnabled : true,
       );
+      form.setValue('comingSoonEnabled', Boolean(settings.comingSoonEnabled));
+      if (!comingSoonFileToUpload) {
+        form.setValue('comingSoonImageUrl', settings.comingSoonImageUrl || null);
+      }
       form.setValue('developerCreditEnabled', Boolean(settings.developerCreditEnabled));
       form.setValue('developerCreditName', settings.developerCreditName || '');
       form.setValue('developerCreditUrl', settings.developerCreditUrl || '');
@@ -92,6 +102,14 @@ export const useGeneralSettingsTab = () => {
       }
     };
   }, [previewLogo]);
+
+  useEffect(() => {
+    return () => {
+      if (comingSoonImageUrl && isBlobUrl(comingSoonImageUrl)) {
+        URL.revokeObjectURL(comingSoonImageUrl);
+      }
+    };
+  }, [comingSoonImageUrl]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -134,16 +152,49 @@ export const useGeneralSettingsTab = () => {
     form.setValue('clubLogoGallery', newGallery);
   };
 
+  const handleTriggerComingSoonUpload = () => {
+    comingSoonFileInputRef.current?.click();
+  };
+
+  const handleComingSoonFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (comingSoonImageUrl && isBlobUrl(comingSoonImageUrl)) {
+      URL.revokeObjectURL(comingSoonImageUrl);
+    }
+    const blobUrl = URL.createObjectURL(file);
+    setComingSoonFileToUpload(file);
+    form.setValue('comingSoonImageUrl', blobUrl, { shouldValidate: true });
+    e.target.value = '';
+  };
+
+  const handleRemoveComingSoonImage = () => {
+    if (comingSoonImageUrl && isBlobUrl(comingSoonImageUrl)) {
+      URL.revokeObjectURL(comingSoonImageUrl);
+    }
+    setComingSoonFileToUpload(null);
+    form.setValue('comingSoonImageUrl', null, { shouldValidate: true });
+    form.setValue('comingSoonEnabled', false, { shouldValidate: true });
+  };
+
   const handleSave = form.handleSubmit(async (data: GeneralSettingsFormData) => {
-    await runTransactionalSave<string | undefined, Settings>({
-      hasPendingMedia: Boolean(fileToUpload),
+    await runTransactionalSave<
+      { uploadedLogoUrl?: string; uploadedComingSoonUrl?: string } | undefined,
+      Settings
+    >({
+      hasPendingMedia: Boolean(fileToUpload || comingSoonFileToUpload),
       uploadMedia: async () => {
-        const uploadedUrl = await settingsApi.uploadLogoMedia(fileToUpload!);
-        return verifyUploadedUrl(uploadedUrl);
+        const uploadedLogoUrl = fileToUpload
+          ? verifyUploadedUrl(await settingsApi.uploadLogoMedia(fileToUpload))
+          : undefined;
+        const uploadedComingSoonUrl = comingSoonFileToUpload
+          ? verifyUploadedUrl(await settingsApi.uploadComingSoonImage(comingSoonFileToUpload))
+          : undefined;
+        return { uploadedLogoUrl, uploadedComingSoonUrl };
       },
-      saveToDb: async (uploadedUrl) => {
-        const finalUrl = uploadedUrl
-          ? uploadedUrl
+      saveToDb: async (uploaded) => {
+        const finalUrl = uploaded?.uploadedLogoUrl
+          ? uploaded.uploadedLogoUrl
           : stripBlobUrl(data.clubLogoUrl, settings?.clubLogoUrl || '');
 
         let finalGallery = sanitizeMediaUrlList(data.clubLogoGallery);
@@ -160,6 +211,11 @@ export const useGeneralSettingsTab = () => {
         };
 
         if (isOwner) {
+          const finalComingSoonUrl = uploaded?.uploadedComingSoonUrl
+            ? uploaded.uploadedComingSoonUrl
+            : stripBlobUrl(data.comingSoonImageUrl, settings?.comingSoonImageUrl || '');
+          payload.comingSoonEnabled = Boolean(data.comingSoonEnabled);
+          payload.comingSoonImageUrl = finalComingSoonUrl || '';
           payload.developerCreditEnabled = Boolean(data.developerCreditEnabled);
           payload.developerCreditName = (data.developerCreditName || '').trim();
           payload.developerCreditUrl = (data.developerCreditUrl || '').trim();
@@ -173,7 +229,10 @@ export const useGeneralSettingsTab = () => {
         setSettings(savedSettings);
         form.setValue('clubLogoUrl', savedSettings.clubLogoUrl || null);
         form.setValue('clubLogoGallery', savedSettings.clubLogoGallery || []);
+        form.setValue('comingSoonEnabled', Boolean(savedSettings.comingSoonEnabled));
+        form.setValue('comingSoonImageUrl', savedSettings.comingSoonImageUrl || null);
         setFileToUpload(null);
+        setComingSoonFileToUpload(null);
       },
       onError: (err: any) => {
         console.error('Failed to update general settings:', err);
@@ -194,6 +253,14 @@ export const useGeneralSettingsTab = () => {
     setNewsletterIsActive: (val: boolean) => form.setValue('newsletterIsActive', val),
     publicAuthEnabled,
     setPublicAuthEnabled: (val: boolean) => form.setValue('publicAuthEnabled', val),
+    comingSoonEnabled,
+    setComingSoonEnabled: (val: boolean) =>
+      form.setValue('comingSoonEnabled', val, { shouldValidate: true }),
+    comingSoonImageUrl,
+    comingSoonFileInputRef,
+    handleTriggerComingSoonUpload,
+    handleComingSoonFileChange,
+    handleRemoveComingSoonImage,
     developerCreditEnabled,
     setDeveloperCreditEnabled: (val: boolean) =>
       form.setValue('developerCreditEnabled', val, { shouldValidate: true }),

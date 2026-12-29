@@ -8,6 +8,7 @@ interface ProxySettingsSnapshot {
   storeIsOnlineActive?: boolean;
   storeExternalUrl?: string | null;
   publicAuthEnabled?: boolean;
+  comingSoonEnabled?: boolean;
 }
 
 function fetchTagOptions(tag: string): RequestInit {
@@ -92,6 +93,10 @@ async function resolveStoreRedirectUrl(): Promise<{ enabled: boolean; url: strin
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  if (pathname.startsWith('/api/')) {
+    return NextResponse.next();
+  }
+
   if (pathname.startsWith('/gestao')) {
     const accessToken = request.cookies.get('ecp_access_token')?.value;
 
@@ -99,7 +104,22 @@ export async function proxy(request: NextRequest) {
       request.nextUrl.pathname = '/404';
       return NextResponse.rewrite(request.nextUrl);
     }
-  } else if (
+    return NextResponse.next();
+  }
+
+  if (pathname === '/adm/login' || pathname.startsWith('/adm/login/')) {
+    return NextResponse.next();
+  }
+
+  const settings = await fetchProxySettings();
+  if (settings?.comingSoonEnabled) {
+    if (pathname === '/') {
+      return NextResponse.next();
+    }
+    return NextResponse.redirect(new URL('/', request.url), 307);
+  }
+
+  if (
     pathname === '/login' ||
     pathname.startsWith('/login/') ||
     pathname === '/register' ||
@@ -107,7 +127,6 @@ export async function proxy(request: NextRequest) {
     pathname === '/profile' ||
     pathname.startsWith('/profile/')
   ) {
-    const settings = await fetchProxySettings();
     if (settings?.publicAuthEnabled === false) {
       request.nextUrl.pathname = '/404';
       return NextResponse.rewrite(request.nextUrl);
@@ -132,28 +151,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/gestao/:path*',
-    '/login',
-    '/login/:path*',
-    '/register',
-    '/register/:path*',
-    '/profile',
-    '/profile/:path*',
-    '/feminino/:path*',
-    '/base/:path*',
-    '/elenco/:path*',
-    '/jogos/:path*',
-    '/noticias/:path*',
-    '/idolos/:path*',
-    '/historia/:path*',
-    '/estadio/:path*',
-    '/hino/:path*',
-    '/simbolos/:path*',
-    '/uniformes/:path*',
-    '/loja/:path*',
-    '/socio/:path*',
-    '/transparencia/:path*',
-    '/ingressos/:path*',
-    '/newsletter/:path*',
+    '/((?!_next/static|_next/image|favicon.ico|manifest.json|robots.txt|sitemap.xml|icons/|images/|sw.js|workbox-).*)',
   ],
 };

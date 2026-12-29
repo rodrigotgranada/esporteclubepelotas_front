@@ -9,6 +9,7 @@ import { EnvironmentBadge } from '@/shared/ui/components';
 import { PwaInstallPrompt } from '@/features/pwa';
 import { CookieConsentBanner } from '@/features/privacy';
 import { PromotionSplashModal } from '@/features/promotions';
+import { PublicOverlaysGuard } from '@/features/public';
 import { fetchPublicServerJson } from '@/shared/utils/seo-fetch';
 import { getSiteUrl, resolveClubFaviconConfig } from '@/shared/utils/club-seo.utils';
 import type { Settings } from '@/store/useSettingsStore';
@@ -80,9 +81,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <SettingsProvider initialSettings={initialSettings}>
             {children}
             <EnvironmentBadge />
-            <CookieConsentBanner />
-            <PwaInstallPrompt />
-            <PromotionSplashModal />
+            <PublicOverlaysGuard>
+              <CookieConsentBanner />
+              <PwaInstallPrompt />
+              <PromotionSplashModal />
+            </PublicOverlaysGuard>
             <Toaster
               position="top-right"
               toastOptions={{

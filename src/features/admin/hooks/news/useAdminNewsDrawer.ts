@@ -10,14 +10,10 @@ import {
   sanitizeMediaUrlList,
   verifyUploadedUrl,
 } from '@/shared/hooks';
-import {
-  adminNewsService,
-  NewsArticleData,
-  NewsCategoryData,
-  NewsStatusType,
-} from '../../services/admin-news.service';
+import { adminNewsService, NewsArticleData, NewsCategoryData, NewsStatusType } from '../../services/admin-news.service';
 import { ADMIN_NEWS_TEXTS } from '../../constants/admin-news.constants';
 import { newsArticleSchema, NewsArticleFormData } from '../../schemas/news/news.schema';
+import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 
 const AUTOSAVE_KEY = 'ecp_news_draft_autosave';
 
@@ -53,6 +49,12 @@ export const useAdminNewsDrawer = (
   defaultIsYouth: boolean = false,
   defaultIsFemale: boolean = false,
 ) => {
+  const { isLoaded: isModulesLoaded, isModuleActive } = useSystemModulesStore();
+  const isYouthModuleActive = !isModulesLoaded || isModuleActive('youth');
+  const isFemaleModuleActive = !isModulesLoaded || isModuleActive('female');
+  const initialYouthDefault = isYouthModuleActive ? defaultIsYouth : false;
+  const initialFemaleDefault = isFemaleModuleActive ? defaultIsFemale : false;
+
   const [isLoading, setIsLoading] = useState(false);
   const [categories, setCategories] = useState<NewsCategoryData[]>([]);
 
@@ -65,9 +67,9 @@ export const useAdminNewsDrawer = (
     resolver: zodResolver(newsArticleSchema),
     defaultValues: {
       ...defaultNewsValues,
-      isYouth: defaultIsYouth,
-      isFemale: defaultIsFemale,
-      showOnHomepage: !(defaultIsYouth || defaultIsFemale),
+      isYouth: initialYouthDefault,
+      isFemale: initialFemaleDefault,
+      showOnHomepage: !(initialYouthDefault || initialFemaleDefault),
     },
   });
 
@@ -183,9 +185,9 @@ export const useAdminNewsDrawer = (
   const resetForm = useCallback(() => {
     form.reset({
       ...defaultNewsValues,
-      isYouth: defaultIsYouth,
-      isFemale: defaultIsFemale,
-      showOnHomepage: !(defaultIsYouth || defaultIsFemale),
+      isYouth: initialYouthDefault,
+      isFemale: initialFemaleDefault,
+      showOnHomepage: !(initialYouthDefault || initialFemaleDefault),
       categoryId: categories[0]?._id || '',
     });
     setCoverFile(null);
@@ -194,7 +196,7 @@ export const useAdminNewsDrawer = (
     setGalleryCropItem(null);
     setTagInput('');
     setNewsletterSentAt(null);
-  }, [form, defaultIsYouth, defaultIsFemale]);
+  }, [form, initialYouthDefault, initialFemaleDefault, categories]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -462,8 +464,8 @@ export const useAdminNewsDrawer = (
             isFeatured: data.featuredSlot !== 'NONE',
             featuredSlot: data.featuredSlot,
             isPinned: data.isPinned,
-            isYouth: data.isYouth,
-            isFemale: data.isFemale,
+            isYouth: isYouthModuleActive ? data.isYouth : articleId ? data.isYouth : false,
+            isFemale: isFemaleModuleActive ? data.isFemale : articleId ? data.isFemale : false,
             showOnHomepage: (data.isYouth || data.isFemale) ? data.showOnHomepage : true,
             reporterName: data.reporterName?.trim() || undefined,
             photographerName: data.photographerName?.trim() || undefined,
@@ -551,6 +553,8 @@ export const useAdminNewsDrawer = (
     setIsPreviewOpen,
     isSlugUnlocked,
     toggleSlugLock,
+    isYouthModuleActive,
+    isFemaleModuleActive,
     handleSave,
   };
 };

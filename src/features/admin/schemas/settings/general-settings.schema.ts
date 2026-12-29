@@ -11,6 +11,8 @@ export const generalSettingsSchema = z
     clubLogoGallery: z.array(z.string()).optional(),
     newsletterIsActive: z.boolean().optional(),
     publicAuthEnabled: z.boolean().optional(),
+    comingSoonEnabled: z.boolean().optional(),
+    comingSoonImageUrl: z.string().nullable().optional(),
     developerCreditEnabled: z.boolean().optional(),
     developerCreditName: z
       .string()
@@ -30,6 +32,13 @@ export const generalSettingsSchema = z
       .or(z.literal('')),
   })
   .superRefine((data, ctx) => {
+    if (data.comingSoonEnabled && !data.comingSoonImageUrl?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['comingSoonImageUrl'],
+        message: "Envie a imagem 'Em Breve' antes de ativar o modo de lançamento.",
+      });
+    }
     if (data.developerCreditEnabled && !data.developerCreditName?.trim()) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

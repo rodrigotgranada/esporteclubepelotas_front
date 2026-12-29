@@ -17,6 +17,15 @@ export const settingsApi = {
     return res.url;
   },
 
+  uploadComingSoonImage: async (file: File): Promise<string> => {
+    const res = await uploadMedia(file, {
+      endpoint: '/settings/upload-coming-soon',
+      folder: 'settings/coming-soon',
+      prefix: 'coming-soon',
+    });
+    return res.url;
+  },
+
   updateSettings: async (data: any, file?: File): Promise<Settings> => {
     if (!file) {
       const response = await api.put('/settings', data);
