@@ -45,6 +45,7 @@ export const ADMIN_ROUTE_GUARDS: AdminRouteGuardRule[] = [
   { prefix: '/gestao/enquetes', moduleSlugs: ['polls'], allowedRoles: ['POLLS', 'EDITOR'] },
   { prefix: '/gestao/newsletter', moduleSlugs: ['newsletter'], allowedRoles: ['NEWSLETTER'] },
   { prefix: '/gestao/promocoes', moduleSlugs: ['promotions'], allowedRoles: ['PROMOTIONS'] },
+  { prefix: '/gestao/redes-sociais', moduleSlugs: ['social_media'], allowedRoles: ['SOCIAL_MEDIA', 'EDITOR'] },
   { prefix: '/gestao/users', allowedRoles: ['OWNER', 'ADMIN'] },
   { prefix: '/gestao/modules', allowedRoles: ['OWNER', 'ADMIN'] },
   { prefix: '/gestao/roles', allowedRoles: ['OWNER', 'ADMIN'] },

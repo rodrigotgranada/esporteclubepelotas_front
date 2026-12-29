@@ -1,0 +1,177 @@
+'use client';
+
+import React from 'react';
+import {
+  LayoutContainer,
+  Title,
+  Text,
+  Badge,
+  Spinner,
+  ConfirmModal,
+} from '@/shared/ui/components';
+import { CropModal } from '@/shared/ui/components/molecules/CropModal';
+import { Share2, AlertCircle } from 'lucide-react';
+import { ADMIN_SOCIAL_MEDIA_TEXTS } from '../../../constants/admin-social-media.constants';
+import { useAdminSocialMedia } from '../../../hooks/social-media/useAdminSocialMedia';
+import { SocialChannelsBar } from '../../components/social-media/SocialChannelsBar';
+import { SocialComposerSection } from '../../components/social-media/SocialComposerSection';
+import { SocialPlatformPreview } from '../../components/social-media/SocialPlatformPreview';
+import { SocialPostsHistoryTable } from '../../components/social-media/SocialPostsHistoryTable';
+
+export const AdminSocialMediaFeature: React.FC = () => {
+  const texts = ADMIN_SOCIAL_MEDIA_TEXTS;
+  const {
+    channels,
+    posts,
+    publishedArticles,
+    isLoading,
+    isSaving,
+    savingLabel,
+    togglingPlatform,
+    savingChannelPlatform,
+    selectedArticleId,
+    articleUrl,
+    setArticleUrl,
+    imageUrl,
+    caption,
+    setCaption,
+    selectedPlatforms,
+    customCaptions,
+    showCustomCaptions,
+    setShowCustomCaptions,
+    activePreviewPlatform,
+    setActivePreviewPlatform,
+    previewCaptions,
+    isCropModalOpen,
+    setIsCropModalOpen,
+    cropImageSrc,
+    fileInputRef,
+    deleteTarget,
+    setDeleteTarget,
+    isDeleting,
+    handleToggleChannel,
+    handleUpdateChannelMeta,
+    handleSelectNewsArticle,
+    handleTriggerImageUpload,
+    handleFileChange,
+    handleOpenCropCurrent,
+    handleCropSave,
+    handleUseOriginal,
+    handleRemoveImage,
+    handleToggleTargetPlatform,
+    handleCustomCaptionChange,
+    handleSubmitPost,
+    handleLoadPostToEditor,
+    handleConfirmDeletePost,
+  } = useAdminSocialMedia();
+
+  if (isLoading) {
+    return (
+      <LayoutContainer className="flex flex-col items-center justify-center py-20">
+        <Spinner text={texts.LOADING} />
+      </LayoutContainer>
+    );
+  }
+
+  return (
+    <LayoutContainer className="space-y-6 animate-in fade-in duration-300">
+      <LayoutContainer className="flex flex-col gap-2 border-b border-border pb-5">
+        <LayoutContainer className="flex flex-wrap items-center gap-3">
+          <Share2 className="w-6 h-6 text-primary shrink-0" />
+          <Title level="h1" className="text-2xl font-black text-text-primary">
+            {texts.PAGE_TITLE}
+          </Title>
+          <Badge variant="primary" size="sm">
+            {texts.CHANNELS.MODE_PREVIEW}
+          </Badge>
+        </LayoutContainer>
+        <Text className="text-sm text-text-secondary">{texts.PAGE_SUBTITLE}</Text>
+      </LayoutContainer>
+
+      <LayoutContainer className="rounded-xl border border-primary/40 bg-primary/10 p-4 flex items-start gap-3">
+        <AlertCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+        <LayoutContainer className="flex flex-col gap-0.5">
+          <Text className="text-sm font-bold text-text-primary">{texts.PREVIEW_MODE_BANNER_TITLE}</Text>
+          <Text className="text-xs text-text-secondary">{texts.PREVIEW_MODE_BANNER_DESC}</Text>
+        </LayoutContainer>
+      </LayoutContainer>
+
+      <SocialChannelsBar
+        channels={channels}
+        togglingPlatform={togglingPlatform}
+        savingChannelPlatform={savingChannelPlatform}
+        onToggleChannel={handleToggleChannel}
+        onUpdateChannelMeta={handleUpdateChannelMeta}
+      />
+
+      <LayoutContainer className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <LayoutContainer className="lg:col-span-7">
+          <SocialComposerSection
+            channels={channels}
+            publishedArticles={publishedArticles}
+            selectedArticleId={selectedArticleId}
+            onSelectArticle={handleSelectNewsArticle}
+            articleUrl={articleUrl}
+            onChangeArticleUrl={setArticleUrl}
+            imageUrl={imageUrl}
+            fileInputRef={fileInputRef}
+            onTriggerUpload={handleTriggerImageUpload}
+            onFileChange={handleFileChange}
+            onOpenCropCurrent={handleOpenCropCurrent}
+            onRemoveImage={handleRemoveImage}
+            caption={caption}
+            onChangeCaption={setCaption}
+            selectedPlatforms={selectedPlatforms}
+            onTogglePlatform={handleToggleTargetPlatform}
+            showCustomCaptions={showCustomCaptions}
+            onToggleCustomCaptions={setShowCustomCaptions}
+            customCaptions={customCaptions}
+            onChangeCustomCaption={handleCustomCaptionChange}
+            onSubmit={handleSubmitPost}
+            isSaving={isSaving}
+            savingLabel={savingLabel}
+          />
+        </LayoutContainer>
+
+        <LayoutContainer className="lg:col-span-5">
+          <SocialPlatformPreview
+            activePlatform={activePreviewPlatform}
+            onSelectPlatform={setActivePreviewPlatform}
+            selectedPlatforms={selectedPlatforms}
+            channels={channels}
+            imageUrl={imageUrl}
+            articleUrl={articleUrl}
+            previewCaptions={previewCaptions}
+          />
+        </LayoutContainer>
+      </LayoutContainer>
+
+      <SocialPostsHistoryTable
+        posts={posts}
+        onReusePost={handleLoadPostToEditor}
+        onRequestDelete={setDeleteTarget}
+      />
+
+      {isCropModalOpen && cropImageSrc && (
+        <CropModal
+          isOpen={isCropModalOpen}
+          imageSrc={cropImageSrc}
+          onClose={() => setIsCropModalOpen(false)}
+          onCropSave={handleCropSave}
+          onUseOriginal={handleUseOriginal}
+        />
+      )}
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title={texts.HISTORY.DELETE_MODAL_TITLE}
+        description={texts.HISTORY.DELETE_MODAL_DESC}
+        confirmText={texts.HISTORY.BTN_DELETE}
+        variant="danger"
+        isLoading={isDeleting}
+        onConfirm={handleConfirmDeletePost}
+        onClose={() => setDeleteTarget(null)}
+      />
+    </LayoutContainer>
+  );
+};
