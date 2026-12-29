@@ -2,7 +2,7 @@ export const GENERAL_SETTINGS_TEXTS = {
   TITLE: 'Geral',
   LOADING: 'Carregando configurações...',
   BUTTON_SAVE: 'Salvar Alterações',
-  BUTTON_UPLOADING_LOGO: 'Enviando escudo...',
+  BUTTON_UPLOADING_LOGO: 'Enviando imagens...',
   BUTTON_SAVING: 'Salvando no banco...',
   TOAST_SUCCESS: 'Configurações gerais atualizadas!',
   TOAST_ERROR: 'Erro ao salvar as configurações.',
@@ -37,4 +37,19 @@ export const GENERAL_SETTINGS_TEXTS = {
   PLACEHOLDER_DEVELOPER_CREDIT_URL: 'Ex: https://seusite.com.br ou https://linkedin.com/in/...',
   DEVELOPER_CREDIT_PREVIEW_LABEL: 'Pré-visualização no rodapé:',
   DEVELOPER_CREDIT_PREFIX: 'Desenvolvido por',
+  COMING_SOON_SECTION_TITLE: 'Página "Em Breve" (Modo Lançamento)',
+  COMING_SOON_OWNER_BADGE: 'Exclusivo OWNER',
+  LABEL_COMING_SOON_ENABLED: 'Ativar Modo "Em Breve" no portal público',
+  DESCRIPTION_COMING_SOON_ENABLED:
+    'Quando ativado, a Home exibe somente a imagem abaixo em tela cheia e todos os outros links públicos redirecionam para a Home. O painel /gestao e /adm/login permanecem acessíveis.',
+  COMING_SOON_ACTIVE_BADGE: 'Modo Em Breve Ativo',
+  COMING_SOON_ACTIVE_NOTICE:
+    'Site público travado na imagem de lançamento. O acesso administrativo segue liberado em /gestao e /adm/login.',
+  LABEL_COMING_SOON_IMAGE: 'Imagem de Capa "Em Breve" (PNG, JPG ou WEBP)',
+  COMING_SOON_IMAGE_HINT: 'Recomendado 1920x1080 (paisagem) ou 1:1 com leitura legível no celular.',
+  BUTTON_SELECT_COMING_SOON_IMAGE: 'Selecionar Imagem',
+  BUTTON_CHANGE_COMING_SOON_IMAGE: 'Trocar Imagem',
+  BUTTON_REMOVE_COMING_SOON_IMAGE: 'Remover Imagem',
+  COMING_SOON_EMPTY_TEXT: 'Nenhuma imagem "Em Breve" enviada até o momento.',
+  COMING_SOON_ALT: 'Pré-visualização da tela Em Breve',
 };

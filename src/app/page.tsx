@@ -1,5 +1,4 @@
-import { PublicLayout } from '@/features/public/ui/layouts/PublicLayout';
-import { HomeFeature } from '@/features/public/ui/pages/HomeFeature';
+import { HomePageGate } from '@/features/public';
 import { fetchPublicServerJson } from '@/shared/utils/seo-fetch';
 import {
   buildSportsTeamJsonLd,
@@ -41,9 +40,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }}
       />
-      <PublicLayout>
-        <HomeFeature />
-      </PublicLayout>
+      <HomePageGate />
     </>
   );
 }

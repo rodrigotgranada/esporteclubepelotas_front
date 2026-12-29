@@ -87,6 +87,8 @@ export const NewsEditorDrawer: React.FC<NewsEditorDrawerProps> = ({
     setIsPreviewOpen,
     isSlugUnlocked,
     toggleSlugLock,
+    isYouthModuleActive,
+    isFemaleModuleActive,
     handleSave,
   } = useAdminNewsDrawer(articleId, isOpen, onSaveSuccess, defaultIsYouth, defaultIsFemale);
 
@@ -177,6 +179,8 @@ export const NewsEditorDrawer: React.FC<NewsEditorDrawerProps> = ({
               setValue={setValue}
               isYouth={isYouth}
               isFemale={isFemale}
+              showYouthOption={isYouthModuleActive}
+              showFemaleOption={isFemaleModuleActive}
             />
 
             <NewsCategorySlugSection

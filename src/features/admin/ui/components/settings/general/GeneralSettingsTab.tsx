@@ -15,6 +15,7 @@ import {
 import { Pencil, Plus, X, Lock } from 'lucide-react';
 import { CropModal } from '@/shared/ui/components/molecules/CropModal';
 import { GENERAL_SETTINGS_TEXTS } from './GeneralSettingsTab.constants';
+import { ComingSoonSettingsSection } from './ComingSoonSettingsSection';
 import { useGeneralSettingsTab } from '@/features/admin/hooks/settings/useGeneralSettingsTab';
 
 export const GeneralSettingsTab = () => {
@@ -29,6 +30,13 @@ export const GeneralSettingsTab = () => {
     setNewsletterIsActive,
     publicAuthEnabled,
     setPublicAuthEnabled,
+    comingSoonEnabled,
+    setComingSoonEnabled,
+    comingSoonImageUrl,
+    comingSoonFileInputRef,
+    handleTriggerComingSoonUpload,
+    handleComingSoonFileChange,
+    handleRemoveComingSoonImage,
     developerCreditEnabled,
     setDeveloperCreditEnabled,
     developerCreditName,
@@ -288,6 +296,20 @@ export const GeneralSettingsTab = () => {
                 </LayoutContainer>
               )}
             </LayoutContainer>
+          )}
+
+          {isOwner && (
+            <ComingSoonSettingsSection
+              enabled={Boolean(comingSoonEnabled)}
+              onToggleEnabled={setComingSoonEnabled}
+              imageUrl={comingSoonImageUrl}
+              errorMessage={errors.comingSoonImageUrl?.message}
+              isSaving={isSaving}
+              fileInputRef={comingSoonFileInputRef}
+              onTriggerUpload={handleTriggerComingSoonUpload}
+              onFileChange={handleComingSoonFileChange}
+              onRemoveImage={handleRemoveComingSoonImage}
+            />
           )}
         </LayoutContainer>
       </LayoutContainer>

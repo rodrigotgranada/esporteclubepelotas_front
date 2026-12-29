@@ -59,6 +59,8 @@ export interface Settings {
   storeIsOnlineActive?: boolean;
   newsletterIsActive?: boolean;
   publicAuthEnabled?: boolean;
+  comingSoonEnabled?: boolean;
+  comingSoonImageUrl?: string | null;
   developerCreditEnabled?: boolean;
   developerCreditName?: string | null;
   developerCreditUrl?: string | null;
@@ -78,6 +80,8 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     clubLogoGallery: [],
     newsletterIsActive: true,
     publicAuthEnabled: true,
+    comingSoonEnabled: false,
+    comingSoonImageUrl: null,
     developerCreditEnabled: false,
     developerCreditName: null,
     developerCreditUrl: null,

@@ -18,6 +18,8 @@ export interface NewsClassificationSectionProps {
   setValue: UseFormSetValue<NewsArticleFormData>;
   isYouth: boolean;
   isFemale: boolean;
+  showYouthOption: boolean;
+  showFemaleOption: boolean;
 }
 
 export const NewsClassificationSection: React.FC<NewsClassificationSectionProps> = ({
@@ -25,88 +27,100 @@ export const NewsClassificationSection: React.FC<NewsClassificationSectionProps>
   setValue,
   isYouth,
   isFemale,
+  showYouthOption,
+  showFemaleOption,
 }) => {
   const { DRAWER: texts } = ADMIN_NEWS_TEXTS;
 
+  if (!showYouthOption && !showFemaleOption) {
+    return null;
+  }
+
+  const showDistribution = (showYouthOption && isYouth) || (showFemaleOption && isFemale);
+
   return (
     <LayoutContainer className="flex flex-col gap-4">
-      <LayoutContainer
-        className={`p-4 rounded-2xl border transition-all duration-300 flex flex-col gap-2 ${
-          isYouth ? 'bg-primary/10 border-primary/40 shadow-xs' : 'bg-surface border-border'
-        }`}
-      >
-        <LayoutContainer className="flex items-center justify-between">
-          <LayoutContainer className="flex items-center gap-2">
-            <Text as="span" className="text-sm font-bold text-text-primary">
-              {texts.SWITCH_IS_YOUTH_LABEL}
-            </Text>
-            <Badge variant={isYouth ? 'primary' : 'default'} size="sm" className="font-extrabold text-[10px] uppercase">
-              {isYouth ? `🌱 ${texts.BADGE_YOUTH_ACTIVE}` : texts.BADGE_PRO_ACTIVE}
-            </Badge>
+      {showYouthOption && (
+        <LayoutContainer
+          className={`p-4 rounded-2xl border transition-all duration-300 flex flex-col gap-2 ${
+            isYouth ? 'bg-primary/10 border-primary/40 shadow-xs' : 'bg-surface border-border'
+          }`}
+        >
+          <LayoutContainer className="flex items-center justify-between">
+            <LayoutContainer className="flex items-center gap-2">
+              <Text as="span" className="text-sm font-bold text-text-primary">
+                {texts.SWITCH_IS_YOUTH_LABEL}
+              </Text>
+              <Badge variant={isYouth ? 'primary' : 'default'} size="sm" className="font-extrabold text-[10px] uppercase">
+                {isYouth ? `🌱 ${texts.BADGE_YOUTH_ACTIVE}` : texts.BADGE_PRO_ACTIVE}
+              </Badge>
+            </LayoutContainer>
+
+            <Controller
+              control={control}
+              name="isYouth"
+              render={({ field }) => (
+                <Switch
+                  checked={field.value}
+                  onChange={(checked) => {
+                    field.onChange(checked);
+                    if (checked) {
+                      setValue('isFemale', false);
+                    }
+                  }}
+                  aria-label={texts.SWITCH_IS_YOUTH_LABEL}
+                />
+              )}
+            />
           </LayoutContainer>
 
-          <Controller
-            control={control}
-            name="isYouth"
-            render={({ field }) => (
-              <Switch
-                checked={field.value}
-                onChange={(checked) => {
-                  field.onChange(checked);
-                  if (checked) {
-                    setValue('isFemale', false);
-                  }
-                }}
-                aria-label={texts.SWITCH_IS_YOUTH_LABEL}
-              />
-            )}
-          />
+          <Text as="p" className="text-xs text-text-muted leading-relaxed">
+            {texts.SWITCH_IS_YOUTH_DESC}
+          </Text>
         </LayoutContainer>
+      )}
 
-        <Text as="p" className="text-xs text-text-muted leading-relaxed">
-          {texts.SWITCH_IS_YOUTH_DESC}
-        </Text>
-      </LayoutContainer>
+      {showFemaleOption && (
+        <LayoutContainer
+          className={`p-4 rounded-2xl border transition-all duration-300 flex flex-col gap-2 ${
+            isFemale ? 'bg-primary/10 border-primary/40 shadow-xs' : 'bg-surface border-border'
+          }`}
+        >
+          <LayoutContainer className="flex items-center justify-between">
+            <LayoutContainer className="flex items-center gap-2">
+              <Text as="span" className="text-sm font-bold text-text-primary">
+                {texts.SWITCH_IS_FEMALE_LABEL}
+              </Text>
+              <Badge variant={isFemale ? 'primary' : 'default'} size="sm" className="font-extrabold text-[10px] uppercase">
+                {isFemale ? `👑 ${texts.BADGE_FEMALE_ACTIVE}` : texts.BADGE_PRO_ACTIVE}
+              </Badge>
+            </LayoutContainer>
 
-      <LayoutContainer
-        className={`p-4 rounded-2xl border transition-all duration-300 flex flex-col gap-2 ${
-          isFemale ? 'bg-primary/10 border-primary/40 shadow-xs' : 'bg-surface border-border'
-        }`}
-      >
-        <LayoutContainer className="flex items-center justify-between">
-          <LayoutContainer className="flex items-center gap-2">
-            <Text as="span" className="text-sm font-bold text-text-primary">
-              {texts.SWITCH_IS_FEMALE_LABEL}
-            </Text>
-            <Badge variant={isFemale ? 'primary' : 'default'} size="sm" className="font-extrabold text-[10px] uppercase">
-              {isFemale ? `👑 ${texts.BADGE_FEMALE_ACTIVE}` : texts.BADGE_PRO_ACTIVE}
-            </Badge>
+            <Controller
+              control={control}
+              name="isFemale"
+              render={({ field }) => (
+                <Switch
+                  checked={Boolean(field.value)}
+                  onChange={(checked) => {
+                    field.onChange(checked);
+                    if (checked) {
+                      setValue('isYouth', false);
+                    }
+                  }}
+                  aria-label={texts.SWITCH_IS_FEMALE_LABEL}
+                />
+              )}
+            />
           </LayoutContainer>
 
-          <Controller
-            control={control}
-            name="isFemale"
-            render={({ field }) => (
-              <Switch
-                checked={Boolean(field.value)}
-                onChange={(checked) => {
-                  field.onChange(checked);
-                  if (checked) {
-                    setValue('isYouth', false);
-                  }
-                }}
-                aria-label={texts.SWITCH_IS_FEMALE_LABEL}
-              />
-            )}
-          />
+          <Text as="p" className="text-xs text-text-muted leading-relaxed">
+            {texts.SWITCH_IS_FEMALE_DESC}
+          </Text>
         </LayoutContainer>
+      )}
 
-        <Text as="p" className="text-xs text-text-muted leading-relaxed">
-          {texts.SWITCH_IS_FEMALE_DESC}
-        </Text>
-      </LayoutContainer>
-
-      {(isYouth || isFemale) && (
+      {showDistribution && (
         <LayoutContainer className="p-4 rounded-2xl bg-surface border border-border flex flex-col gap-3 animate-in fade-in duration-200">
           <Text as="span" className="text-xs font-semibold text-text-primary uppercase tracking-wider flex items-center gap-1.5">
             <Globe className="w-4 h-4 text-primary" />
