@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Controller } from 'react-hook-form';
 import {
   LayoutContainer,
@@ -23,7 +24,7 @@ import {
   FaTiktok,
   FaLinkedinIn,
 } from 'react-icons/fa6';
-import { Plus, Trash2, ExternalLink } from 'lucide-react';
+import { Plus, Trash2, ExternalLink, KeyRound } from 'lucide-react';
 import { SOCIAL_SETTINGS_TEXTS } from './SocialSettingsTab.constants';
 import { useSocialSettingsTab } from '@/features/admin/hooks/settings/useSocialSettingsTab';
 
@@ -77,6 +78,7 @@ const PLATFORM_CONFIG: Record<
 
 export const SocialSettingsTab = () => {
   const {
+    isOwner,
     control,
     register,
     errors,
@@ -237,6 +239,29 @@ export const SocialSettingsTab = () => {
               ? SOCIAL_SETTINGS_TEXTS.SAVING_BUTTON
               : SOCIAL_SETTINGS_TEXTS.SAVE_BUTTON}
           </Button>
+        </LayoutContainer>
+      )}
+
+      {isOwner && (
+        <LayoutContainer className="mt-6 rounded-xl border border-primary/35 bg-primary/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <LayoutContainer className="space-y-1">
+            <Text className="text-sm font-bold text-text-primary">
+              {SOCIAL_SETTINGS_TEXTS.API_CONFIG_CARD_TITLE}
+            </Text>
+            <Text className="text-xs text-text-secondary">
+              {SOCIAL_SETTINGS_TEXTS.API_CONFIG_CARD_DESC}
+            </Text>
+          </LayoutContainer>
+          <Link href="/gestao/redes-sociais/configuracoes" className="shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              leftIcon={<KeyRound className="w-4 h-4 text-primary" />}
+            >
+              {SOCIAL_SETTINGS_TEXTS.API_CONFIG_CARD_BTN}
+            </Button>
+          </Link>
         </LayoutContainer>
       )}
     </LayoutContainer>

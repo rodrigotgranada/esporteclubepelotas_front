@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import {
   LayoutContainer,
   Title,
@@ -11,12 +12,13 @@ import {
   Input,
   FormField,
 } from '@/shared/ui/components';
-import { Globe, Camera, Music2, Settings2, Check, X } from 'lucide-react';
+import { Globe, Camera, Music2, Settings2, Check, X, KeyRound } from 'lucide-react';
 import { SocialChannelItem, SocialPlatform } from '../../../services/admin-social-media.service';
 import { ADMIN_SOCIAL_MEDIA_TEXTS } from '../../../constants/admin-social-media.constants';
 import { useSocialChannelEditor } from '../../../hooks/social-media/useSocialChannelEditor';
 
 interface SocialChannelCardProps {
+  isOwner: boolean;
   channel: SocialChannelItem;
   isToggling: boolean;
   isSavingMeta: boolean;
@@ -31,6 +33,7 @@ function renderPlatformIcon(platform: SocialPlatform) {
 }
 
 const SocialChannelCard: React.FC<SocialChannelCardProps> = ({
+  isOwner,
   channel,
   isToggling,
   isSavingMeta,
@@ -86,16 +89,31 @@ const SocialChannelCard: React.FC<SocialChannelCardProps> = ({
         </LayoutContainer>
 
         {!isEditing && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleOpenEdit}
-            leftIcon={<Settings2 className="w-3.5 h-3.5" />}
-            className="text-xs px-2 py-1"
-          >
-            CTA
-          </Button>
+          <LayoutContainer className="flex items-center gap-1">
+            {isOwner && (
+              <Link href={`/gestao/redes-sociais/configuracoes?network=${channel.platform}`}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={<KeyRound className="w-3.5 h-3.5" />}
+                  className="text-xs px-2 py-1"
+                >
+                  {texts.BTN_CREDENTIALS}
+                </Button>
+              </Link>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleOpenEdit}
+              leftIcon={<Settings2 className="w-3.5 h-3.5" />}
+              className="text-xs px-2 py-1"
+            >
+              CTA
+            </Button>
+          </LayoutContainer>
         )}
       </LayoutContainer>
 
@@ -144,6 +162,7 @@ const SocialChannelCard: React.FC<SocialChannelCardProps> = ({
 };
 
 interface SocialChannelsBarProps {
+  isOwner?: boolean;
   channels: SocialChannelItem[];
   togglingPlatform: SocialPlatform | null;
   savingChannelPlatform: SocialPlatform | null;
@@ -152,6 +171,7 @@ interface SocialChannelsBarProps {
 }
 
 export const SocialChannelsBar: React.FC<SocialChannelsBarProps> = ({
+  isOwner = false,
   channels,
   togglingPlatform,
   savingChannelPlatform,
@@ -175,6 +195,7 @@ export const SocialChannelsBar: React.FC<SocialChannelsBarProps> = ({
         {channels.map((channel) => (
           <SocialChannelCard
             key={channel.platform}
+            isOwner={isOwner}
             channel={channel}
             isToggling={togglingPlatform === channel.platform}
             isSavingMeta={savingChannelPlatform === channel.platform}

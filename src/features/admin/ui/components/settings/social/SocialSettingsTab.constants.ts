@@ -26,4 +26,8 @@ export const SOCIAL_SETTINGS_TEXTS = {
     TIKTOK: 'TikTok',
     LINKEDIN: 'LinkedIn',
   },
+  API_CONFIG_CARD_TITLE: 'Credenciais de Publicação Automática (Meta & TikTok)',
+  API_CONFIG_CARD_DESC:
+    'Para cadastrar ou trocar App ID, App Secret, Client Key e Tokens usados pelo publicador de matérias no Facebook, Instagram e TikTok, acesse a página dedicada de credenciais.',
+  API_CONFIG_CARD_BTN: 'Configurar Apps & Tokens',
 };

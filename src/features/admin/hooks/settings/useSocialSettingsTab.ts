@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSettingsStore, Settings, SocialLinkItem } from '@/store/useSettingsStore';
+import { useAuthStore } from '@/store/useAuthStore';
+import { getUserRoleNames } from '../../constants/admin-rbac.constants';
 import { settingsApi } from '@/shared/api/settings.api';
 import { toast } from 'react-hot-toast';
 import { SOCIAL_SETTINGS_TEXTS } from '../../ui/components/settings/social/SocialSettingsTab.constants';
@@ -12,6 +14,8 @@ import {
 } from '@/features/admin/schemas';
 
 export const useSocialSettingsTab = () => {
+  const { user } = useAuthStore();
+  const isOwner = useMemo(() => getUserRoleNames(user).includes('OWNER'), [user]);
   const { settings, updateSettings } = useSettingsStore();
   const { isSaving: isLoading, runTransactionalSave } = useTransactionalSave({
     savingDb: SOCIAL_SETTINGS_TEXTS.SAVING_BUTTON,
@@ -117,6 +121,7 @@ export const useSocialSettingsTab = () => {
   };
 
   return {
+    isOwner,
     form,
     control,
     register,
