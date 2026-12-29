@@ -27,6 +27,7 @@ import {
   Vote,
   Mail,
   Megaphone,
+  Share2,
   LucideIcon,
 } from 'lucide-react';
 import { SIDEBAR_TEXTS } from '../ui/components/Sidebar.constants';
@@ -100,6 +101,7 @@ const RAW_NAV_GROUPS: SidebarNavGroup[] = [
       { label: SIDEBAR_TEXTS.NAV.NEWSLETTER, href: '/gestao/newsletter', icon: Mail },
       { label: SIDEBAR_TEXTS.NAV.NEWS, href: '/gestao/news', icon: Newspaper },
       { label: SIDEBAR_TEXTS.NAV.PROMOTIONS, href: '/gestao/promocoes', icon: Megaphone },
+      { label: SIDEBAR_TEXTS.NAV.SOCIAL_MEDIA, href: '/gestao/redes-sociais', icon: Share2 },
     ],
   },
   {

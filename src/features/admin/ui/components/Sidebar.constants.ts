@@ -33,6 +33,7 @@ export const SIDEBAR_TEXTS = {
     POLLS: 'Enquetes da Torcida',
     NEWSLETTER: 'Inscritos na Newsletter',
     PROMOTIONS: 'Promoções & Popups',
+    SOCIAL_MEDIA: 'Redes Sociais',
     MODULES: 'Módulos do Sistema',
     ROLES: 'Cargos e Permissões',
     AUDIT: 'Trilha de Auditoria',

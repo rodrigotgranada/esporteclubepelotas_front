@@ -1,0 +1,267 @@
+'use client';
+
+import React from 'react';
+import {
+  LayoutContainer,
+  Title,
+  Text,
+  Button,
+  Input,
+  Textarea,
+  Select,
+  Option,
+  FormField,
+  SafeImage,
+  Checkbox,
+  isUnoptimizedImageUrl,
+} from '@/shared/ui/components';
+import { ImagePlus, Crop, Trash2, Send, Sparkles, Info } from 'lucide-react';
+import { SocialChannelItem, SocialPlatform } from '../../../services/admin-social-media.service';
+import { NewsArticleData } from '../../../services/admin-news.service';
+import { ADMIN_SOCIAL_MEDIA_TEXTS } from '../../../constants/admin-social-media.constants';
+import { isBlobUrl } from '@/shared/hooks';
+import { resolveMediaUrl } from '@/shared/utils';
+
+interface SocialComposerSectionProps {
+  channels: SocialChannelItem[];
+  publishedArticles: NewsArticleData[];
+  selectedArticleId: string;
+  onSelectArticle: (id: string) => void;
+  articleUrl: string;
+  onChangeArticleUrl: (value: string) => void;
+  imageUrl: string;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  onTriggerUpload: () => void;
+  onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onOpenCropCurrent: () => void;
+  onRemoveImage: () => void;
+  caption: string;
+  onChangeCaption: (value: string) => void;
+  selectedPlatforms: SocialPlatform[];
+  onTogglePlatform: (platform: SocialPlatform) => void;
+  showCustomCaptions: boolean;
+  onToggleCustomCaptions: (value: boolean) => void;
+  customCaptions: Partial<Record<SocialPlatform, string>>;
+  onChangeCustomCaption: (platform: SocialPlatform, value: string) => void;
+  onSubmit: () => void;
+  isSaving: boolean;
+  savingLabel: string;
+}
+
+export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
+  channels,
+  publishedArticles,
+  selectedArticleId,
+  onSelectArticle,
+  articleUrl,
+  onChangeArticleUrl,
+  imageUrl,
+  fileInputRef,
+  onTriggerUpload,
+  onFileChange,
+  onOpenCropCurrent,
+  onRemoveImage,
+  caption,
+  onChangeCaption,
+  selectedPlatforms,
+  onTogglePlatform,
+  showCustomCaptions,
+  onToggleCustomCaptions,
+  customCaptions,
+  onChangeCustomCaption,
+  onSubmit,
+  isSaving,
+  savingLabel,
+}) => {
+  const texts = ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER;
+  const enabledChannels = channels.filter((c) => c.enabled);
+  const resolvedImage = imageUrl
+    ? isBlobUrl(imageUrl)
+      ? imageUrl
+      : resolveMediaUrl(imageUrl)
+    : '';
+
+  return (
+    <LayoutContainer className="rounded-2xl border border-border bg-surface p-5 space-y-5">
+      <LayoutContainer className="flex items-center gap-2">
+        <Sparkles className="w-5 h-5 text-primary shrink-0" />
+        <Title level="h2" className="text-base font-bold text-text-primary">
+          {texts.SECTION_TITLE}
+        </Title>
+      </LayoutContainer>
+
+      <FormField label={texts.LABEL_SELECT_NEWS}>
+        <Select
+          value={selectedArticleId}
+          onChange={(e) => onSelectArticle(e.target.value)}
+          disabled={isSaving}
+        >
+          <Option value="">{texts.EMPTY_NEWS_OPTION}</Option>
+          {publishedArticles.map((art) => {
+            const id = art.id || art._id || '';
+            return (
+              <Option key={id} value={id}>
+                {art.title}
+              </Option>
+            );
+          })}
+        </Select>
+      </FormField>
+
+      <FormField label={texts.LABEL_ARTICLE_URL} required>
+        <Input
+          value={articleUrl}
+          onChange={(e) => onChangeArticleUrl(e.target.value)}
+          placeholder={texts.PLACEHOLDER_ARTICLE_URL}
+          disabled={isSaving}
+        />
+      </FormField>
+
+      <FormField label={texts.LABEL_IMAGE} required>
+        <LayoutContainer className="space-y-3">
+          <LayoutContainer className="hidden">
+            <Input
+              type="file"
+              ref={fileInputRef}
+              onChange={onFileChange}
+              accept="image/png, image/jpeg, image/webp"
+            />
+          </LayoutContainer>
+
+          {resolvedImage ? (
+            <LayoutContainer className="relative w-full h-52 rounded-xl border border-border bg-[#071126] overflow-hidden">
+              <SafeImage
+                src={resolvedImage}
+                alt={texts.LABEL_IMAGE}
+                fill
+                sizes="(max-width: 768px) 100vw, 500px"
+                className="object-contain p-2"
+                unoptimized={isUnoptimizedImageUrl(resolvedImage)}
+              />
+            </LayoutContainer>
+          ) : (
+            <LayoutContainer className="w-full h-36 rounded-xl border border-dashed border-border bg-background/40 flex items-center justify-center p-4 text-center">
+              <Text className="text-xs text-text-secondary">{texts.EMPTY_IMAGE_TEXT}</Text>
+            </LayoutContainer>
+          )}
+
+          <LayoutContainer className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onTriggerUpload}
+              disabled={isSaving}
+              leftIcon={<ImagePlus className="w-4 h-4" />}
+            >
+              {texts.BTN_UPLOAD_CROP}
+            </Button>
+
+            {resolvedImage && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onOpenCropCurrent}
+                  disabled={isSaving}
+                  leftIcon={<Crop className="w-4 h-4" />}
+                >
+                  {texts.BTN_CROP_CURRENT}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onRemoveImage}
+                  disabled={isSaving}
+                  className="text-[#ea580c] hover:text-[#ea580c]"
+                  leftIcon={<Trash2 className="w-4 h-4" />}
+                >
+                  {texts.BTN_REMOVE_IMAGE}
+                </Button>
+              </>
+            )}
+          </LayoutContainer>
+        </LayoutContainer>
+      </FormField>
+
+      <FormField label={texts.LABEL_CAPTION} required>
+        <Textarea
+          value={caption}
+          onChange={(e) => onChangeCaption(e.target.value)}
+          placeholder={texts.PLACEHOLDER_CAPTION}
+          rows={4}
+          disabled={isSaving}
+        />
+      </FormField>
+
+      <LayoutContainer className="space-y-3 border-t border-border pt-4">
+        <Text className="text-sm font-semibold text-text-primary">
+          {texts.LABEL_TARGET_PLATFORMS}
+        </Text>
+
+        {enabledChannels.length === 0 ? (
+          <LayoutContainer className="rounded-xl border border-[#ea580c]/40 bg-[#ea580c]/10 p-3 text-xs text-text-primary">
+            {texts.NO_ACTIVE_CHANNELS_WARNING}
+          </LayoutContainer>
+        ) : (
+          <LayoutContainer className="flex flex-wrap gap-3">
+            {enabledChannels.map((ch) => (
+              <Checkbox
+                key={ch.platform}
+                label={ch.displayName}
+                checked={selectedPlatforms.includes(ch.platform)}
+                onChange={() => onTogglePlatform(ch.platform)}
+                disabled={isSaving}
+              />
+            ))}
+          </LayoutContainer>
+        )}
+
+        <LayoutContainer className="rounded-xl border border-primary/25 bg-primary/5 p-3 space-y-1 text-xs text-text-secondary">
+          <LayoutContainer className="flex items-center gap-1.5 text-text-primary font-semibold">
+            <Info className="w-3.5 h-3.5 text-primary shrink-0" />
+            <Text as="span">{texts.FACEBOOK_RULE_HINT}</Text>
+          </LayoutContainer>
+          <Text>{texts.INSTAGRAM_RULE_HINT}</Text>
+          <Text>{texts.TIKTOK_RULE_HINT}</Text>
+        </LayoutContainer>
+
+        {selectedPlatforms.length > 0 && (
+          <Checkbox
+            label={texts.CUSTOM_CAPTION_TOGGLE}
+            checked={showCustomCaptions}
+            onChange={(e) => onToggleCustomCaptions(e.target.checked)}
+          />
+        )}
+
+        {showCustomCaptions &&
+          selectedPlatforms.map((platform) => (
+            <FormField key={platform} label={`${platform}`}>
+              <Textarea
+                value={customCaptions[platform] || ''}
+                onChange={(e) => onChangeCustomCaption(platform, e.target.value)}
+                rows={2}
+                placeholder={caption}
+                disabled={isSaving}
+              />
+            </FormField>
+          ))}
+      </LayoutContainer>
+
+      <LayoutContainer className="flex justify-end pt-2">
+        <Button
+          type="button"
+          variant="primary"
+          onClick={onSubmit}
+          isLoading={isSaving}
+          disabled={enabledChannels.length === 0 || selectedPlatforms.length === 0}
+          leftIcon={<Send className="w-4 h-4" />}
+        >
+          {isSaving && savingLabel ? savingLabel : texts.BTN_SUBMIT_PREVIEW}
+        </Button>
+      </LayoutContainer>
+    </LayoutContainer>
+  );
+};
