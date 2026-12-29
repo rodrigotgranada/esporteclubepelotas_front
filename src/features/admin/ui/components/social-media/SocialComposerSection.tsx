@@ -5,6 +5,7 @@ import {
   LayoutContainer,
   Title,
   Text,
+  Badge,
   Button,
   Input,
   Textarea,
@@ -12,11 +13,16 @@ import {
   SearchableSelectOption,
   FormField,
   SafeImage,
+  VideoPlayer,
   Checkbox,
   isUnoptimizedImageUrl,
 } from '@/shared/ui/components';
-import { ImagePlus, Crop, Trash2, Send, Sparkles, Info } from 'lucide-react';
-import { SocialChannelItem, SocialPlatform } from '../../../services/admin-social-media.service';
+import { ImagePlus, Film, Crop, Trash2, Send, Sparkles, Info } from 'lucide-react';
+import {
+  SocialChannelItem,
+  SocialMediaType,
+  SocialPlatform,
+} from '../../../services/admin-social-media.service';
 import { NewsArticleData } from '../../../services/admin-news.service';
 import { ADMIN_SOCIAL_MEDIA_TEXTS } from '../../../constants/admin-social-media.constants';
 import { isBlobUrl } from '@/shared/hooks';
@@ -32,9 +38,13 @@ interface SocialComposerSectionProps {
   articleUrl: string;
   onChangeArticleUrl: (value: string) => void;
   imageUrl: string;
+  mediaType?: SocialMediaType;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
+  videoInputRef?: React.RefObject<HTMLInputElement | null>;
   onTriggerUpload: () => void;
+  onTriggerVideoUpload?: () => void;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onVideoFileChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onOpenCropCurrent: () => void;
   onRemoveImage: () => void;
   caption: string;
@@ -60,9 +70,13 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
   articleUrl,
   onChangeArticleUrl,
   imageUrl,
+  mediaType = 'IMAGE',
   fileInputRef,
+  videoInputRef,
   onTriggerUpload,
+  onTriggerVideoUpload,
   onFileChange,
+  onVideoFileChange,
   onOpenCropCurrent,
   onRemoveImage,
   caption,
@@ -149,18 +163,39 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
               onChange={onFileChange}
               accept="image/png, image/jpeg, image/webp"
             />
+            {videoInputRef && onVideoFileChange && (
+              <Input
+                type="file"
+                ref={videoInputRef}
+                onChange={onVideoFileChange}
+                accept="video/mp4, video/quicktime, video/webm"
+              />
+            )}
           </LayoutContainer>
 
           {resolvedImage ? (
-            <LayoutContainer className="relative w-full h-52 rounded-xl border border-border bg-[#071126] overflow-hidden">
-              <SafeImage
-                src={resolvedImage}
-                alt={texts.LABEL_IMAGE}
-                fill
-                sizes="(max-width: 768px) 100vw, 500px"
-                className="object-contain p-2"
-                unoptimized={isUnoptimizedImageUrl(resolvedImage)}
-              />
+            <LayoutContainer className="relative w-full h-56 rounded-xl border border-border bg-[#071126] overflow-hidden">
+              <LayoutContainer className="absolute top-2 left-2 z-10">
+                <Badge variant="primary" size="sm">
+                  {mediaType === 'VIDEO' ? texts.BADGE_VIDEO_ACTIVE : texts.BADGE_IMAGE_ACTIVE}
+                </Badge>
+              </LayoutContainer>
+              {mediaType === 'VIDEO' ? (
+                <VideoPlayer
+                  src={resolvedImage}
+                  ariaLabel={texts.BADGE_VIDEO_ACTIVE}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <SafeImage
+                  src={resolvedImage}
+                  alt={texts.LABEL_IMAGE}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 500px"
+                  className="object-contain p-2"
+                  unoptimized={isUnoptimizedImageUrl(resolvedImage)}
+                />
+              )}
             </LayoutContainer>
           ) : (
             <LayoutContainer className="w-full h-36 rounded-xl border border-dashed border-border bg-background/40 flex items-center justify-center p-4 text-center">
@@ -180,30 +215,44 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
               {texts.BTN_UPLOAD_CROP}
             </Button>
 
+            {onTriggerVideoUpload && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onTriggerVideoUpload}
+                disabled={isSaving}
+                leftIcon={<Film className="w-4 h-4" />}
+              >
+                {texts.BTN_UPLOAD_VIDEO}
+              </Button>
+            )}
+
+            {resolvedImage && mediaType === 'IMAGE' && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onOpenCropCurrent}
+                disabled={isSaving}
+                leftIcon={<Crop className="w-4 h-4" />}
+              >
+                {texts.BTN_CROP_CURRENT}
+              </Button>
+            )}
+
             {resolvedImage && (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onOpenCropCurrent}
-                  disabled={isSaving}
-                  leftIcon={<Crop className="w-4 h-4" />}
-                >
-                  {texts.BTN_CROP_CURRENT}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={onRemoveImage}
-                  disabled={isSaving}
-                  className="text-[#ea580c] hover:text-[#ea580c]"
-                  leftIcon={<Trash2 className="w-4 h-4" />}
-                >
-                  {texts.BTN_REMOVE_IMAGE}
-                </Button>
-              </>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onRemoveImage}
+                disabled={isSaving}
+                className="text-[#ea580c] hover:text-[#ea580c]"
+                leftIcon={<Trash2 className="w-4 h-4" />}
+              >
+                {texts.BTN_REMOVE_IMAGE}
+              </Button>
             )}
           </LayoutContainer>
         </LayoutContainer>

@@ -4,6 +4,7 @@ import { uploadMedia } from '@/shared/services/media-upload.service';
 export type SocialPlatform = 'FACEBOOK' | 'INSTAGRAM' | 'TIKTOK';
 export type SocialPublishMode = 'PREVIEW' | 'LIVE';
 export type SocialTargetStatus = 'SIMULATED' | 'READY' | 'PUBLISHED' | 'FAILED';
+export type SocialMediaType = 'IMAGE' | 'VIDEO';
 
 export interface SocialChannelItem {
   id: string;
@@ -35,6 +36,7 @@ export interface SocialPostItem {
   newsTitle?: string | null;
   articleUrl: string;
   imageUrl: string;
+  mediaType?: SocialMediaType;
   caption: string;
   createdByName?: string | null;
   targets: SocialPostTargetItem[];
@@ -46,6 +48,7 @@ export interface CreateSocialPostPayload {
   newsTitle?: string | null;
   articleUrl: string;
   imageUrl: string;
+  mediaType?: SocialMediaType;
   caption: string;
   platforms: SocialPlatform[];
   customCaptions?: Partial<Record<SocialPlatform, string>>;
@@ -165,7 +168,7 @@ export const adminSocialMediaService = {
 
   uploadImage: async (file: File | Blob): Promise<string> => {
     const res = await uploadMedia(file, {
-      endpoint: '/admin/social-media/upload-image',
+      endpoint: '/admin/social-media/upload-media',
       folder: 'social-media',
       prefix: 'social-post',
     });

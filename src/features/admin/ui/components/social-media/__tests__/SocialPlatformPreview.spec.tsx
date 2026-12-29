@@ -82,4 +82,26 @@ describe('SocialPlatformPreview & caption rules', () => {
     fireEvent.click(screen.getByText('Instagram'));
     expect(onSelect).toHaveBeenCalledWith('INSTAGRAM');
   });
+
+  it('renders VideoPlayer and Reels label when mediaType is VIDEO', () => {
+    render(
+      <SocialPlatformPreview
+        activePlatform="INSTAGRAM"
+        onSelectPlatform={jest.fn()}
+        selectedPlatforms={['INSTAGRAM']}
+        channels={channels}
+        imageUrl="/uploads/social-media/treino.mp4"
+        mediaType="VIDEO"
+        articleUrl="https://ecpelotas.com.br/noticias/vitoria"
+        previewCaptions={{
+          FACEBOOK: 'Texto Facebook',
+          INSTAGRAM: 'Texto Instagram Reels',
+          TIKTOK: 'Texto TikTok',
+        }}
+      />,
+    );
+
+    expect(screen.getByText('Instagram Reels')).toBeInTheDocument();
+    expect(screen.getByLabelText('Prévia de Vídeo')).toBeInTheDocument();
+  });
 });

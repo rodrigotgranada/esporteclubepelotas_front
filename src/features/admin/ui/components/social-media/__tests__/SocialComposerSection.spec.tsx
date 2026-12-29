@@ -109,4 +109,47 @@ describe('SocialComposerSection SearchableSelect news picker', () => {
     fireEvent.click(screen.getByText('Vitória Áureo-Cerúleo na Boca do Lobo'));
     expect(onSelectArticle).toHaveBeenCalledWith('n-2');
   });
+
+  it('renders video preview player and hides image crop button when mediaType is VIDEO', () => {
+    const onTriggerVideoUpload = jest.fn();
+
+    render(
+      <SocialComposerSection
+        channels={channels}
+        publishedArticles={articles}
+        selectedArticleId=""
+        onSelectArticle={jest.fn()}
+        onSearchArticles={jest.fn()}
+        isSearchingArticles={false}
+        articleUrl="https://ecpelotas.com.br/noticias/treino"
+        onChangeArticleUrl={jest.fn()}
+        imageUrl="/uploads/social-media/treino.mp4"
+        mediaType="VIDEO"
+        fileInputRef={{ current: null }}
+        videoInputRef={{ current: null }}
+        onTriggerUpload={jest.fn()}
+        onTriggerVideoUpload={onTriggerVideoUpload}
+        onFileChange={jest.fn()}
+        onVideoFileChange={jest.fn()}
+        onOpenCropCurrent={jest.fn()}
+        onRemoveImage={jest.fn()}
+        caption="Treino do Lobo"
+        onChangeCaption={jest.fn()}
+        selectedPlatforms={['FACEBOOK']}
+        onTogglePlatform={jest.fn()}
+        showCustomCaptions={false}
+        onToggleCustomCaptions={jest.fn()}
+        customCaptions={{}}
+        onChangeCustomCaption={jest.fn()}
+        onSubmit={jest.fn()}
+        isSaving={false}
+        savingLabel=""
+      />,
+    );
+
+    expect(screen.getByLabelText('Vídeo')).toBeInTheDocument();
+    expect(screen.queryByText('Recortar Imagem Atual')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Enviar Vídeo (MP4 / MOV / WEBM)'));
+    expect(onTriggerVideoUpload).toHaveBeenCalledTimes(1);
+  });
 });

@@ -7,6 +7,7 @@ import { getUserRoleNames } from '../../constants/admin-rbac.constants';
 import {
   adminSocialMediaService,
   SocialChannelItem,
+  SocialMediaType,
   SocialPlatform,
   SocialPostItem,
 } from '../../services/admin-social-media.service';
@@ -80,7 +81,9 @@ export function useAdminSocialMedia() {
   const [newsTitle, setNewsTitle] = useState<string>('');
   const [articleUrl, setArticleUrl] = useState<string>('');
   const [imageUrl, setImageUrl] = useState<string>('');
+  const [mediaType, setMediaType] = useState<SocialMediaType>('IMAGE');
   const [pendingImageBlob, setPendingImageBlob] = useState<Blob | null>(null);
+  const [pendingVideoFile, setPendingVideoFile] = useState<File | null>(null);
   const [caption, setCaption] = useState<string>('');
   const [selectedPlatforms, setSelectedPlatforms] = useState<SocialPlatform[]>(['FACEBOOK', 'INSTAGRAM']);
   const [customCaptions, setCustomCaptions] = useState<Partial<Record<SocialPlatform, string>>>({});
@@ -92,6 +95,7 @@ export function useAdminSocialMedia() {
   const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
   const [originalSelectedFile, setOriginalSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
 
   // Delete confirmation modal
   const [deleteTarget, setDeleteTarget] = useState<SocialPostItem | null>(null);
@@ -266,6 +270,8 @@ export function useAdminSocialMedia() {
       URL.revokeObjectURL(imageUrl);
     }
     setPendingImageBlob(null);
+    setPendingVideoFile(null);
+    setMediaType('IMAGE');
     setNewsTitle(found.title || '');
     setArticleUrl(targetUrl);
     setCaption(composedCaption);
@@ -274,6 +280,10 @@ export function useAdminSocialMedia() {
 
   const handleTriggerImageUpload = () => {
     fileInputRef.current?.click();
+  };
+
+  const handleTriggerVideoUpload = () => {
+    videoInputRef.current?.click();
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -289,8 +299,38 @@ export function useAdminSocialMedia() {
     e.target.value = '';
   };
 
+  const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const maxBytes = 50 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      toast.error(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.VIDEO_TOO_LARGE);
+      return;
+    }
+
+    const lowerName = file.name.toLowerCase();
+    const isAllowedExt =
+      lowerName.endsWith('.mp4') || lowerName.endsWith('.mov') || lowerName.endsWith('.webm');
+    const isAllowedMime =
+      file.type === 'video/mp4' || file.type === 'video/quicktime' || file.type === 'video/webm';
+    if (!isAllowedExt && !isAllowedMime) {
+      toast.error(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.VIDEO_INVALID_FORMAT);
+      return;
+    }
+
+    if (imageUrl && isBlobUrl(imageUrl)) {
+      URL.revokeObjectURL(imageUrl);
+    }
+    setPendingImageBlob(null);
+    setPendingVideoFile(file);
+    setMediaType('VIDEO');
+    setImageUrl(URL.createObjectURL(file));
+  };
+
   const handleOpenCropCurrent = () => {
-    if (!imageUrl) return;
+    if (!imageUrl || mediaType !== 'IMAGE') return;
     const resolved = isBlobUrl(imageUrl) ? imageUrl : resolveMediaUrl(imageUrl);
     setOriginalSelectedFile(null);
     setCropImageSrc(resolved);
@@ -302,7 +342,9 @@ export function useAdminSocialMedia() {
       URL.revokeObjectURL(imageUrl);
     }
     const previewBlobUrl = URL.createObjectURL(croppedBlob);
+    setPendingVideoFile(null);
     setPendingImageBlob(croppedBlob);
+    setMediaType('IMAGE');
     setImageUrl(previewBlobUrl);
     setIsCropModalOpen(false);
   };
@@ -312,7 +354,9 @@ export function useAdminSocialMedia() {
       if (imageUrl && isBlobUrl(imageUrl)) {
         URL.revokeObjectURL(imageUrl);
       }
+      setPendingVideoFile(null);
       setPendingImageBlob(originalSelectedFile);
+      setMediaType('IMAGE');
       setImageUrl(URL.createObjectURL(originalSelectedFile));
       setIsCropModalOpen(false);
     } else {
@@ -325,6 +369,8 @@ export function useAdminSocialMedia() {
       URL.revokeObjectURL(imageUrl);
     }
     setPendingImageBlob(null);
+    setPendingVideoFile(null);
+    setMediaType('IMAGE');
     setImageUrl('');
   };
 
@@ -369,10 +415,11 @@ export function useAdminSocialMedia() {
       return;
     }
 
+    const pendingMedia = pendingVideoFile || pendingImageBlob;
     await runTransactionalSave<string | undefined, SocialPostItem>({
-      hasPendingMedia: Boolean(pendingImageBlob),
+      hasPendingMedia: Boolean(pendingMedia),
       uploadMedia: async () => {
-        const uploadedUrl = await adminSocialMediaService.uploadImage(pendingImageBlob!);
+        const uploadedUrl = await adminSocialMediaService.uploadImage(pendingMedia!);
         return verifyUploadedUrl(uploadedUrl);
       },
       saveToDb: async (uploadedUrl) => {
@@ -389,6 +436,7 @@ export function useAdminSocialMedia() {
           newsTitle: newsTitle || null,
           articleUrl: articleUrl.trim(),
           imageUrl: finalImageUrl,
+          mediaType,
           caption: caption.trim(),
           platforms: selectedPlatforms,
           customCaptions: cleanOverrides,
@@ -398,6 +446,8 @@ export function useAdminSocialMedia() {
         toast.success(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.POST_SUCCESS);
         setPosts((prev) => [created, ...prev]);
         setPendingImageBlob(null);
+        setPendingVideoFile(null);
+        setMediaType(created.mediaType || mediaType);
         setImageUrl(created.imageUrl);
       },
       onError: (err) => {
@@ -411,9 +461,11 @@ export function useAdminSocialMedia() {
       URL.revokeObjectURL(imageUrl);
     }
     setPendingImageBlob(null);
+    setPendingVideoFile(null);
     setSelectedArticleId(post.newsArticleId || '');
     setNewsTitle(post.newsTitle || '');
     setArticleUrl(post.articleUrl);
+    setMediaType(post.mediaType || 'IMAGE');
     setImageUrl(post.imageUrl);
     setCaption(post.caption);
     const activeTargetPlatforms = post.targets
@@ -483,6 +535,7 @@ export function useAdminSocialMedia() {
     articleUrl,
     setArticleUrl,
     imageUrl,
+    mediaType,
     caption,
     setCaption,
     selectedPlatforms,
@@ -496,6 +549,7 @@ export function useAdminSocialMedia() {
     setIsCropModalOpen,
     cropImageSrc,
     fileInputRef,
+    videoInputRef,
     deleteTarget,
     setDeleteTarget,
     isDeleting,
@@ -504,7 +558,9 @@ export function useAdminSocialMedia() {
     handleSelectNewsArticle,
     handleArticleSearchChange,
     handleTriggerImageUpload,
+    handleTriggerVideoUpload,
     handleFileChange,
+    handleVideoFileChange,
     handleOpenCropCurrent,
     handleCropSave,
     handleUseOriginal,

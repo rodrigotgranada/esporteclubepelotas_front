@@ -24,3 +24,4 @@ export * from './Textarea';
 export * from './Switch';
 export * from './FileTriggerButton';
 export * from './HtmlPreviewFrame';
+export * from './VideoPlayer';
