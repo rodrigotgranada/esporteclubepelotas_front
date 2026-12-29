@@ -8,10 +8,15 @@ import {
   Badge,
   Button,
   SafeImage,
+  VideoPlayer,
   isUnoptimizedImageUrl,
 } from '@/shared/ui/components';
 import { Globe, Camera, Music2, ExternalLink, Heart, MessageCircle, Share2 } from 'lucide-react';
-import { SocialChannelItem, SocialPlatform } from '../../../services/admin-social-media.service';
+import {
+  SocialChannelItem,
+  SocialMediaType,
+  SocialPlatform,
+} from '../../../services/admin-social-media.service';
 import { ADMIN_SOCIAL_MEDIA_TEXTS } from '../../../constants/admin-social-media.constants';
 import { isBlobUrl } from '@/shared/hooks';
 import { resolveMediaUrl } from '@/shared/utils';
@@ -22,6 +27,7 @@ interface SocialPlatformPreviewProps {
   selectedPlatforms: SocialPlatform[];
   channels: SocialChannelItem[];
   imageUrl: string;
+  mediaType?: SocialMediaType;
   articleUrl: string;
   previewCaptions: Record<SocialPlatform, string>;
 }
@@ -32,6 +38,7 @@ export const SocialPlatformPreview: React.FC<SocialPlatformPreviewProps> = ({
   selectedPlatforms,
   channels,
   imageUrl,
+  mediaType = 'IMAGE',
   articleUrl,
   previewCaptions,
 }) => {
@@ -117,8 +124,12 @@ export const SocialPlatformPreview: React.FC<SocialPlatformPreviewProps> = ({
                 {activePlatform === 'FACEBOOK'
                   ? texts.FACEBOOK_SPONSORED
                   : activePlatform === 'INSTAGRAM'
-                    ? 'Instagram Feed'
-                    : 'TikTok Photo Post'}
+                    ? mediaType === 'VIDEO'
+                      ? texts.INSTAGRAM_REELS_LABEL
+                      : texts.INSTAGRAM_FEED_LABEL
+                    : mediaType === 'VIDEO'
+                      ? texts.TIKTOK_VIDEO_LABEL
+                      : texts.TIKTOK_PHOTO_LABEL}
               </Text>
             </LayoutContainer>
           </LayoutContainer>
@@ -147,10 +158,10 @@ export const SocialPlatformPreview: React.FC<SocialPlatformPreviewProps> = ({
           </LayoutContainer>
         )}
 
-        {/* Imagem */}
+        {/* Mídia */}
         <LayoutContainer
           className={`relative w-full bg-[#040A18] ${
-            activePlatform === 'TIKTOK'
+            activePlatform === 'TIKTOK' || (mediaType === 'VIDEO' && activePlatform === 'INSTAGRAM')
               ? 'aspect-[9/12]'
               : activePlatform === 'INSTAGRAM'
                 ? 'aspect-square'
@@ -158,14 +169,22 @@ export const SocialPlatformPreview: React.FC<SocialPlatformPreviewProps> = ({
           }`}
         >
           {resolvedImage ? (
-            <SafeImage
-              src={resolvedImage}
-              alt="Preview"
-              fill
-              sizes="440px"
-              className="object-contain"
-              unoptimized={isUnoptimizedImageUrl(resolvedImage)}
-            />
+            mediaType === 'VIDEO' ? (
+              <VideoPlayer
+                src={resolvedImage}
+                ariaLabel="Prévia de Vídeo"
+                className="w-full h-full object-contain"
+              />
+            ) : (
+              <SafeImage
+                src={resolvedImage}
+                alt="Preview"
+                fill
+                sizes="440px"
+                className="object-contain"
+                unoptimized={isUnoptimizedImageUrl(resolvedImage)}
+              />
+            )
           ) : (
             <LayoutContainer className="w-full h-full flex items-center justify-center p-6 text-center">
               <Text className="text-xs text-gray-500">{texts.NO_IMAGE_PREVIEW}</Text>

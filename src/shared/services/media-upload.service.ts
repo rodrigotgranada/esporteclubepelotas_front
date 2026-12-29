@@ -48,6 +48,12 @@ function normalizeUploadFile(fileOrBlob: File | Blob, prefix = 'media'): File {
     ? 'jpg'
     : fileOrBlob.type.includes('webp')
     ? 'webp'
+    : fileOrBlob.type.includes('webm')
+    ? 'webm'
+    : fileOrBlob.type.includes('quicktime')
+    ? 'mov'
+    : fileOrBlob.type.includes('mp4')
+    ? 'mp4'
     : 'png';
 
   const fileName = `${prefix}-${Date.now()}.${ext}`;

@@ -16,7 +16,7 @@ import {
   IconButton,
   isUnoptimizedImageUrl,
 } from '@/shared/ui/components';
-import { CopyCheck, Trash2, ExternalLink } from 'lucide-react';
+import { CopyCheck, Trash2, ExternalLink, Film } from 'lucide-react';
 import { SocialPostItem, SocialTargetStatus } from '../../../services/admin-social-media.service';
 import { ADMIN_SOCIAL_MEDIA_TEXTS } from '../../../constants/admin-social-media.constants';
 import { resolveMediaUrl } from '@/shared/utils';
@@ -86,20 +86,31 @@ export const SocialPostsHistoryTable: React.FC<SocialPostsHistoryTableProps> = (
                     </TableCell>
                     <TableCell>
                       <LayoutContainer className="flex items-center gap-3">
-                        <LayoutContainer className="relative w-12 h-12 rounded-lg border border-border bg-[#071126] overflow-hidden shrink-0">
-                          <SafeImage
-                            src={resolvedImg}
-                            alt={post.newsTitle || post.caption}
-                            fill
-                            sizes="48px"
-                            className="object-cover"
-                            unoptimized={isUnoptimizedImageUrl(resolvedImg)}
-                          />
+                        <LayoutContainer className="relative w-12 h-12 rounded-lg border border-border bg-[#071126] overflow-hidden shrink-0 flex items-center justify-center">
+                          {post.mediaType === 'VIDEO' ? (
+                            <Film className="w-5 h-5 text-primary" />
+                          ) : (
+                            <SafeImage
+                              src={resolvedImg}
+                              alt={post.newsTitle || post.caption}
+                              fill
+                              sizes="48px"
+                              className="object-cover"
+                              unoptimized={isUnoptimizedImageUrl(resolvedImg)}
+                            />
+                          )}
                         </LayoutContainer>
                         <LayoutContainer className="flex flex-col max-w-xs">
-                          <Text className="text-xs font-bold text-text-primary line-clamp-1">
-                            {post.newsTitle || post.caption}
-                          </Text>
+                          <LayoutContainer className="flex items-center gap-1.5">
+                            {post.mediaType === 'VIDEO' && (
+                              <Badge variant="primary" size="sm">
+                                {texts.BADGE_VIDEO}
+                              </Badge>
+                            )}
+                            <Text className="text-xs font-bold text-text-primary line-clamp-1">
+                              {post.newsTitle || post.caption}
+                            </Text>
+                          </LayoutContainer>
                           <Text className="text-[11px] text-text-secondary line-clamp-1">
                             {post.caption}
                           </Text>

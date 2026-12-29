@@ -37,6 +37,7 @@ export const AdminSocialMediaFeature: React.FC = () => {
     articleUrl,
     setArticleUrl,
     imageUrl,
+    mediaType,
     caption,
     setCaption,
     selectedPlatforms,
@@ -50,6 +51,7 @@ export const AdminSocialMediaFeature: React.FC = () => {
     setIsCropModalOpen,
     cropImageSrc,
     fileInputRef,
+    videoInputRef,
     deleteTarget,
     setDeleteTarget,
     isDeleting,
@@ -58,7 +60,9 @@ export const AdminSocialMediaFeature: React.FC = () => {
     handleSelectNewsArticle,
     handleArticleSearchChange,
     handleTriggerImageUpload,
+    handleTriggerVideoUpload,
     handleFileChange,
+    handleVideoFileChange,
     handleOpenCropCurrent,
     handleCropSave,
     handleUseOriginal,
@@ -137,9 +141,13 @@ export const AdminSocialMediaFeature: React.FC = () => {
             articleUrl={articleUrl}
             onChangeArticleUrl={setArticleUrl}
             imageUrl={imageUrl}
+            mediaType={mediaType}
             fileInputRef={fileInputRef}
+            videoInputRef={videoInputRef}
             onTriggerUpload={handleTriggerImageUpload}
+            onTriggerVideoUpload={handleTriggerVideoUpload}
             onFileChange={handleFileChange}
+            onVideoFileChange={handleVideoFileChange}
             onOpenCropCurrent={handleOpenCropCurrent}
             onRemoveImage={handleRemoveImage}
             caption={caption}
@@ -163,6 +171,7 @@ export const AdminSocialMediaFeature: React.FC = () => {
             selectedPlatforms={selectedPlatforms}
             channels={channels}
             imageUrl={imageUrl}
+            mediaType={mediaType}
             articleUrl={articleUrl}
             previewCaptions={previewCaptions}
           />
