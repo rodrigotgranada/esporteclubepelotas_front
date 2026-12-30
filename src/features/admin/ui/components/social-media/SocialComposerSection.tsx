@@ -148,7 +148,7 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
         />
       </FormField>
 
-      <FormField label={texts.LABEL_ARTICLE_URL} required>
+      <FormField label={texts.LABEL_ARTICLE_URL}>
         <Input
           value={articleUrl}
           onChange={(e) => onChangeArticleUrl(e.target.value)}

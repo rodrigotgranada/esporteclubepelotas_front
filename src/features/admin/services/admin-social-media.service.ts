@@ -34,7 +34,7 @@ export interface SocialPostItem {
   id: string;
   newsArticleId?: string | null;
   newsTitle?: string | null;
-  articleUrl: string;
+  articleUrl?: string | null;
   imageUrl: string;
   mediaType?: SocialMediaType;
   caption: string;
@@ -46,7 +46,7 @@ export interface SocialPostItem {
 export interface CreateSocialPostPayload {
   newsArticleId?: string | null;
   newsTitle?: string | null;
-  articleUrl: string;
+  articleUrl?: string | null;
   imageUrl: string;
   mediaType?: SocialMediaType;
   caption: string;
