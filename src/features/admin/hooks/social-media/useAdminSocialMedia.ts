@@ -45,10 +45,13 @@ export function buildPreviewCaptionForPlatform(
     return trimmedBase;
   }
 
+  if (!cleanUrl || !cta) {
+    return trimmedBase;
+  }
   if (!trimmedBase) {
     return cta;
   }
-  if (!cta || trimmedBase.toLowerCase().includes(cta.toLowerCase())) {
+  if (trimmedBase.toLowerCase().includes(cta.toLowerCase())) {
     return trimmedBase;
   }
   return `${trimmedBase}\n\n${cta}`;
@@ -406,7 +409,8 @@ export function useAdminSocialMedia() {
       toast.error(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.VALIDATION_MISSING_IMAGE);
       return;
     }
-    if (!/^https?:\/\/.+/i.test(articleUrl.trim())) {
+    const trimmedUrl = articleUrl.trim();
+    if (trimmedUrl && !/^https?:\/\/.+/i.test(trimmedUrl)) {
       toast.error(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.VALIDATION_MISSING_URL);
       return;
     }
@@ -434,7 +438,7 @@ export function useAdminSocialMedia() {
         return adminSocialMediaService.createPost({
           newsArticleId: selectedArticleId || null,
           newsTitle: newsTitle || null,
-          articleUrl: articleUrl.trim(),
+          articleUrl: articleUrl.trim() || null,
           imageUrl: finalImageUrl,
           mediaType,
           caption: caption.trim(),
@@ -480,7 +484,7 @@ export function useAdminSocialMedia() {
     setPendingVideoFile(null);
     setSelectedArticleId(post.newsArticleId || '');
     setNewsTitle(post.newsTitle || '');
-    setArticleUrl(post.articleUrl);
+    setArticleUrl(post.articleUrl || '');
     setMediaType(post.mediaType || 'IMAGE');
     setImageUrl(post.imageUrl);
     setCaption(post.caption);

@@ -55,6 +55,14 @@ describe('SocialPlatformPreview & caption rules', () => {
     expect(fbCaption).toContain('https://ecpelotas.com.br/noticias/vitoria');
     expect(igCaption).toContain('link da bio');
     expect(igCaption).not.toContain('https://ecpelotas.com.br/noticias/vitoria');
+
+    const igStandalone = buildPreviewCaptionForPlatform(
+      'INSTAGRAM',
+      channels[1],
+      'Feliz aniversário, Pelotas!',
+      '',
+    );
+    expect(igStandalone).toBe('Feliz aniversário, Pelotas!');
   });
 
   it('renders only enabled social submodules in preview tabs', () => {

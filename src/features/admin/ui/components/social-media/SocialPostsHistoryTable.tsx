@@ -158,15 +158,19 @@ export const SocialPostsHistoryTable: React.FC<SocialPostsHistoryTableProps> = (
                       </LayoutContainer>
                     </TableCell>
                     <TableCell>
-                      <a
-                        href={post.articleUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-[200px] truncate"
-                      >
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                        <Text as="span" className="truncate">{post.articleUrl}</Text>
-                      </a>
+                      {post.articleUrl ? (
+                        <a
+                          href={post.articleUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-[200px] truncate"
+                        >
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                          <Text as="span" className="truncate">{post.articleUrl}</Text>
+                        </a>
+                      ) : (
+                        <Text className="text-xs text-text-secondary">{texts.NO_LINK}</Text>
+                      )}
                     </TableCell>
                     <TableCell className="text-right">
                       <LayoutContainer className="inline-flex items-center gap-1">
