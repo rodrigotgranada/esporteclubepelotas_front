@@ -118,16 +118,43 @@ export const SocialPostsHistoryTable: React.FC<SocialPostsHistoryTableProps> = (
                       </LayoutContainer>
                     </TableCell>
                     <TableCell>
-                      <LayoutContainer className="flex flex-wrap gap-1.5">
-                        {post.targets.map((target) => (
-                          <Badge
-                            key={target.id}
-                            variant={target.targetStatus === 'PUBLISHED' ? 'success' : 'primary'}
-                            size="sm"
-                          >
-                            {target.platform} · {getStatusLabel(target.targetStatus)}
-                          </Badge>
-                        ))}
+                      <LayoutContainer className="flex flex-col gap-1.5">
+                        <LayoutContainer className="flex flex-wrap items-center gap-1.5">
+                          {post.targets.map((target) => (
+                            <LayoutContainer key={target.id} className="inline-flex items-center gap-1">
+                              <Badge
+                                variant={
+                                  target.targetStatus === 'PUBLISHED'
+                                    ? 'success'
+                                    : target.targetStatus === 'FAILED'
+                                      ? 'warning'
+                                      : 'primary'
+                                }
+                                size="sm"
+                              >
+                                {target.platform} · {getStatusLabel(target.targetStatus)}
+                              </Badge>
+                              {target.externalPostUrl && (
+                                <a
+                                  href={target.externalPostUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-primary hover:underline"
+                                >
+                                  <ExternalLink className="w-3 h-3 shrink-0" />
+                                  <Text as="span">{texts.BTN_OPEN_LIVE_POST}</Text>
+                                </a>
+                              )}
+                            </LayoutContainer>
+                          ))}
+                        </LayoutContainer>
+                        {post.targets
+                          .filter((t) => Boolean(t.errorMessage))
+                          .map((t) => (
+                            <Text key={`err-${t.id}`} className="text-[11px] text-[#ea580c]">
+                              {`${t.platform}: ${t.errorMessage}`}
+                            </Text>
+                          ))}
                       </LayoutContainer>
                     </TableCell>
                     <TableCell>

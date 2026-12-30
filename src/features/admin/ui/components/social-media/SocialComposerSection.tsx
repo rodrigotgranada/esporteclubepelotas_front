@@ -93,6 +93,9 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
 }) => {
   const texts = ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER;
   const enabledChannels = channels.filter((c) => c.enabled);
+  const hasLiveTarget = enabledChannels.some(
+    (c) => c.publishMode === 'LIVE' && selectedPlatforms.includes(c.platform),
+  );
   const resolvedImage = imageUrl
     ? isBlobUrl(imageUrl)
       ? imageUrl
@@ -331,7 +334,11 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
           disabled={enabledChannels.length === 0 || selectedPlatforms.length === 0}
           leftIcon={<Send className="w-4 h-4" />}
         >
-          {isSaving && savingLabel ? savingLabel : texts.BTN_SUBMIT_PREVIEW}
+          {isSaving && savingLabel
+            ? savingLabel
+            : hasLiveTarget
+              ? texts.BTN_SUBMIT_LIVE
+              : texts.BTN_SUBMIT_PREVIEW}
         </Button>
       </LayoutContainer>
     </LayoutContainer>
