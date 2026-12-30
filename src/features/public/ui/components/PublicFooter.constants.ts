@@ -48,6 +48,8 @@ export const PUBLIC_FOOTER_TEXTS = {
   COPYRIGHT_FALLBACK:
     '© 2026 Esporte Clube Pelotas. Todos os direitos reservados.',
   CNPJ: 'CNPJ: 92.213.238/0001-90',
+  PRIVACY_POLICY_LABEL: 'Política de Privacidade',
+  TERMS_OF_USE_LABEL: 'Termos de Uso',
   DEVELOPED_BY: 'Portal Oficial Áureo-Cerúleo',
   DEVELOPED_BY_PREFIX: 'Desenvolvido por',
 
