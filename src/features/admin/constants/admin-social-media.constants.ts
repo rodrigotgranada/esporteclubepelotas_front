@@ -29,6 +29,12 @@ export const ADMIN_SOCIAL_MEDIA_TEXTS = {
 
   COMPOSER: {
     SECTION_TITLE: 'Preparar Postagem a partir de Matéria',
+    LABEL_PLACEMENT: 'Destino da Publicação',
+    PLACEMENT_FEED: 'Feed / Reels (Padrão)',
+    PLACEMENT_STORY: 'Story 24h (Instagram & Facebook)',
+    STORY_API_NOTE:
+      'Stories aceitam foto (PNG/JPG) ou vídeo vertical (9:16). Pela API oficial da Meta, Stories não exibem legenda nem botão clicável de link — inclua chamadas visuais direto na arte.',
+    STORY_TIKTOK_UNSUPPORTED: 'TikTok não possui publicação separada de Stories via API.',
     LABEL_SELECT_NEWS: 'Importar Matéria Publicada (Opcional)',
     PLACEHOLDER_SELECT_NEWS: 'Selecione ou busque uma matéria para preencher capa, texto e link...',
     SEARCH_NEWS_PLACEHOLDER: 'Digite o título ou assunto da matéria...',
@@ -48,6 +54,7 @@ export const ADMIN_SOCIAL_MEDIA_TEXTS = {
     VIDEO_TOO_LARGE: 'O vídeo excede o limite de 50 MB permitido pelo servidor.',
     VIDEO_INVALID_FORMAT: 'Formato de vídeo não suportado. Utilize MP4, MOV ou WEBM.',
     LABEL_CAPTION: 'Descrição / Legenda Principal',
+    LABEL_CAPTION_OPTIONAL_STORY: 'Anotação Interna (Ignorada nos Stories pela API da Meta)',
     PLACEHOLDER_CAPTION: 'Escreva a chamada da postagem para os torcedores...',
     LABEL_TARGET_PLATFORMS: 'Redes Sociais de Destino',
     NO_ACTIVE_CHANNELS_WARNING:
@@ -81,6 +88,9 @@ export const ADMIN_SOCIAL_MEDIA_TEXTS = {
     FACEBOOK_SPONSORED: 'Agora mesmo · Público',
     INSTAGRAM_FEED_LABEL: 'Instagram Feed',
     INSTAGRAM_REELS_LABEL: 'Instagram Reels',
+    INSTAGRAM_STORY_LABEL: 'Instagram Stories · 24h',
+    FACEBOOK_STORY_LABEL: 'Facebook Stories · 24h',
+    STORY_PREVIEW_NOTE: 'Prévia Story 9:16 · Sem legenda ou link clicável pela API oficial da Meta.',
     TIKTOK_PHOTO_LABEL: 'TikTok Photo Post',
     TIKTOK_VIDEO_LABEL: 'TikTok Vídeo',
     INSTAGRAM_BIO_NOTE: 'Link na legenda é apenas informativo; CTA direciona para a bio.',
@@ -103,6 +113,7 @@ export const ADMIN_SOCIAL_MEDIA_TEXTS = {
     STATUS_PUBLISHED: 'Publicado',
     STATUS_FAILED: 'Falha',
     BADGE_VIDEO: 'Vídeo',
+    BADGE_STORY: 'Story 24h',
     NO_LINK: 'Sem link externo',
     BTN_OPEN_LIVE_POST: 'Ver post',
     BTN_REUSE: 'Carregar no compositor',

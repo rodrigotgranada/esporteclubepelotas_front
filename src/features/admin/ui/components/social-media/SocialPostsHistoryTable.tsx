@@ -101,14 +101,19 @@ export const SocialPostsHistoryTable: React.FC<SocialPostsHistoryTableProps> = (
                           )}
                         </LayoutContainer>
                         <LayoutContainer className="flex flex-col max-w-xs">
-                          <LayoutContainer className="flex items-center gap-1.5">
+                          <LayoutContainer className="flex flex-wrap items-center gap-1.5">
+                            {post.placement === 'STORY' && (
+                              <Badge variant="default" size="sm">
+                                {texts.BADGE_STORY}
+                              </Badge>
+                            )}
                             {post.mediaType === 'VIDEO' && (
                               <Badge variant="primary" size="sm">
                                 {texts.BADGE_VIDEO}
                               </Badge>
                             )}
                             <Text className="text-xs font-bold text-text-primary line-clamp-1">
-                              {post.newsTitle || post.caption}
+                              {post.newsTitle || post.caption || texts.BADGE_STORY}
                             </Text>
                           </LayoutContainer>
                           <Text className="text-[11px] text-text-secondary line-clamp-1">

@@ -38,6 +38,7 @@ export const AdminSocialMediaFeature: React.FC = () => {
     setArticleUrl,
     imageUrl,
     mediaType,
+    placement,
     caption,
     setCaption,
     selectedPlatforms,
@@ -68,6 +69,7 @@ export const AdminSocialMediaFeature: React.FC = () => {
     handleUseOriginal,
     handleRemoveImage,
     handleToggleTargetPlatform,
+    handleChangePlacement,
     handleCustomCaptionChange,
     handleSubmitPost,
     handleLoadPostToEditor,
@@ -148,6 +150,8 @@ export const AdminSocialMediaFeature: React.FC = () => {
             onChangeArticleUrl={setArticleUrl}
             imageUrl={imageUrl}
             mediaType={mediaType}
+            placement={placement}
+            onChangePlacement={handleChangePlacement}
             fileInputRef={fileInputRef}
             videoInputRef={videoInputRef}
             onTriggerUpload={handleTriggerImageUpload}
@@ -178,6 +182,7 @@ export const AdminSocialMediaFeature: React.FC = () => {
             channels={channels}
             imageUrl={imageUrl}
             mediaType={mediaType}
+            placement={placement}
             articleUrl={articleUrl}
             previewCaptions={previewCaptions}
           />

@@ -15,6 +15,7 @@ import { Globe, Camera, Music2, ExternalLink, Heart, MessageCircle, Share2 } fro
 import {
   SocialChannelItem,
   SocialMediaType,
+  SocialPlacement,
   SocialPlatform,
 } from '../../../services/admin-social-media.service';
 import { ADMIN_SOCIAL_MEDIA_TEXTS } from '../../../constants/admin-social-media.constants';
@@ -28,6 +29,7 @@ interface SocialPlatformPreviewProps {
   channels: SocialChannelItem[];
   imageUrl: string;
   mediaType?: SocialMediaType;
+  placement?: SocialPlacement;
   articleUrl: string;
   previewCaptions: Record<SocialPlatform, string>;
 }
@@ -39,11 +41,15 @@ export const SocialPlatformPreview: React.FC<SocialPlatformPreviewProps> = ({
   channels,
   imageUrl,
   mediaType = 'IMAGE',
+  placement = 'FEED',
   articleUrl,
   previewCaptions,
 }) => {
   const texts = ADMIN_SOCIAL_MEDIA_TEXTS.PREVIEW;
-  const enabledChannels = channels.filter((c) => c.enabled);
+  const isStory = placement === 'STORY';
+  const enabledChannels = channels.filter(
+    (c) => c.enabled && (!isStory || c.platform !== 'TIKTOK'),
+  );
   const currentChannel = channels.find((c) => c.platform === activePlatform);
   const resolvedImage = imageUrl
     ? isBlobUrl(imageUrl)
@@ -101,7 +107,11 @@ export const SocialPlatformPreview: React.FC<SocialPlatformPreviewProps> = ({
       {/* Mockup Card */}
       <LayoutContainer
         className={`rounded-2xl border border-border overflow-hidden bg-[#071126] mx-auto ${
-          activePlatform === 'TIKTOK' ? 'max-w-[320px]' : 'max-w-md'
+          isStory
+            ? 'max-w-[290px]'
+            : activePlatform === 'TIKTOK'
+              ? 'max-w-[320px]'
+              : 'max-w-md'
         }`}
       >
         {/* Header da Rede */}
@@ -121,28 +131,32 @@ export const SocialPlatformPreview: React.FC<SocialPlatformPreviewProps> = ({
                 {currentChannel?.accountHandle || 'Esporte Clube Pelotas'}
               </Text>
               <Text className="text-[10px] text-gray-400">
-                {activePlatform === 'FACEBOOK'
-                  ? texts.FACEBOOK_SPONSORED
-                  : activePlatform === 'INSTAGRAM'
-                    ? mediaType === 'VIDEO'
-                      ? texts.INSTAGRAM_REELS_LABEL
-                      : texts.INSTAGRAM_FEED_LABEL
-                    : mediaType === 'VIDEO'
-                      ? texts.TIKTOK_VIDEO_LABEL
-                      : texts.TIKTOK_PHOTO_LABEL}
+                {isStory
+                  ? activePlatform === 'FACEBOOK'
+                    ? texts.FACEBOOK_STORY_LABEL
+                    : texts.INSTAGRAM_STORY_LABEL
+                  : activePlatform === 'FACEBOOK'
+                    ? texts.FACEBOOK_SPONSORED
+                    : activePlatform === 'INSTAGRAM'
+                      ? mediaType === 'VIDEO'
+                        ? texts.INSTAGRAM_REELS_LABEL
+                        : texts.INSTAGRAM_FEED_LABEL
+                      : mediaType === 'VIDEO'
+                        ? texts.TIKTOK_VIDEO_LABEL
+                        : texts.TIKTOK_PHOTO_LABEL}
               </Text>
             </LayoutContainer>
           </LayoutContainer>
 
-          {activePlatform === 'FACEBOOK' && articleUrl && (
+          {!isStory && activePlatform === 'FACEBOOK' && articleUrl && (
             <Badge variant="primary" size="sm">
               {texts.CLICKABLE_LINK_TAG}
             </Badge>
           )}
         </LayoutContainer>
 
-        {/* Facebook exibe texto acima da foto */}
-        {activePlatform === 'FACEBOOK' && (
+        {/* Facebook exibe texto acima da foto apenas no Feed */}
+        {!isStory && activePlatform === 'FACEBOOK' && (
           <LayoutContainer className="px-4 py-3 space-y-2">
             <Text className="text-xs text-gray-200 whitespace-pre-line break-words leading-relaxed">
               {displayCaption || texts.EMPTY_PREVIEW_TEXT}
@@ -161,11 +175,13 @@ export const SocialPlatformPreview: React.FC<SocialPlatformPreviewProps> = ({
         {/* Mídia */}
         <LayoutContainer
           className={`relative w-full bg-[#040A18] ${
-            activePlatform === 'TIKTOK' || (mediaType === 'VIDEO' && activePlatform === 'INSTAGRAM')
-              ? 'aspect-[9/12]'
-              : activePlatform === 'INSTAGRAM'
-                ? 'aspect-square'
-                : 'aspect-video'
+            isStory
+              ? 'aspect-[9/16]'
+              : activePlatform === 'TIKTOK' || (mediaType === 'VIDEO' && activePlatform === 'INSTAGRAM')
+                ? 'aspect-[9/12]'
+                : activePlatform === 'INSTAGRAM'
+                  ? 'aspect-square'
+                  : 'aspect-video'
           }`}
         >
           {resolvedImage ? (
@@ -192,29 +208,37 @@ export const SocialPlatformPreview: React.FC<SocialPlatformPreviewProps> = ({
           )}
         </LayoutContainer>
 
-        {/* Barra de ações simulada + legenda IG/TikTok */}
+        {/* Barra de ações simulada + legenda (Feed) ou aviso (Story) */}
         <LayoutContainer className="px-4 py-3 space-y-2 bg-[#0b1a32]/80">
-          <LayoutContainer className="flex items-center gap-4 text-gray-400">
-            <Heart className="w-4 h-4" />
-            <MessageCircle className="w-4 h-4" />
-            <Share2 className="w-4 h-4" />
-          </LayoutContainer>
+          {isStory ? (
+            <Text className="text-[11px] text-amber-400/90 text-center">
+              {texts.STORY_PREVIEW_NOTE}
+            </Text>
+          ) : (
+            <>
+              <LayoutContainer className="flex items-center gap-4 text-gray-400">
+                <Heart className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4" />
+                <Share2 className="w-4 h-4" />
+              </LayoutContainer>
 
-          {activePlatform !== 'FACEBOOK' && (
-            <Text className="text-xs text-gray-200 whitespace-pre-line break-words leading-relaxed">
-              {displayCaption || texts.EMPTY_PREVIEW_TEXT}
-            </Text>
-          )}
+              {activePlatform !== 'FACEBOOK' && (
+                <Text className="text-xs text-gray-200 whitespace-pre-line break-words leading-relaxed">
+                  {displayCaption || texts.EMPTY_PREVIEW_TEXT}
+                </Text>
+              )}
 
-          {activePlatform === 'INSTAGRAM' && (
-            <Text className="text-[11px] text-amber-400/90 pt-1">
-              {texts.INSTAGRAM_BIO_NOTE}
-            </Text>
-          )}
-          {activePlatform === 'TIKTOK' && (
-            <Text className="text-[11px] text-amber-400/90 pt-1">
-              {texts.TIKTOK_CAPTION_NOTE}
-            </Text>
+              {activePlatform === 'INSTAGRAM' && (
+                <Text className="text-[11px] text-amber-400/90 pt-1">
+                  {texts.INSTAGRAM_BIO_NOTE}
+                </Text>
+              )}
+              {activePlatform === 'TIKTOK' && (
+                <Text className="text-[11px] text-amber-400/90 pt-1">
+                  {texts.TIKTOK_CAPTION_NOTE}
+                </Text>
+              )}
+            </>
           )}
         </LayoutContainer>
       </LayoutContainer>

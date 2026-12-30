@@ -5,6 +5,7 @@ export type SocialPlatform = 'FACEBOOK' | 'INSTAGRAM' | 'TIKTOK';
 export type SocialPublishMode = 'PREVIEW' | 'LIVE';
 export type SocialTargetStatus = 'SIMULATED' | 'READY' | 'PUBLISHED' | 'FAILED';
 export type SocialMediaType = 'IMAGE' | 'VIDEO';
+export type SocialPlacement = 'FEED' | 'STORY';
 
 export interface SocialChannelItem {
   id: string;
@@ -37,6 +38,7 @@ export interface SocialPostItem {
   articleUrl?: string | null;
   imageUrl: string;
   mediaType?: SocialMediaType;
+  placement?: SocialPlacement;
   caption: string;
   createdByName?: string | null;
   targets: SocialPostTargetItem[];
@@ -49,7 +51,8 @@ export interface CreateSocialPostPayload {
   articleUrl?: string | null;
   imageUrl: string;
   mediaType?: SocialMediaType;
-  caption: string;
+  placement?: SocialPlacement;
+  caption?: string;
   platforms: SocialPlatform[];
   customCaptions?: Partial<Record<SocialPlatform, string>>;
 }
