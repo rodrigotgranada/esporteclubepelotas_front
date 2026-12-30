@@ -21,6 +21,7 @@ import { ImagePlus, Film, Crop, Trash2, Send, Sparkles, Info } from 'lucide-reac
 import {
   SocialChannelItem,
   SocialMediaType,
+  SocialPlacement,
   SocialPlatform,
 } from '../../../services/admin-social-media.service';
 import { NewsArticleData } from '../../../services/admin-news.service';
@@ -39,6 +40,8 @@ interface SocialComposerSectionProps {
   onChangeArticleUrl: (value: string) => void;
   imageUrl: string;
   mediaType?: SocialMediaType;
+  placement?: SocialPlacement;
+  onChangePlacement?: (placement: SocialPlacement) => void;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   videoInputRef?: React.RefObject<HTMLInputElement | null>;
   onTriggerUpload: () => void;
@@ -71,6 +74,8 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
   onChangeArticleUrl,
   imageUrl,
   mediaType = 'IMAGE',
+  placement = 'FEED',
+  onChangePlacement,
   fileInputRef,
   videoInputRef,
   onTriggerUpload,
@@ -131,6 +136,38 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
           {texts.SECTION_TITLE}
         </Title>
       </LayoutContainer>
+
+      {onChangePlacement && (
+        <FormField label={texts.LABEL_PLACEMENT}>
+          <LayoutContainer className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={placement === 'FEED' ? 'primary' : 'outline'}
+              onClick={() => onChangePlacement('FEED')}
+              disabled={isSaving}
+            >
+              {texts.PLACEMENT_FEED}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={placement === 'STORY' ? 'primary' : 'outline'}
+              onClick={() => onChangePlacement('STORY')}
+              disabled={isSaving}
+            >
+              {texts.PLACEMENT_STORY}
+            </Button>
+          </LayoutContainer>
+        </FormField>
+      )}
+
+      {placement === 'STORY' && (
+        <LayoutContainer className="rounded-xl border border-primary/35 bg-primary/10 p-3 flex items-start gap-2.5 text-xs text-text-primary">
+          <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+          <Text>{texts.STORY_API_NOTE}</Text>
+        </LayoutContainer>
+      )}
 
       <FormField label={texts.LABEL_SELECT_NEWS}>
         <SearchableSelect
@@ -261,12 +298,15 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
         </LayoutContainer>
       </FormField>
 
-      <FormField label={texts.LABEL_CAPTION} required>
+      <FormField
+        label={placement === 'STORY' ? texts.LABEL_CAPTION_OPTIONAL_STORY : texts.LABEL_CAPTION}
+        required={placement === 'FEED'}
+      >
         <Textarea
           value={caption}
           onChange={(e) => onChangeCaption(e.target.value)}
           placeholder={texts.PLACEHOLDER_CAPTION}
-          rows={4}
+          rows={placement === 'STORY' ? 2 : 4}
           disabled={isSaving}
         />
       </FormField>
@@ -282,15 +322,22 @@ export const SocialComposerSection: React.FC<SocialComposerSectionProps> = ({
           </LayoutContainer>
         ) : (
           <LayoutContainer className="flex flex-wrap gap-3">
-            {enabledChannels.map((ch) => (
-              <Checkbox
-                key={ch.platform}
-                label={ch.displayName}
-                checked={selectedPlatforms.includes(ch.platform)}
-                onChange={() => onTogglePlatform(ch.platform)}
-                disabled={isSaving}
-              />
-            ))}
+            {enabledChannels.map((ch) => {
+              const isStoryTikTokDisabled = placement === 'STORY' && ch.platform === 'TIKTOK';
+              return (
+                <Checkbox
+                  key={ch.platform}
+                  label={
+                    isStoryTikTokDisabled
+                      ? `${ch.displayName} (${texts.STORY_TIKTOK_UNSUPPORTED})`
+                      : ch.displayName
+                  }
+                  checked={selectedPlatforms.includes(ch.platform)}
+                  onChange={() => onTogglePlatform(ch.platform)}
+                  disabled={isSaving || isStoryTikTokDisabled}
+                />
+              );
+            })}
           </LayoutContainer>
         )}
 

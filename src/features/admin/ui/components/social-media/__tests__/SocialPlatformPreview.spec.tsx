@@ -112,4 +112,30 @@ describe('SocialPlatformPreview & caption rules', () => {
     expect(screen.getByText('Instagram Reels')).toBeInTheDocument();
     expect(screen.getByLabelText('Prévia de Vídeo')).toBeInTheDocument();
   });
+
+  it('renders 9:16 Story mockup without caption or TikTok in STORY placement', () => {
+    render(
+      <SocialPlatformPreview
+        activePlatform="INSTAGRAM"
+        onSelectPlatform={jest.fn()}
+        selectedPlatforms={['INSTAGRAM', 'FACEBOOK']}
+        channels={channels.map((c) => ({ ...c, enabled: true }))}
+        imageUrl="/uploads/social-media/story.png"
+        mediaType="IMAGE"
+        placement="STORY"
+        articleUrl=""
+        previewCaptions={{
+          FACEBOOK: '',
+          INSTAGRAM: '',
+          TIKTOK: '',
+        }}
+      />,
+    );
+
+    expect(screen.getByText('Instagram Stories · 24h')).toBeInTheDocument();
+    expect(screen.queryByText('TikTok')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Prévia Story 9:16 · Sem legenda ou link clicável pela API oficial da Meta.'),
+    ).toBeInTheDocument();
+  });
 });

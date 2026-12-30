@@ -8,9 +8,16 @@ import {
   adminSocialMediaService,
   SocialChannelItem,
   SocialMediaType,
+  SocialPlacement,
   SocialPlatform,
   SocialPostItem,
 } from '../../services/admin-social-media.service';
+import {
+  buildPreviewCaptionForPlatform,
+  sortArticlesByMostRecent,
+} from './social-media.helpers';
+
+export { buildPreviewCaptionForPlatform };
 import { adminNewsService, NewsArticleData } from '../../services/admin-news.service';
 import { ADMIN_SOCIAL_MEDIA_TEXTS } from '../../constants/admin-social-media.constants';
 import {
@@ -21,49 +28,6 @@ import {
 } from '@/shared/hooks';
 import { useRealtimeEvents } from '@/shared/hooks/useRealtimeEvents';
 import { getSiteUrl, resolveMediaUrl, getApiErrorMessage } from '@/shared/utils';
-
-export function buildPreviewCaptionForPlatform(
-  platform: SocialPlatform,
-  channel: SocialChannelItem | undefined,
-  baseCaption: string,
-  articleUrl: string,
-  customCaption?: string,
-): string {
-  if (customCaption && customCaption.trim()) {
-    return customCaption.trim();
-  }
-  const trimmedBase = baseCaption.trim();
-  const cleanUrl = articleUrl.trim();
-  const cta = channel?.bioLinkCta?.trim() || '';
-
-  if (platform === 'FACEBOOK') {
-    if (!trimmedBase && !cleanUrl) return '';
-    if (cleanUrl && !trimmedBase.includes(cleanUrl)) {
-      const parts = [trimmedBase, cta, cleanUrl].filter(Boolean);
-      return parts.join('\n\n');
-    }
-    return trimmedBase;
-  }
-
-  if (!cleanUrl || !cta) {
-    return trimmedBase;
-  }
-  if (!trimmedBase) {
-    return cta;
-  }
-  if (trimmedBase.toLowerCase().includes(cta.toLowerCase())) {
-    return trimmedBase;
-  }
-  return `${trimmedBase}\n\n${cta}`;
-}
-
-function sortArticlesByMostRecent(list: NewsArticleData[]): NewsArticleData[] {
-  return [...list].sort((a, b) => {
-    const aTime = new Date(a.publishedAt || a.createdAt || a.updatedAt || 0).getTime();
-    const bTime = new Date(b.publishedAt || b.createdAt || b.updatedAt || 0).getTime();
-    return bTime - aTime;
-  });
-}
 
 export function useAdminSocialMedia() {
   const { user } = useAuthStore();
@@ -85,6 +49,7 @@ export function useAdminSocialMedia() {
   const [articleUrl, setArticleUrl] = useState<string>('');
   const [imageUrl, setImageUrl] = useState<string>('');
   const [mediaType, setMediaType] = useState<SocialMediaType>('IMAGE');
+  const [placement, setPlacement] = useState<SocialPlacement>('FEED');
   const [pendingImageBlob, setPendingImageBlob] = useState<Blob | null>(null);
   const [pendingVideoFile, setPendingVideoFile] = useState<File | null>(null);
   const [caption, setCaption] = useState<string>('');
@@ -377,7 +342,22 @@ export function useAdminSocialMedia() {
     setImageUrl('');
   };
 
+  const handleChangePlacement = (nextPlacement: SocialPlacement) => {
+    setPlacement(nextPlacement);
+    if (nextPlacement === 'STORY') {
+      setSelectedPlatforms((prev) => {
+        const withoutTikTok = prev.filter((p) => p !== 'TIKTOK');
+        return withoutTikTok;
+      });
+      if (activePreviewPlatform === 'TIKTOK') {
+        const fallback = enabledChannels.find((c) => c.platform !== 'TIKTOK')?.platform || 'INSTAGRAM';
+        setActivePreviewPlatform(fallback);
+      }
+    }
+  };
+
   const handleToggleTargetPlatform = (platform: SocialPlatform) => {
+    if (placement === 'STORY' && platform === 'TIKTOK') return;
     const ch = channelsByPlatform[platform];
     if (!ch?.enabled) return;
 
@@ -414,7 +394,7 @@ export function useAdminSocialMedia() {
       toast.error(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.VALIDATION_MISSING_URL);
       return;
     }
-    if (!caption.trim()) {
+    if (placement === 'FEED' && !caption.trim()) {
       toast.error(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.VALIDATION_MISSING_CAPTION);
       return;
     }
@@ -441,6 +421,7 @@ export function useAdminSocialMedia() {
           articleUrl: articleUrl.trim() || null,
           imageUrl: finalImageUrl,
           mediaType,
+          placement,
           caption: caption.trim(),
           platforms: selectedPlatforms,
           customCaptions: cleanOverrides,
@@ -486,6 +467,7 @@ export function useAdminSocialMedia() {
     setNewsTitle(post.newsTitle || '');
     setArticleUrl(post.articleUrl || '');
     setMediaType(post.mediaType || 'IMAGE');
+    setPlacement(post.placement || 'FEED');
     setImageUrl(post.imageUrl);
     setCaption(post.caption);
     const activeTargetPlatforms = post.targets
@@ -556,6 +538,7 @@ export function useAdminSocialMedia() {
     setArticleUrl,
     imageUrl,
     mediaType,
+    placement,
     caption,
     setCaption,
     selectedPlatforms,
@@ -586,6 +569,7 @@ export function useAdminSocialMedia() {
     handleUseOriginal,
     handleRemoveImage,
     handleToggleTargetPlatform,
+    handleChangePlacement,
     handleCustomCaptionChange,
     handleSubmitPost,
     handleLoadPostToEditor,
