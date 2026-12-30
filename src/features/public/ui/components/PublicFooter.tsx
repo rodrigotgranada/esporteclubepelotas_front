@@ -424,7 +424,21 @@ export const PublicFooter = () => {
             {copyrightText}
           </Text>
 
-          <LayoutContainer className="flex items-center gap-4 text-center sm:text-right">
+          <LayoutContainer className="flex flex-wrap items-center justify-center sm:justify-end gap-3 text-center sm:text-right">
+            <Link
+              href="/politica-de-privacidade"
+              className="hover:text-primary transition-colors underline-offset-4 hover:underline"
+            >
+              {PUBLIC_FOOTER_TEXTS.PRIVACY_POLICY_LABEL}
+            </Link>
+            <span>•</span>
+            <Link
+              href="/termos-de-uso"
+              className="hover:text-primary transition-colors underline-offset-4 hover:underline"
+            >
+              {PUBLIC_FOOTER_TEXTS.TERMS_OF_USE_LABEL}
+            </Link>
+            <span>•</span>
             <span>{PUBLIC_FOOTER_TEXTS.CNPJ}</span>
             <span>•</span>
             <span className="font-semibold text-text-primary">

@@ -24,6 +24,8 @@ const STATIC_ROUTES = [
   '/uniformes',
   '/socio',
   '/transparencia',
+  '/politica-de-privacidade',
+  '/termos-de-uso',
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
