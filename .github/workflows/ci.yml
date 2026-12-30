@@ -6,10 +6,16 @@ on:
   pull_request:
     branches: [main, master, develop]
 
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   frontend-next:
     name: Next.js - Lint, Jest & Build
     runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
