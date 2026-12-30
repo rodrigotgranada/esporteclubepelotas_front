@@ -5,6 +5,9 @@ export const ADMIN_SOCIAL_MEDIA_TEXTS = {
   PREVIEW_MODE_BANNER_TITLE: 'Modo Pré-visualização / Simulação Ativo',
   PREVIEW_MODE_BANNER_DESC:
     'Enquanto as credenciais oficiais da Meta e TikTok do clube não estiverem conectadas, este módulo simula e registra o histórico completo sem disparar postagens reais nas redes.',
+  LIVE_MODE_BANNER_TITLE: 'Modo Produção (LIVE) Ativo',
+  LIVE_MODE_BANNER_DESC:
+    'Ao menos uma rede social está em Produção (LIVE). Ao enviar, as redes configuradas publicarão diretamente na API oficial e o histórico mostrará o link ou eventual retorno.',
   BTN_CONFIGURE_APPS: 'Configurar Apps & Tokens (Meta / TikTok)',
   LOADING: 'Carregando módulo de Redes Sociais...',
 
@@ -56,13 +59,16 @@ export const ADMIN_SOCIAL_MEDIA_TEXTS = {
       'TikTok: requer verificação de domínio e aprovação de auditoria para sair do modo privado quando em produção.',
     CUSTOM_CAPTION_TOGGLE: 'Personalizar texto exclusivo para esta rede (opcional)',
     BTN_SUBMIT_PREVIEW: 'Registrar Simulação de Postagem',
+    BTN_SUBMIT_LIVE: 'Publicar nas Redes Selecionadas',
     BTN_UPLOADING_IMAGE: 'Enviando mídia...',
-    BTN_SAVING_POST: 'Registrando prévia...',
+    BTN_SAVING_POST: 'Publicando / Registrando...',
     VALIDATION_MISSING_PLATFORM: 'Selecione pelo menos uma rede social ativa.',
     VALIDATION_MISSING_IMAGE: 'Selecione a capa de uma matéria ou envie uma imagem/vídeo.',
     VALIDATION_MISSING_URL: 'Informe o link válido da matéria (http:// ou https://).',
     VALIDATION_MISSING_CAPTION: 'Informe a descrição da postagem.',
     POST_SUCCESS: 'Postagem simulada registrada no histórico com sucesso!',
+    POST_LIVE_SUCCESS: 'Publicação enviada com sucesso para as redes em Produção!',
+    POST_PARTIAL_ERROR: 'Postagem registrada com falha parcial em alguma rede. Veja o detalhe no histórico.',
     POST_ERROR: 'Não foi possível registrar a postagem social.',
   },
 
@@ -97,6 +103,7 @@ export const ADMIN_SOCIAL_MEDIA_TEXTS = {
     STATUS_PUBLISHED: 'Publicado',
     STATUS_FAILED: 'Falha',
     BADGE_VIDEO: 'Vídeo',
+    BTN_OPEN_LIVE_POST: 'Ver post',
     BTN_REUSE: 'Carregar no compositor',
     BTN_DELETE: 'Excluir',
     DELETE_MODAL_TITLE: 'Excluir Registro Social',

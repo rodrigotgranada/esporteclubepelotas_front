@@ -82,6 +82,8 @@ export const AdminSocialMediaFeature: React.FC = () => {
     );
   }
 
+  const hasLiveChannel = channels.some((c) => c.enabled && c.publishMode === 'LIVE');
+
   return (
     <LayoutContainer className="space-y-6 animate-in fade-in duration-300">
       <LayoutContainer className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-border pb-5">
@@ -91,8 +93,8 @@ export const AdminSocialMediaFeature: React.FC = () => {
             <Title level="h1" className="text-2xl font-black text-text-primary">
               {texts.PAGE_TITLE}
             </Title>
-            <Badge variant="primary" size="sm">
-              {texts.CHANNELS.MODE_PREVIEW}
+            <Badge variant={hasLiveChannel ? 'success' : 'primary'} size="sm">
+              {hasLiveChannel ? texts.CHANNELS.MODE_LIVE : texts.CHANNELS.MODE_PREVIEW}
             </Badge>
           </LayoutContainer>
           <Text className="text-sm text-text-secondary">{texts.PAGE_SUBTITLE}</Text>
@@ -115,8 +117,12 @@ export const AdminSocialMediaFeature: React.FC = () => {
       <LayoutContainer className="rounded-xl border border-primary/40 bg-primary/10 p-4 flex items-start gap-3">
         <AlertCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" />
         <LayoutContainer className="flex flex-col gap-0.5">
-          <Text className="text-sm font-bold text-text-primary">{texts.PREVIEW_MODE_BANNER_TITLE}</Text>
-          <Text className="text-xs text-text-secondary">{texts.PREVIEW_MODE_BANNER_DESC}</Text>
+          <Text className="text-sm font-bold text-text-primary">
+            {hasLiveChannel ? texts.LIVE_MODE_BANNER_TITLE : texts.PREVIEW_MODE_BANNER_TITLE}
+          </Text>
+          <Text className="text-xs text-text-secondary">
+            {hasLiveChannel ? texts.LIVE_MODE_BANNER_DESC : texts.PREVIEW_MODE_BANNER_DESC}
+          </Text>
         </LayoutContainer>
       </LayoutContainer>
 

@@ -443,7 +443,23 @@ export function useAdminSocialMedia() {
         });
       },
       onConfirmed: (created) => {
-        toast.success(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.POST_SUCCESS);
+        const failedTargets = (created.targets || []).filter((t) => t.targetStatus === 'FAILED');
+        const publishedTargets = (created.targets || []).filter(
+          (t) => t.targetStatus === 'PUBLISHED',
+        );
+
+        if (failedTargets.length > 0 && failedTargets.length === (created.targets || []).length) {
+          toast.error(
+            failedTargets[0]?.errorMessage || ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.POST_ERROR,
+          );
+        } else if (failedTargets.length > 0) {
+          toast.error(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.POST_PARTIAL_ERROR);
+        } else if (publishedTargets.length > 0) {
+          toast.success(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.POST_LIVE_SUCCESS);
+        } else {
+          toast.success(ADMIN_SOCIAL_MEDIA_TEXTS.COMPOSER.POST_SUCCESS);
+        }
+
         setPosts((prev) => [created, ...prev]);
         setPendingImageBlob(null);
         setPendingVideoFile(null);
