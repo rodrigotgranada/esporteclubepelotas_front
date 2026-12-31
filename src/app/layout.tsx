@@ -65,6 +65,11 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       images: [faviconConfig.ogImageUrl],
     },
+    verification: {
+      google:
+        process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
+        'BunHIifcSwf9rl-CIIdYhgmvwt4LeMAOXvZRllKBVK4',
+    },
   };
 }
 
