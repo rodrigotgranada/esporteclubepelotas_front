@@ -29,6 +29,10 @@ export const USER_ADMIN_DRAWER_TEXTS = {
     IS_PRIMARY_ADDRESS: 'Endereço Principal',
     ROLE: 'Cargos & Permissões (Multi-Role)',
     ROLE_ADMIN_BADGE: 'Painel /gestao',
+    PERMISSION_GROUPS: 'Grupos de Permissões (Acesso por Setor)',
+    PERMISSION_GROUPS_HELPER:
+      'Opcional: vincule pacotes de módulos criados pelo Owner (ex.: Estádio + História). Os acessos são somados aos cargos acima.',
+    PERMISSION_GROUPS_EMPTY: 'Nenhum grupo de permissões customizado cadastrado.',
     STATUS: 'Status',
     PASSWORD: 'Senha',
     PASSWORD_PLACEHOLDER_EDIT: 'Deixe em branco para não alterar',

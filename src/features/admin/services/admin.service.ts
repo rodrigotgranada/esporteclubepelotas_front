@@ -22,6 +22,7 @@ export interface UserAdminData {
   avatarUrl?: string;
   role: any;
   roles?: RoleAdminItem[];
+  permissionGroups?: PermissionGroupItem[];
   canAccessAdmin?: boolean;
   status: string;
   isActive: boolean;
@@ -39,6 +40,7 @@ export interface PermissionGroupItem {
   name: string;
   label: string;
   description?: string;
+  canAccessAdmin?: boolean;
   permissions: string[];
 }
 
@@ -195,6 +197,7 @@ export const adminService = {
     name: string;
     label: string;
     description?: string;
+    canAccessAdmin?: boolean;
     permissions: string[];
   }): Promise<PermissionGroupItem> => {
     const response = await api.post<PermissionGroupItem>('/admin/permission-groups', data);
@@ -203,7 +206,7 @@ export const adminService = {
 
   updatePermissionGroup: async (
     id: string,
-    data: { label?: string; description?: string; permissions?: string[] },
+    data: { label?: string; description?: string; canAccessAdmin?: boolean; permissions?: string[] },
   ): Promise<PermissionGroupItem> => {
     const response = await api.patch<PermissionGroupItem>(`/admin/permission-groups/${id}`, data);
     return response.data;

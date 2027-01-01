@@ -45,6 +45,7 @@ export const userAdminSchema = z
     roleIds: z
       .array(z.string())
       .min(1, 'Selecione ao menos um cargo para o usuário.'),
+    permissionGroupIds: z.array(z.string()).optional(),
     status: z.enum(['ACTIVE', 'PENDING', 'BLOCKED', 'INACTIVE'] as const),
     phones: z.array(userPhoneSchema).optional(),
     addresses: z.array(userAddressSchema).optional(),

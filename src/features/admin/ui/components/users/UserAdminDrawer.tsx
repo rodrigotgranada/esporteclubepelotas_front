@@ -61,6 +61,7 @@ export const UserAdminDrawer = ({ isOpen, onClose, user, onSaveSuccess }: UserAd
     executeConfirmedAction,
     getModalConfig,
     availableRoles,
+    availablePermissionGroups,
   } = useUserAdminDrawer(user, onClose, onSaveSuccess);
 
   const {
@@ -72,6 +73,7 @@ export const UserAdminDrawer = ({ isOpen, onClose, user, onSaveSuccess }: UserAd
   } = form;
 
   const currentRoleIds = watch('roleIds') || [];
+  const currentPermissionGroupIds = watch('permissionGroupIds') || [];
   const currentStatus = watch('status');
   const currentPassword = watch('password');
   const phones = watch('phones') || [];
@@ -363,6 +365,56 @@ export const UserAdminDrawer = ({ isOpen, onClose, user, onSaveSuccess }: UserAd
                     );
                   })()}
                 </LayoutContainer>
+
+                {currentUserRole === 'OWNER' && (
+                  <LayoutContainer className="md:col-span-2">
+                    <FormField
+                      label={USER_ADMIN_DRAWER_TEXTS.LABELS.PERMISSION_GROUPS}
+                      name="permissionGroupIds"
+                      control={control}
+                      error={errors.permissionGroupIds?.message}
+                    >
+                      <Text className="text-xs text-text-secondary mb-2">
+                        {USER_ADMIN_DRAWER_TEXTS.LABELS.PERMISSION_GROUPS_HELPER}
+                      </Text>
+                      {availablePermissionGroups.length === 0 ? (
+                        <Text className="text-xs text-text-secondary italic py-2 px-3 rounded-lg border border-border/60 bg-background/40">
+                          {USER_ADMIN_DRAWER_TEXTS.LABELS.PERMISSION_GROUPS_EMPTY}
+                        </Text>
+                      ) : (
+                        <LayoutContainer className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {availablePermissionGroups.map((group: any) => {
+                            const groupId = group.id || group._id;
+                            const isChecked = currentPermissionGroupIds.includes(groupId);
+                            return (
+                              <LayoutContainer
+                                key={groupId}
+                                className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-border bg-surface hover:border-primary/40 transition-colors"
+                              >
+                                <Checkbox
+                                  id={`perm-group-check-${groupId}`}
+                                  label={group.label || group.name}
+                                  checked={isChecked}
+                                  onChange={(e) => {
+                                    const next = e.target.checked
+                                      ? Array.from(new Set([...currentPermissionGroupIds, groupId]))
+                                      : currentPermissionGroupIds.filter((id) => id !== groupId);
+                                    setValue('permissionGroupIds', next, { shouldValidate: true });
+                                  }}
+                                />
+                                {group.canAccessAdmin !== false && (
+                                  <Badge variant="primary" size="sm" className="text-[10px] shrink-0">
+                                    {USER_ADMIN_DRAWER_TEXTS.LABELS.ROLE_ADMIN_BADGE}
+                                  </Badge>
+                                )}
+                              </LayoutContainer>
+                            );
+                          })}
+                        </LayoutContainer>
+                      )}
+                    </FormField>
+                  </LayoutContainer>
+                )}
 
                 <FormField
                   label={USER_ADMIN_DRAWER_TEXTS.LABELS.STATUS}

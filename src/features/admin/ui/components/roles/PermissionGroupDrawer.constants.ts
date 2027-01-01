@@ -1,7 +1,7 @@
 export const PERMISSION_GROUP_TEXTS = {
-  TAB_TITLE: 'Grupos de Permissões Pré-Cadastrados',
+  TAB_TITLE: 'Grupos de Permissões Setoriais',
   TAB_SUBTITLE:
-    'Crie pacotes reutilizáveis de permissões setoriais para aplicar com 1 clique ao cadastrar ou editar cargos.',
+    'Crie pacotes reutilizáveis de permissões para vincular diretamente a usuários em /gestao/users ou usar como atalho ao criar cargos.',
   OWNER_ONLY_NOTICE:
     'Apenas o Proprietário (OWNER) pode criar, editar ou excluir grupos de permissões. Gestores (ADMIN) podem visualizar os pacotes.',
   LOADING: 'Carregando grupos de permissões...',
@@ -17,12 +17,15 @@ export const PERMISSION_GROUP_TEXTS = {
     PLACEHOLDER_LABEL: 'Ex: Comunicação e Imprensa',
     LABEL_DESCRIPTION: 'Descrição',
     PLACEHOLDER_DESCRIPTION: 'Ex: Pacote para equipe de imprensa editar notícias, banners e promoções.',
+    LABEL_CAN_ACCESS_ADMIN: 'Permitir login no Painel /gestao',
+    DESC_CAN_ACCESS_ADMIN: 'Se marcado, qualquer usuário vinculado a este grupo passa a poder logar em /adm/login mesmo que seu cargo principal seja Torcedor (USER).',
     PERMISSIONS_TITLE: 'Permissões incluídas no pacote',
     BUTTON_ALL: 'Marcar todos',
     BUTTON_CLEAR: 'Limpar',
     BUTTON_CANCEL: 'Cancelar',
     BUTTON_SAVE: 'Salvar Grupo',
   },
+  BADGE_ADMIN_ACCESS: 'Painel /gestao',
   CARD_ACTIONS: {
     EDIT: 'Editar',
     DELETE: 'Excluir',

@@ -31,6 +31,14 @@ export interface UserRoleSummary {
   permissions: string[];
 }
 
+export interface UserPermissionGroupSummary {
+  id: string;
+  name: string;
+  label?: string;
+  canAccessAdmin?: boolean;
+  permissions: string[];
+}
+
 export interface User {
   _id: string;
   id?: string;
@@ -41,6 +49,7 @@ export interface User {
   mustChangePassword?: boolean;
   role: UserRoleSummary;
   roles?: UserRoleSummary[];
+  permissionGroups?: UserPermissionGroupSummary[];
   permissions?: string[];
   canAccessAdmin?: boolean;
   avatarUrl?: string;

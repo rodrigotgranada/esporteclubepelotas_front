@@ -4,7 +4,17 @@ import { DashboardFeature } from './DashboardFeature';
 import { DASHBOARD_FEATURE_TEXTS } from './DashboardFeature.constants';
 import { adminDashboardApi, type AdminDashboardSummary } from '@/shared/api/admin-dashboard.api';
 
-let mockUser: { roles: Array<{ name: string; permissions: string[] }>; canAccessAdmin: boolean } = {
+let mockUser: {
+  roles: Array<{ name: string; permissions: string[] }>;
+  permissionGroups?: Array<{
+    id?: string;
+    name: string;
+    label?: string;
+    permissions: string[];
+    canAccessAdmin?: boolean;
+  }>;
+  canAccessAdmin: boolean;
+} = {
   roles: [{ name: 'OWNER', permissions: ['*'] }],
   canAccessAdmin: true,
 };
@@ -154,6 +164,45 @@ describe('DashboardFeature', () => {
     ).not.toBeInTheDocument();
     expect(
       screen.queryByText(DASHBOARD_FEATURE_TEXTS.INSIGHTS.OWNER_EMAIL_TITLE),
+    ).not.toBeInTheDocument();
+  });
+
+  it('scopes cards and quick actions for restricted user with stadium permission group only', async () => {
+    mockUser = {
+      roles: [{ name: 'USER', permissions: [] }],
+      permissionGroups: [
+        {
+          id: 'grp-stadium',
+          name: 'TIME_BOCA_DO_LOBO',
+          label: 'Equipe Boca do Lobo',
+          permissions: ['stadium.read', 'stadium.update'],
+          canAccessAdmin: true,
+        },
+      ],
+      canAccessAdmin: true,
+    };
+    mockedApi.getSummary.mockResolvedValue({
+      ...sampleSummary,
+      nextMatch: null,
+      ownerSystemHealth: null,
+      recentAuditLogs: null,
+    });
+
+    render(<DashboardFeature />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(DASHBOARD_FEATURE_TEXTS.OPERATIONS.ACTION_STADIUM),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.queryByText(DASHBOARD_FEATURE_TEXTS.OPERATIONS.MATCH_SECTION_TITLE),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(DASHBOARD_FEATURE_TEXTS.INSIGHTS.PORTAL_HEALTH_TITLE),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(DASHBOARD_FEATURE_TEXTS.OPERATIONS.ACTION_NEWS),
     ).not.toBeInTheDocument();
   });
 });

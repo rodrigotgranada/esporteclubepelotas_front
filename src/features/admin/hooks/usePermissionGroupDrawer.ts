@@ -14,6 +14,7 @@ const DEFAULT_VALUES: PermissionGroupFormData = {
   name: '',
   label: '',
   description: '',
+  canAccessAdmin: true,
   permissions: [],
 };
 
@@ -38,6 +39,7 @@ export const usePermissionGroupDrawer = (
         name: group.name || '',
         label: group.label || '',
         description: group.description || '',
+        canAccessAdmin: group.canAccessAdmin ?? true,
         permissions: Array.isArray(group.permissions) ? [...group.permissions] : [],
       });
     } else {
@@ -81,6 +83,7 @@ export const usePermissionGroupDrawer = (
         await adminService.updatePermissionGroup(group.id, {
           label: data.label,
           description: data.description || '',
+          canAccessAdmin: data.canAccessAdmin,
           permissions: data.permissions,
         });
         toast.success(PERMISSION_GROUP_TEXTS.MESSAGES.SUCCESS_UPDATE);
@@ -89,6 +92,7 @@ export const usePermissionGroupDrawer = (
           name: data.name,
           label: data.label,
           description: data.description || '',
+          canAccessAdmin: data.canAccessAdmin,
           permissions: data.permissions,
         });
         toast.success(PERMISSION_GROUP_TEXTS.MESSAGES.SUCCESS_CREATE);

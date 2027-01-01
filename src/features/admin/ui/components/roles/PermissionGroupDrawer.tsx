@@ -37,10 +37,12 @@ export const PermissionGroupDrawer = ({
   const {
     register,
     watch,
+    setValue,
     formState: { errors },
   } = form;
 
   const permissions = watch('permissions') || [];
+  const canAccessAdmin = watch('canAccessAdmin');
   const mergedModules = Array.from(
     new Map([...ROLE_ADMIN_DRAWER_TEXTS.CORE_MODULES, ...modules].map((m) => [m.slug, m])).values(),
   );
@@ -92,6 +94,17 @@ export const PermissionGroupDrawer = ({
                 placeholder={PERMISSION_GROUP_TEXTS.DRAWER.PLACEHOLDER_DESCRIPTION}
               />
             </FormField>
+
+            <LayoutContainer className="bg-surface border border-border/60 rounded-xl p-3.5">
+              <Checkbox
+                id="group-can-access-admin"
+                label={PERMISSION_GROUP_TEXTS.DRAWER.LABEL_CAN_ACCESS_ADMIN}
+                description={PERMISSION_GROUP_TEXTS.DRAWER.DESC_CAN_ACCESS_ADMIN}
+                checked={Boolean(canAccessAdmin)}
+                disabled={isSaving}
+                onChange={(e) => setValue('canAccessAdmin', e.target.checked)}
+              />
+            </LayoutContainer>
           </LayoutContainer>
 
           <LayoutContainer className="border-t border-border pt-4">

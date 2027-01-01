@@ -5,7 +5,11 @@ import { SIDEBAR_TEXTS } from './Sidebar.constants';
 
 const mockPush = jest.fn();
 let mockPathname = '/gestao';
-let mockUser: { roles?: Array<{ name: string; permissions: string[] }>; role?: string } | null = {
+let mockUser: {
+  roles?: Array<{ name: string; canAccessAdmin?: boolean; permissions: string[] }>;
+  permissionGroups?: Array<{ name: string; canAccessAdmin?: boolean; permissions: string[] }>;
+  role?: string;
+} | null = {
   roles: [{ name: 'OWNER', permissions: [] }],
 };
 
@@ -115,7 +119,7 @@ describe('Sidebar', () => {
 
   it('hides empty topic groups when user role lacks permissions', () => {
     mockUser = {
-      roles: [{ name: 'EDITOR', permissions: ['NEWS_MANAGE'] }],
+      roles: [{ name: 'EDITOR', canAccessAdmin: true, permissions: ['news.manage'] }],
     };
     render(<Sidebar />);
 
@@ -125,5 +129,34 @@ describe('Sidebar', () => {
     expect(
       screen.getByRole('button', { name: SIDEBAR_TEXTS.GROUPS.COMMUNICATION_FANS }),
     ).toBeInTheDocument();
+  });
+
+  it('shows only permitted module link for USER with sector permission group', () => {
+    mockUser = {
+      roles: [{ name: 'USER', canAccessAdmin: false, permissions: [] }],
+      permissionGroups: [
+        {
+          name: 'TIME_BOCA_DO_LOBO',
+          canAccessAdmin: true,
+          permissions: ['stadium.read', 'stadium.update'],
+        },
+      ],
+    };
+    render(<Sidebar />);
+
+    const historyGroupButton = screen.getByRole('button', {
+      name: SIDEBAR_TEXTS.GROUPS.HISTORY_ARCHIVE,
+    });
+    expect(historyGroupButton).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: SIDEBAR_TEXTS.GROUPS.COMMUNICATION_FANS }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: SIDEBAR_TEXTS.GROUPS.ADMIN_SYSTEM }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(historyGroupButton);
+    expect(screen.getByText(SIDEBAR_TEXTS.NAV.STADIUM)).toBeInTheDocument();
+    expect(screen.queryByText(SIDEBAR_TEXTS.NAV.USERS)).not.toBeInTheDocument();
   });
 });

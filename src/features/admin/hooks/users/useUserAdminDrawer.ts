@@ -42,6 +42,17 @@ const extractRoleIds = (user: any, availableRoles: any[]): string[] => {
   return Array.from(new Set(resolved));
 };
 
+const extractPermissionGroupIds = (user: any): string[] => {
+  if (!user || !Array.isArray(user.permissionGroups)) return [];
+  return Array.from(
+    new Set(
+      user.permissionGroups
+        .map((g: any) => (typeof g === 'string' ? g : g?.id || g?._id || ''))
+        .filter(Boolean),
+    ),
+  );
+};
+
 const defaultUserValues: UserAdminFormData = {
   firstName: '',
   lastName: '',
@@ -49,6 +60,7 @@ const defaultUserValues: UserAdminFormData = {
   cpf: '',
   role: '',
   roleIds: [],
+  permissionGroupIds: [],
   status: 'ACTIVE',
   birthDate: '',
   phones: [],
@@ -82,6 +94,7 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
   }>({ isOpen: false, type: null });
 
   const [roles, setRoles] = useState<any[]>([]);
+  const [permissionGroups, setPermissionGroups] = useState<any[]>([]);
 
   const form = useForm<UserAdminFormData>({
     resolver: zodResolver(userAdminSchema),
@@ -89,20 +102,25 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
   });
 
   useEffect(() => {
-    const fetchRoles = async () => {
+    const fetchAccessCatalog = async () => {
       try {
-        const data = await adminService.getRoles();
-        setRoles(data);
+        const [rolesData, groupsData] = await Promise.all([
+          adminService.getRoles(),
+          adminService.getPermissionGroups().catch(() => []),
+        ]);
+        setRoles(rolesData);
+        setPermissionGroups(groupsData || []);
       } catch (error) {
-        console.error('Erro ao buscar cargos:', error);
+        console.error('Erro ao buscar cargos e grupos de permissões:', error);
       }
     };
-    fetchRoles();
+    fetchAccessCatalog();
   }, []);
 
   useEffect(() => {
     if (user) {
       const initialRoleIds = extractRoleIds(user, roles);
+      const initialGroupIds = extractPermissionGroupIds(user);
       form.reset({
         firstName: user.firstName || '',
         lastName: user.lastName || '',
@@ -110,6 +128,7 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
         cpf: user.cpf || '',
         role: initialRoleIds[0] || '',
         roleIds: initialRoleIds,
+        permissionGroupIds: initialGroupIds,
         status: (user.status as 'ACTIVE' | 'PENDING' | 'BLOCKED' | 'INACTIVE') || 'ACTIVE',
         birthDate: user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '',
         phones: (user.phones || []).map((p) => ({
@@ -286,12 +305,18 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
           partialData.mustChangePassword = data.mustChangePassword;
         }
 
-        // 3. Multi-Role
+        // 3. Multi-Role & Grupos de Permissões
         const originalRoleIds = extractRoleIds(user, roles).slice().sort();
         const formRoleIds = Array.from(new Set(data.roleIds || [])).filter(Boolean).sort();
         if (formRoleIds.length > 0 && JSON.stringify(originalRoleIds) !== JSON.stringify(formRoleIds)) {
           partialData.roleIds = formRoleIds;
           partialData.role = formRoleIds[0];
+        }
+
+        const originalGroupIds = extractPermissionGroupIds(user).slice().sort();
+        const formGroupIds = Array.from(new Set(data.permissionGroupIds || [])).filter(Boolean).sort();
+        if (JSON.stringify(originalGroupIds) !== JSON.stringify(formGroupIds)) {
+          partialData.permissionGroupIds = formGroupIds;
         }
 
         // 4. Phones
@@ -351,11 +376,14 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
         const selectedRoleIds = (data.roleIds || []).filter(Boolean);
         const finalRoleIds = selectedRoleIds.length > 0 ? selectedRoleIds : (defaultRoleId ? [defaultRoleId] : []);
 
+        const selectedGroupIds = Array.from(new Set(data.permissionGroupIds || [])).filter(Boolean);
+
         const dataToSave: any = {
           ...data,
           birthDate: new Date(data.birthDate).toISOString(),
           role: finalRoleIds[0] || extractRoleId(data.role),
           roleIds: finalRoleIds,
+          permissionGroupIds: selectedGroupIds,
           phones: (data.phones || []).map((p: any) => ({
             number: (p.number || '').replace(/\D/g, ''),
             isWhatsapp: Boolean(p.isWhatsapp),
@@ -513,5 +541,6 @@ export const useUserAdminDrawer = (user: UserAdminData | null, onClose: () => vo
     executeConfirmedAction,
     getModalConfig,
     availableRoles: roles,
+    availablePermissionGroups: permissionGroups,
   };
 };
