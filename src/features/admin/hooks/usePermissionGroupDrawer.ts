@@ -8,7 +8,10 @@ import {
   PermissionGroupFormData,
 } from '../schemas/roles/permission-group.schema';
 import { PERMISSION_GROUP_TEXTS } from '../ui/components/roles/PermissionGroupDrawer.constants';
-import { ROLE_ADMIN_DRAWER_TEXTS } from '../ui/components/roles/RoleAdminDrawer.constants';
+import {
+  ROLE_ADMIN_DRAWER_TEXTS,
+  type RoleCrudAction,
+} from '../ui/components/roles/RoleAdminDrawer.constants';
 
 const DEFAULT_VALUES: PermissionGroupFormData = {
   name: '',
@@ -59,9 +62,10 @@ export const usePermissionGroupDrawer = (
     }
   };
 
-  const handleToggleModuleAll = (moduleSlug: string) => {
+  const handleToggleModuleAll = (moduleSlug: string, allowedActions?: RoleCrudAction[]) => {
     const current = form.getValues('permissions') || [];
-    const modulePerms = CRUD_KEYS.map((action) => `${moduleSlug}.${action}`);
+    const actions = allowedActions && allowedActions.length > 0 ? allowedActions : CRUD_KEYS;
+    const modulePerms = actions.map((action) => `${moduleSlug}.${action}`);
     const hasAll = modulePerms.every((perm) => current.includes(perm));
 
     if (hasAll) {

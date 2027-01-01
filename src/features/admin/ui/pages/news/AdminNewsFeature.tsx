@@ -5,6 +5,7 @@ import { Newspaper, Sparkles, CalendarClock } from 'lucide-react';
 import { LayoutContainer, Title, Text, Button } from '@/shared/ui/components';
 import { ADMIN_NEWS_TEXTS } from '../../../constants/admin-news.constants';
 import { useAdminNewsList } from '../../../hooks/news/useAdminNewsList';
+import { useModulePermissions } from '../../../hooks/useModulePermissions';
 import { AdminNewsFilterBar } from '../../components/news/AdminNewsFilterBar';
 import { AdminNewsList } from '../../components/news/AdminNewsList';
 import { AdminShowcaseTab } from '../../components/news/AdminShowcaseTab';
@@ -13,6 +14,7 @@ import { NewsEditorDrawer } from '../../components/news/NewsEditorDrawer';
 
 export const AdminNewsFeature = () => {
   const [activeTab, setActiveTab] = useState<'articles' | 'scheduled' | 'showcase'>('articles');
+  const { canCreate, canUpdate, canDelete } = useModulePermissions('news');
 
   const {
     news,
@@ -112,6 +114,7 @@ export const AdminNewsFeature = () => {
             onFeaturedFilterChange={setFeaturedFilter}
             categories={categories}
             onNewArticle={openCreateDrawer}
+            canCreate={canCreate}
           />
 
           <AdminNewsList
@@ -133,6 +136,9 @@ export const AdminNewsFeature = () => {
             isDuplicating={isDuplicating}
             onCloseDuplicateModal={closeDuplicateModal}
             onConfirmDuplicate={confirmDuplicate}
+            canCreate={canCreate}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
           />
         </>
       )}

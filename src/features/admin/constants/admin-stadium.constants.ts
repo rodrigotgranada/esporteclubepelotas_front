@@ -51,6 +51,7 @@ export const ADMIN_STADIUM_TEXTS = {
 
     SAVE_BUTTON: 'Salvar Alterações',
     SAVING_BUTTON: 'Gravando no Banco de Dados...',
+    READ_ONLY_BADGE: 'Modo Somente Leitura',
   },
 
   GALLERY: {

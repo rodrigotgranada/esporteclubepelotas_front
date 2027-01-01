@@ -23,6 +23,7 @@ export interface AdminNewsFilterBarProps {
   onFeaturedFilterChange: (value: string) => void;
   categories: NewsCategoryData[];
   onNewArticle: () => void;
+  canCreate?: boolean;
 }
 
 export const AdminNewsFilterBar: React.FC<AdminNewsFilterBarProps> = ({
@@ -36,6 +37,7 @@ export const AdminNewsFilterBar: React.FC<AdminNewsFilterBarProps> = ({
   onFeaturedFilterChange,
   categories,
   onNewArticle,
+  canCreate = true,
 }) => {
   return (
     <LayoutContainer className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-surface p-4 rounded-xl border border-border shadow-xs">
@@ -96,16 +98,18 @@ export const AdminNewsFilterBar: React.FC<AdminNewsFilterBarProps> = ({
       </LayoutContainer>
 
       {/* Action Button */}
-      <LayoutContainer className="flex items-center gap-2">
-        <Button
-          variant="primary"
-          onClick={onNewArticle}
-          leftIcon={<Plus className="w-4 h-4" />}
-          className="whitespace-nowrap font-bold"
-        >
-          {ADMIN_NEWS_TEXTS.BUTTON_NEW_ARTICLE}
-        </Button>
-      </LayoutContainer>
+      {canCreate && (
+        <LayoutContainer className="flex items-center gap-2">
+          <Button
+            variant="primary"
+            onClick={onNewArticle}
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="whitespace-nowrap font-bold"
+          >
+            {ADMIN_NEWS_TEXTS.BUTTON_NEW_ARTICLE}
+          </Button>
+        </LayoutContainer>
+      )}
     </LayoutContainer>
   );
 };

@@ -52,6 +52,9 @@ export interface AdminNewsListProps {
   isDuplicating?: boolean;
   onCloseDuplicateModal?: () => void;
   onConfirmDuplicate?: () => void;
+  canCreate?: boolean;
+  canUpdate?: boolean;
+  canDelete?: boolean;
 }
 
 export const AdminNewsList: React.FC<AdminNewsListProps> = ({
@@ -73,6 +76,9 @@ export const AdminNewsList: React.FC<AdminNewsListProps> = ({
   isDuplicating = false,
   onCloseDuplicateModal,
   onConfirmDuplicate,
+  canCreate = true,
+  canUpdate = true,
+  canDelete = true,
 }) => {
   const { TABLE: texts, STATUS_MAP } = ADMIN_NEWS_TEXTS;
 
@@ -265,7 +271,7 @@ export const AdminNewsList: React.FC<AdminNewsListProps> = ({
                             icon={<ExternalLink className="w-4 h-4 text-text-secondary hover:text-text-primary" />}
                           />
                         )}
-                        {onDuplicate && (
+                        {onDuplicate && canCreate && (
                           <IconButton
                             variant="ghost"
                             size="sm"
@@ -275,22 +281,26 @@ export const AdminNewsList: React.FC<AdminNewsListProps> = ({
                             icon={<Copy className="w-4 h-4 text-text-secondary hover:text-primary" />}
                           />
                         )}
-                        <IconButton
-                          variant="ghost"
-                          size="sm"
-                          aria-label="Editar"
-                          title="Editar matéria"
-                          onClick={() => onEdit(item._id || item.id || '')}
-                          icon={<Edit2 className="w-4 h-4 text-text-secondary hover:text-primary" />}
-                        />
-                        <IconButton
-                          variant="ghost"
-                          size="sm"
-                          aria-label="Excluir"
-                          title="Excluir matéria"
-                          onClick={() => onDelete(item)}
-                          icon={<Trash2 className="w-4 h-4 text-text-secondary hover:text-error" />}
-                        />
+                        {canUpdate && (
+                          <IconButton
+                            variant="ghost"
+                            size="sm"
+                            aria-label="Editar"
+                            title="Editar matéria"
+                            onClick={() => onEdit(item._id || item.id || '')}
+                            icon={<Edit2 className="w-4 h-4 text-text-secondary hover:text-primary" />}
+                          />
+                        )}
+                        {canDelete && (
+                          <IconButton
+                            variant="ghost"
+                            size="sm"
+                            aria-label="Excluir"
+                            title="Excluir matéria"
+                            onClick={() => onDelete(item)}
+                            icon={<Trash2 className="w-4 h-4 text-text-secondary hover:text-error" />}
+                          />
+                        )}
                       </LayoutContainer>
                     </TableCell>
                   </TableRow>
@@ -344,7 +354,7 @@ export const AdminNewsList: React.FC<AdminNewsListProps> = ({
                   </LayoutContainer>
 
                   <LayoutContainer className="flex items-center gap-1">
-                    {onDuplicate && (
+                    {onDuplicate && canCreate && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -355,24 +365,28 @@ export const AdminNewsList: React.FC<AdminNewsListProps> = ({
                         Duplicar
                       </Button>
                     )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onEdit(item._id || item.id || '')}
-                      leftIcon={<Edit2 className="w-3.5 h-3.5" />}
-                      className="text-xs h-8"
-                    >
-                      Editar
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onDelete(item)}
-                      leftIcon={<Trash2 className="w-3.5 h-3.5 text-error" />}
-                      className="text-xs h-8 text-error"
-                    >
-                      Excluir
-                    </Button>
+                    {canUpdate && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onEdit(item._id || item.id || '')}
+                        leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+                        className="text-xs h-8"
+                      >
+                        Editar
+                      </Button>
+                    )}
+                    {canDelete && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onDelete(item)}
+                        leftIcon={<Trash2 className="w-3.5 h-3.5 text-error" />}
+                        className="text-xs h-8 text-error"
+                      >
+                        Excluir
+                      </Button>
+                    )}
                   </LayoutContainer>
                 </LayoutContainer>
               </LayoutContainer>

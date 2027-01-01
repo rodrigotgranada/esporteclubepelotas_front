@@ -21,5 +21,6 @@ export const ROLES_FEATURE_TEXTS = {
     NONE: 'Nenhuma',
   },
   BUTTON_EDIT: 'Editar',
+  BUTTON_VIEW: 'Visualizar',
   EMPTY_STATE: 'Nenhum cargo encontrado.',
 };

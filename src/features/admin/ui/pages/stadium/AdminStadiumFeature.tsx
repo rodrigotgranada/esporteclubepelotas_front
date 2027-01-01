@@ -8,6 +8,7 @@ import {
   Button,
 } from '@/shared/ui/components';
 import { useAdminStadium, AdminStadiumTab } from '../../../hooks/stadium/useAdminStadium';
+import { useModulePermissions } from '../../../hooks/useModulePermissions';
 import { ADMIN_STADIUM_TEXTS } from '../../../constants/admin-stadium.constants';
 import { StadiumGeneralForm } from '../../components/stadium/StadiumGeneralForm';
 import { StadiumStoryEditor } from '../../components/stadium/StadiumStoryEditor';
@@ -17,6 +18,7 @@ import { Save, Loader2, BookOpen, Settings, Camera, History, ExternalLink } from
 import Link from 'next/link';
 
 export const AdminStadiumFeature: React.FC = () => {
+  const { canUpdate } = useModulePermissions('stadium');
   const {
     form,
     activeTab,
@@ -82,22 +84,28 @@ export const AdminStadiumFeature: React.FC = () => {
             </Button>
           </Link>
 
-          <Button
-            type="button"
-            variant="primary"
-            disabled={isSaving}
-            onClick={onSubmit}
-            className="flex items-center gap-2 cursor-pointer font-bold shadow-md"
-          >
-            {isSaving ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Save className="w-4 h-4" />
-            )}
-            <Text as="span">
-              {isSaving ? savingLabel || ADMIN_STADIUM_TEXTS.FORM.SAVING_BUTTON : ADMIN_STADIUM_TEXTS.FORM.SAVE_BUTTON}
+          {canUpdate ? (
+            <Button
+              type="button"
+              variant="primary"
+              disabled={isSaving}
+              onClick={onSubmit}
+              className="flex items-center gap-2 cursor-pointer font-bold shadow-md"
+            >
+              {isSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              <Text as="span">
+                {isSaving ? savingLabel || ADMIN_STADIUM_TEXTS.FORM.SAVING_BUTTON : ADMIN_STADIUM_TEXTS.FORM.SAVE_BUTTON}
+              </Text>
+            </Button>
+          ) : (
+            <Text as="span" className="text-xs font-semibold text-text-secondary px-3 py-1.5 rounded-lg border border-border bg-surface">
+              {ADMIN_STADIUM_TEXTS.FORM.READ_ONLY_BADGE}
             </Text>
-          </Button>
+          )}
         </LayoutContainer>
       </LayoutContainer>
 
@@ -161,24 +169,26 @@ export const AdminStadiumFeature: React.FC = () => {
         )}
 
         {/* Botão de Rodapé Flutuante / Fixo */}
-        <LayoutContainer className="flex justify-end pt-4 border-t border-border">
-          <Button
-            type="button"
-            variant="primary"
-            disabled={isSaving}
-            onClick={onSubmit}
-            className="flex items-center gap-2 cursor-pointer font-bold shadow-md px-6 py-2.5"
-          >
-            {isSaving ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Save className="w-4 h-4" />
-            )}
-            <Text as="span">
-              {isSaving ? savingLabel || ADMIN_STADIUM_TEXTS.FORM.SAVING_BUTTON : ADMIN_STADIUM_TEXTS.FORM.SAVE_BUTTON}
-            </Text>
-          </Button>
-        </LayoutContainer>
+        {canUpdate && (
+          <LayoutContainer className="flex justify-end pt-4 border-t border-border">
+            <Button
+              type="button"
+              variant="primary"
+              disabled={isSaving}
+              onClick={onSubmit}
+              className="flex items-center gap-2 cursor-pointer font-bold shadow-md px-6 py-2.5"
+            >
+              {isSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              <Text as="span">
+                {isSaving ? savingLabel || ADMIN_STADIUM_TEXTS.FORM.SAVING_BUTTON : ADMIN_STADIUM_TEXTS.FORM.SAVE_BUTTON}
+              </Text>
+            </Button>
+          </LayoutContainer>
+        )}
       </LayoutContainer>
     </LayoutContainer>
   );

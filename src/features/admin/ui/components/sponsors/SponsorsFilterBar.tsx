@@ -17,6 +17,7 @@ export interface SponsorsFilterBarProps {
   onNewSponsor: () => void;
   onExportReport?: () => void;
   isExporting?: boolean;
+  canCreate?: boolean;
 }
 
 export const SponsorsFilterBar: React.FC<SponsorsFilterBarProps> = ({
@@ -31,6 +32,7 @@ export const SponsorsFilterBar: React.FC<SponsorsFilterBarProps> = ({
   onNewSponsor,
   onExportReport,
   isExporting = false,
+  canCreate = true,
 }) => {
   return (
     <LayoutContainer className="relative z-20 flex flex-col xl:flex-row xl:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-surface border border-border shadow-xs w-full">
@@ -109,16 +111,18 @@ export const SponsorsFilterBar: React.FC<SponsorsFilterBarProps> = ({
           </Button>
         )}
 
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          onClick={onNewSponsor}
-          leftIcon={<Plus className="w-4 h-4" />}
-          className="font-bold rounded-xl whitespace-nowrap h-10"
-        >
-          {ADMIN_SPONSORS_TEXTS.BUTTON_NEW_SPONSOR}
-        </Button>
+        {canCreate && (
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={onNewSponsor}
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="font-bold rounded-xl whitespace-nowrap h-10"
+          >
+            {ADMIN_SPONSORS_TEXTS.BUTTON_NEW_SPONSOR}
+          </Button>
+        )}
       </LayoutContainer>
     </LayoutContainer>
   );

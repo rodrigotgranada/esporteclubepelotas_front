@@ -11,11 +11,12 @@ interface UserMobileCardProps {
   onEditUser: (user: UserAdminData) => void;
   onToggleStatus: (user: UserAdminData) => void;
   currentUserRole: string;
+  canUpdate?: boolean;
 }
 
-export const UserMobileCard = ({ user, onEditUser, onToggleStatus, currentUserRole }: UserMobileCardProps) => {
+export const UserMobileCard = ({ user, onEditUser, onToggleStatus, currentUserRole, canUpdate = true }: UserMobileCardProps) => {
   const roleObjs = getUserRoleObjects(user);
-  const canEdit = canManageTargetUser(currentUserRole, getUserRoleNames(user));
+  const canEdit = canUpdate && canManageTargetUser(currentUserRole, getUserRoleNames(user));
 
   return (
     <LayoutContainer 

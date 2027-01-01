@@ -26,6 +26,8 @@ interface TimelineTableProps {
   isLoading: boolean;
   onEdit: (event: TimelineEventData) => void;
   onDelete: (event: TimelineEventData) => void;
+  canUpdate?: boolean;
+  canDelete?: boolean;
 }
 
 export const TimelineTable: React.FC<TimelineTableProps> = ({
@@ -33,6 +35,8 @@ export const TimelineTable: React.FC<TimelineTableProps> = ({
   isLoading,
   onEdit,
   onDelete,
+  canUpdate = true,
+  canDelete = true,
 }) => {
   const texts = ADMIN_TIMELINE_CONSTANTS.TABLE;
 
@@ -121,18 +125,22 @@ export const TimelineTable: React.FC<TimelineTableProps> = ({
                 </TableCell>
                 <TableCell className="text-right">
                   <LayoutContainer className="flex items-center justify-end gap-1.5">
-                    <IconButton
-                      icon={<Edit2 className="w-4 h-4" />}
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onEdit(event)}
-                    />
-                    <IconButton
-                      icon={<Trash2 className="w-4 h-4" />}
-                      variant="danger"
-                      size="sm"
-                      onClick={() => onDelete(event)}
-                    />
+                    {canUpdate && (
+                      <IconButton
+                        icon={<Edit2 className="w-4 h-4" />}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onEdit(event)}
+                      />
+                    )}
+                    {canDelete && (
+                      <IconButton
+                        icon={<Trash2 className="w-4 h-4" />}
+                        variant="danger"
+                        size="sm"
+                        onClick={() => onDelete(event)}
+                      />
+                    )}
                   </LayoutContainer>
                 </TableCell>
               </TableRow>

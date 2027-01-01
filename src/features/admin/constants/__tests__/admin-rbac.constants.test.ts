@@ -1,7 +1,11 @@
 import {
   canAccessAdminRoute,
+  canWriteModuleForUser,
+  getModuleCapabilities,
   hasAdminPanelAccess,
+  hasModuleActionForUser,
   hasModulePermissionForUser,
+  isOwnerUser,
 } from '../admin-rbac.constants';
 
 describe('admin-rbac.constants', () => {
@@ -22,6 +26,35 @@ describe('admin-rbac.constants', () => {
     expect(canAccessAdminRoute(user, '/gestao/settings')).toBe(false);
   });
 
+  it('distinguishes read-only from write capabilities for permission groups', () => {
+    const reader = {
+      role: 'USER',
+      roles: [{ name: 'USER', canAccessAdmin: false, permissions: [] }],
+      permissionGroups: [
+        {
+          name: 'AUDIT_READER',
+          canAccessAdmin: true,
+          permissions: ['news.read', 'audit.read'],
+        },
+      ],
+      canAccessAdmin: true,
+    };
+
+    expect(isOwnerUser(reader)).toBe(false);
+    expect(canAccessAdminRoute(reader, '/gestao/news')).toBe(true);
+    expect(canAccessAdminRoute(reader, '/gestao/audit')).toBe(true);
+    expect(hasModuleActionForUser(reader, 'news', 'read')).toBe(true);
+    expect(hasModuleActionForUser(reader, 'news', 'create')).toBe(false);
+    expect(canWriteModuleForUser(reader, 'news')).toBe(false);
+    expect(getModuleCapabilities(reader, 'news')).toEqual({
+      canRead: true,
+      canCreate: false,
+      canUpdate: false,
+      canDelete: false,
+      canWrite: false,
+    });
+  });
+
   it('allows custom role with store.update permission to access /gestao/settings store tab only', () => {
     const storeManager = {
       role: 'USER',
@@ -32,6 +65,7 @@ describe('admin-rbac.constants', () => {
 
     expect(canAccessAdminRoute(storeManager, '/gestao/settings')).toBe(true);
     expect(hasModulePermissionForUser(storeManager, 'store')).toBe(true);
+    expect(canWriteModuleForUser(storeManager, 'store')).toBe(true);
     expect(hasModulePermissionForUser(storeManager, 'settings')).toBe(false);
   });
 
@@ -43,8 +77,10 @@ describe('admin-rbac.constants', () => {
       permissions: ['*'],
     };
 
+    expect(isOwnerUser(owner)).toBe(true);
     expect(canAccessAdminRoute(owner, '/gestao/modules')).toBe(true);
     expect(canAccessAdminRoute(owner, '/gestao/roles')).toBe(true);
     expect(canAccessAdminRoute(owner, '/gestao/settings')).toBe(true);
+    expect(canWriteModuleForUser(owner, 'news')).toBe(true);
   });
 });

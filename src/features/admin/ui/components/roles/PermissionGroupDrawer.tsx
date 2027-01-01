@@ -14,7 +14,7 @@ import {
 import { PermissionGroupItem } from '../../../services/admin.service';
 import { usePermissionGroupDrawer } from '../../../hooks/usePermissionGroupDrawer';
 import { PERMISSION_GROUP_TEXTS } from './PermissionGroupDrawer.constants';
-import { ROLE_ADMIN_DRAWER_TEXTS } from './RoleAdminDrawer.constants';
+import { ROLE_ADMIN_DRAWER_TEXTS, type CoreModuleOption } from './RoleAdminDrawer.constants';
 import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 
 interface PermissionGroupDrawerProps {
@@ -43,8 +43,10 @@ export const PermissionGroupDrawer = ({
 
   const permissions = watch('permissions') || [];
   const canAccessAdmin = watch('canAccessAdmin');
-  const mergedModules = Array.from(
-    new Map([...ROLE_ADMIN_DRAWER_TEXTS.CORE_MODULES, ...modules].map((m) => [m.slug, m])).values(),
+  const mergedModules: CoreModuleOption[] = Array.from(
+    new Map<string, CoreModuleOption>(
+      [...ROLE_ADMIN_DRAWER_TEXTS.CORE_MODULES, ...modules].map((m) => [m.slug, m]),
+    ).values(),
   );
 
   return (
@@ -115,9 +117,14 @@ export const PermissionGroupDrawer = ({
             <LayoutContainer className="space-y-4">
               {mergedModules.map((mod) => {
                 const moduleSlug = mod.slug;
-                const modulePerms = ROLE_ADMIN_DRAWER_TEXTS.CRUD_ACTIONS.map(
-                  (a) => `${moduleSlug}.${a.action}`,
+                const allowedActions =
+                  mod.allowedActions && mod.allowedActions.length > 0
+                    ? mod.allowedActions
+                    : ROLE_ADMIN_DRAWER_TEXTS.CRUD_ACTIONS.map((a) => a.action);
+                const visibleActions = ROLE_ADMIN_DRAWER_TEXTS.CRUD_ACTIONS.filter((a) =>
+                  allowedActions.includes(a.action),
                 );
+                const modulePerms = visibleActions.map((a) => `${moduleSlug}.${a.action}`);
                 const hasAll = modulePerms.every((p) => permissions.includes(p));
 
                 return (
@@ -134,7 +141,7 @@ export const PermissionGroupDrawer = ({
                         variant="ghost"
                         size="sm"
                         disabled={isSaving}
-                        onClick={() => handleToggleModuleAll(moduleSlug)}
+                        onClick={() => handleToggleModuleAll(moduleSlug, allowedActions)}
                         className="text-xs px-2.5 py-1 h-auto border border-border/60"
                       >
                         {hasAll
@@ -144,7 +151,7 @@ export const PermissionGroupDrawer = ({
                     </LayoutContainer>
 
                     <LayoutContainer className="flex flex-wrap gap-4 mt-2">
-                      {ROLE_ADMIN_DRAWER_TEXTS.CRUD_ACTIONS.map((action) => {
+                      {visibleActions.map((action) => {
                         const permKey = `${moduleSlug}.${action.action}`;
                         const isChecked = permissions.includes(permKey);
 

@@ -6,6 +6,7 @@ import { ConfirmModal } from '@/shared/ui/components/molecules/ConfirmModal';
 import { ADMIN_TEXTS, getHighestHierarchyRole } from '../../../constants/admin.constants';
 import { getUserRoleNames } from '../../../constants/admin-rbac.constants';
 import { useUsersList } from '../../../hooks/users/useUsersList';
+import { useModulePermissions } from '../../../hooks/useModulePermissions';
 import { UsersFilterBar } from '../../components/users/UsersFilterBar';
 import { UsersList } from '../../components/users/UsersList';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -15,6 +16,7 @@ export const UsersListFeature = () => {
   const { user: currentUser } = useAuthStore();
   const currentUserRoleNames = getUserRoleNames(currentUser);
   const currentUserRole = getHighestHierarchyRole(currentUserRoleNames.length > 0 ? currentUserRoleNames : ['ADMIN']);
+  const { canCreate, canUpdate } = useModulePermissions('users');
 
   const {
     users,
@@ -67,9 +69,10 @@ export const UsersListFeature = () => {
         onAddUser={handleAddUser}
         onExport={handleExportCsv}
         availableRoles={availableRoles}
+        canCreate={canCreate}
       />
 
-      {selectedUserIds.length > 0 && (
+      {canUpdate && selectedUserIds.length > 0 && (
         <LayoutContainer className="bg-primary/10 border border-primary/20 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2">
           <Text className="font-bold text-primary">
             {ADMIN_TEXTS.USERS_BULK_SELECTED_COUNT(selectedUserIds.length)}
@@ -125,6 +128,7 @@ export const UsersListFeature = () => {
         selectedUserIds={selectedUserIds}
         toggleUserSelection={toggleUserSelection}
         selectAllUsers={selectAllUsers}
+        canUpdate={canUpdate}
       />
 
       <UserAdminDrawer

@@ -13,6 +13,7 @@ interface UsersFilterBarProps {
   onAddUser: () => void;
   onExport: () => void;
   availableRoles: any[];
+  canCreate?: boolean;
 }
 
 export const UsersFilterBar = ({ 
@@ -21,7 +22,8 @@ export const UsersFilterBar = ({
   statusFilter, setStatusFilter, 
   onAddUser,
   onExport,
-  availableRoles
+  availableRoles,
+  canCreate = true,
 }: UsersFilterBarProps) => {
   return (
     <LayoutContainer className="flex flex-col xl:flex-row justify-between gap-4 mt-8 w-full min-w-0">
@@ -78,10 +80,12 @@ export const UsersFilterBar = ({
           <FileDown size={18} />
           Exportar CSV
         </Button>
-        <Button variant="primary" size="md" onClick={onAddUser} className="w-full sm:w-auto flex items-center justify-center gap-2 flex-shrink-0 h-[42px]">
-          <Plus size={18} />
-          {ADMIN_TEXTS.USER_DRAWER_TITLE_CREATE}
-        </Button>
+        {canCreate && (
+          <Button variant="primary" size="md" onClick={onAddUser} className="w-full sm:w-auto flex items-center justify-center gap-2 flex-shrink-0 h-[42px]">
+            <Plus size={18} />
+            {ADMIN_TEXTS.USER_DRAWER_TITLE_CREATE}
+          </Button>
+        )}
       </LayoutContainer>
     </LayoutContainer>
   );

@@ -13,14 +13,23 @@ import {
   TableBody,
   TableCell,
 } from '@/shared/ui/components';
-import { Check, X, AlertCircle, Shield, User, Award, Users } from 'lucide-react';
+import { Check, X, AlertCircle, Shield, User, Award, Users, Layers } from 'lucide-react';
+import type { PermissionGroupItem } from '../../../services/admin.service';
 import {
   ROLES_PERMISSIONS_DATA,
   ROLE_USE_CASES,
   ROLES_MATRIX_TEXTS,
 } from './RolesMatrixSection.constants';
 
-export const RolesMatrixSection: React.FC = () => {
+interface RolesMatrixSectionProps {
+  roles?: any[];
+  groups?: PermissionGroupItem[];
+}
+
+export const RolesMatrixSection: React.FC<RolesMatrixSectionProps> = ({
+  roles = [],
+  groups = [],
+}) => {
   const renderAccessBadge = (level: 'FULL' | 'PARTIAL' | 'NONE') => {
     switch (level) {
       case 'FULL':
@@ -74,6 +83,139 @@ export const RolesMatrixSection: React.FC = () => {
         <Text className="text-xs sm:text-sm text-text-secondary leading-relaxed">
           {ROLES_MATRIX_TEXTS.SUBTITLE}
         </Text>
+      </LayoutContainer>
+
+      {/* Visão Dinâmica do Banco: Cargos + Grupos Cadastrados */}
+      <LayoutContainer className="flex flex-col gap-3">
+        <LayoutContainer className="px-1">
+          <Title level="h3" className="text-lg font-black text-text-primary">
+            {ROLES_MATRIX_TEXTS.LIVE_SECTION_TITLE}
+          </Title>
+          <Text className="text-xs text-text-secondary mt-0.5">
+            {ROLES_MATRIX_TEXTS.LIVE_SECTION_SUBTITLE}
+          </Text>
+        </LayoutContainer>
+
+        <LayoutContainer className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
+          <Table className="min-w-[700px] w-full">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{ROLES_MATRIX_TEXTS.COL_ITEM}</TableHead>
+                <TableHead>{ROLES_MATRIX_TEXTS.COL_KIND}</TableHead>
+                <TableHead>{ROLES_MATRIX_TEXTS.COL_ADMIN_ACCESS}</TableHead>
+                <TableHead>{ROLES_MATRIX_TEXTS.COL_PERMISSIONS}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {roles.length === 0 && groups.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center text-xs text-text-secondary py-8">
+                    {ROLES_MATRIX_TEXTS.LIVE_EMPTY}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                <>
+                  {roles.map((r, idx) => {
+                    const roleName = (r.name || '').toUpperCase();
+                    const perms: string[] = Array.isArray(r.permissions) ? r.permissions : [];
+                    return (
+                      <TableRow key={`role-${r.id || r._id || roleName || idx}`}>
+                        <TableCell>
+                          <LayoutContainer className="flex flex-col">
+                            <Text className="text-xs font-bold text-text-primary">
+                              {r.label || r.name}
+                            </Text>
+                            <Text className="text-[11px] text-text-secondary font-mono">
+                              {roleName}
+                            </Text>
+                          </LayoutContainer>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="primary" size="sm">
+                            {ROLES_MATRIX_TEXTS.KIND_ROLE}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={r.canAccessAdmin ? 'success' : 'default'} size="sm">
+                            {r.canAccessAdmin ? ROLES_MATRIX_TEXTS.ADMIN_YES : ROLES_MATRIX_TEXTS.ADMIN_NO}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <LayoutContainer className="flex flex-wrap gap-1">
+                            {roleName === 'OWNER' || perms.includes('*') ? (
+                              <Badge variant="success" size="sm" className="text-[10px]">
+                                {ROLES_MATRIX_TEXTS.ALL_ACCESS}
+                              </Badge>
+                            ) : perms.length === 0 ? (
+                              <Text as="span" className="text-xs text-text-secondary">
+                                {ROLES_MATRIX_TEXTS.NO_PERMS}
+                              </Text>
+                            ) : (
+                              perms.map((p) => (
+                                <Badge key={p} variant="default" size="sm" className="text-[10px]">
+                                  {p}
+                                </Badge>
+                              ))
+                            )}
+                          </LayoutContainer>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                  {groups.map((g) => {
+                    const perms: string[] = Array.isArray(g.permissions) ? g.permissions : [];
+                    return (
+                      <TableRow key={`group-${g.id}`}>
+                        <TableCell>
+                          <LayoutContainer className="flex flex-col">
+                            <Text className="text-xs font-bold text-text-primary">
+                              {g.label}
+                            </Text>
+                            <Text className="text-[11px] text-text-secondary font-mono">
+                              {g.name}
+                            </Text>
+                          </LayoutContainer>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="default" size="sm" className="inline-flex items-center gap-1">
+                            <Layers className="w-3 h-3" />
+                            {ROLES_MATRIX_TEXTS.KIND_GROUP}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={g.canAccessAdmin !== false ? 'success' : 'default'} size="sm">
+                            {g.canAccessAdmin !== false
+                              ? ROLES_MATRIX_TEXTS.ADMIN_YES
+                              : ROLES_MATRIX_TEXTS.ADMIN_NO}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <LayoutContainer className="flex flex-wrap gap-1">
+                            {perms.includes('*') ? (
+                              <Badge variant="success" size="sm" className="text-[10px]">
+                                {ROLES_MATRIX_TEXTS.ALL_ACCESS}
+                              </Badge>
+                            ) : perms.length === 0 ? (
+                              <Text as="span" className="text-xs text-text-secondary">
+                                {ROLES_MATRIX_TEXTS.NO_PERMS}
+                              </Text>
+                            ) : (
+                              perms.map((p) => (
+                                <Badge key={p} variant="default" size="sm" className="text-[10px]">
+                                  {p}
+                                </Badge>
+                              ))
+                            )}
+                          </LayoutContainer>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </>
+              )}
+            </TableBody>
+          </Table>
+        </LayoutContainer>
       </LayoutContainer>
 
       {/* Cards de Casos de Uso */}

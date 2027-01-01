@@ -1,14 +1,15 @@
 import React from 'react';
 import { LayoutContainer, Text, Badge, Button } from '@/shared/ui/components';
-import { Shield, Edit2 } from 'lucide-react';
+import { Shield, Edit2, Eye } from 'lucide-react';
 import { ROLES_FEATURE_TEXTS } from '../../pages/roles/RolesFeature.constants';
 
 interface RoleMobileCardProps {
   role: any;
+  canEdit?: boolean;
   onEditRole: (role: any) => void;
 }
 
-export const RoleMobileCard = ({ role, onEditRole }: RoleMobileCardProps) => {
+export const RoleMobileCard = ({ role, canEdit = false, onEditRole }: RoleMobileCardProps) => {
   return (
     <LayoutContainer 
       className="bg-surface border border-border rounded-xl p-4 flex flex-col gap-4 cursor-pointer hover:border-primary/50 transition-colors"
@@ -54,7 +55,15 @@ export const RoleMobileCard = ({ role, onEditRole }: RoleMobileCardProps) => {
           onClick={(e) => { e.stopPropagation(); onEditRole(role); }}
           className="text-xs px-3 py-1.5 text-secondary hover:text-text-primary flex items-center gap-2"
         >
-          <Edit2 size={14} /> {ROLES_FEATURE_TEXTS.BUTTON_EDIT}
+          {canEdit && !role.isImmutable ? (
+            <>
+              <Edit2 size={14} /> {ROLES_FEATURE_TEXTS.BUTTON_EDIT}
+            </>
+          ) : (
+            <>
+              <Eye size={14} /> {ROLES_FEATURE_TEXTS.BUTTON_VIEW}
+            </>
+          )}
         </Button>
       </LayoutContainer>
     </LayoutContainer>

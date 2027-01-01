@@ -25,6 +25,8 @@ interface TimelineCategoriesTableProps {
   isLoading: boolean;
   onEdit: (category: TimelineCategoryData) => void;
   onDelete: (category: TimelineCategoryData) => void;
+  canUpdate?: boolean;
+  canDelete?: boolean;
 }
 
 export const TimelineCategoriesTable: React.FC<TimelineCategoriesTableProps> = ({
@@ -32,6 +34,8 @@ export const TimelineCategoriesTable: React.FC<TimelineCategoriesTableProps> = (
   isLoading,
   onEdit,
   onDelete,
+  canUpdate = true,
+  canDelete = true,
 }) => {
   const texts = ADMIN_TIMELINE_CONSTANTS.CATEGORIES_TABLE;
 
@@ -108,20 +112,24 @@ export const TimelineCategoriesTable: React.FC<TimelineCategoriesTableProps> = (
                 </TableCell>
                 <TableCell className="text-right">
                   <LayoutContainer className="flex items-center justify-end gap-1.5">
-                    <IconButton
-                      icon={<Edit2 className="w-4 h-4" />}
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onEdit(cat)}
-                      title="Editar categoria"
-                    />
-                    <IconButton
-                      icon={<Trash2 className="w-4 h-4" />}
-                      variant="danger"
-                      size="sm"
-                      onClick={() => onDelete(cat)}
-                      title="Excluir/Inativar categoria"
-                    />
+                    {canUpdate && (
+                      <IconButton
+                        icon={<Edit2 className="w-4 h-4" />}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onEdit(cat)}
+                        title="Editar categoria"
+                      />
+                    )}
+                    {canDelete && (
+                      <IconButton
+                        icon={<Trash2 className="w-4 h-4" />}
+                        variant="danger"
+                        size="sm"
+                        onClick={() => onDelete(cat)}
+                        title="Excluir/Inativar categoria"
+                      />
+                    )}
                   </LayoutContainer>
                 </TableCell>
               </TableRow>
