@@ -22,6 +22,7 @@ interface UsersListProps {
   selectedUserIds: string[];
   toggleUserSelection: (id: string) => void;
   selectAllUsers: (selectAll: boolean) => void;
+  canUpdate?: boolean;
 }
 
 export const UsersList = ({
@@ -37,7 +38,8 @@ export const UsersList = ({
   isLoading,
   selectedUserIds,
   toggleUserSelection,
-  selectAllUsers
+  selectAllUsers,
+  canUpdate = true,
 }: UsersListProps) => {
   return (
     <LayoutContainer className="mt-6 flex flex-col gap-4 w-full min-w-0">
@@ -49,7 +51,8 @@ export const UsersList = ({
             user={user} 
             onEditUser={onEditUser} 
             onToggleStatus={onToggleStatus} 
-            currentUserRole={currentUserRole} 
+            currentUserRole={currentUserRole}
+            canUpdate={canUpdate}
           />
         ))}
         {isLoading ? (
@@ -67,13 +70,15 @@ export const UsersList = ({
           <Table className="min-w-[800px] w-full">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-12">
-                  <Checkbox 
-                    label=""
-                    checked={users.length > 0 && selectedUserIds.length === users.length}
-                    onChange={(e) => selectAllUsers(e.target.checked)}
-                  />
-                </TableHead>
+                {canUpdate && (
+                  <TableHead className="w-12">
+                    <Checkbox 
+                      label=""
+                      checked={users.length > 0 && selectedUserIds.length === users.length}
+                      onChange={(e) => selectAllUsers(e.target.checked)}
+                    />
+                  </TableHead>
+                )}
                 <TableHead>{ADMIN_TEXTS.USERS_TABLE_HEADER_USER}</TableHead>
                 <TableHead>{ADMIN_TEXTS.USERS_TABLE_HEADER_CPF}</TableHead>
                 <TableHead>{ADMIN_TEXTS.USERS_TABLE_HEADER_ROLE}</TableHead>
@@ -85,16 +90,18 @@ export const UsersList = ({
               {users.map(user => {
                 const roleObjs = getUserRoleObjects(user);
                 const userRoleNames = getUserRoleNames(user);
-                const canEdit = canManageTargetUser(currentUserRole, userRoleNames);
+                const canEdit = canUpdate && canManageTargetUser(currentUserRole, userRoleNames);
                 return (
                   <TableRow key={user.id} className={`${canEdit ? 'cursor-pointer' : 'opacity-70 cursor-not-allowed'} ${selectedUserIds.includes(user.id) ? 'bg-primary/5' : ''}`} onClick={() => canEdit && onEditUser(user)}>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <Checkbox 
-                        label=""
-                        checked={selectedUserIds.includes(user.id)}
-                        onChange={() => toggleUserSelection(user.id)}
-                      />
-                    </TableCell>
+                    {canUpdate && (
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <Checkbox 
+                          label=""
+                          checked={selectedUserIds.includes(user.id)}
+                          onChange={() => toggleUserSelection(user.id)}
+                        />
+                      </TableCell>
+                    )}
                     <TableCell>
                       <LayoutContainer className="flex items-center gap-3">
                         <LayoutContainer className="w-10 h-10 rounded-full bg-surface overflow-hidden relative border border-border flex items-center justify-center text-primary font-bold text-sm">
@@ -178,13 +185,13 @@ export const UsersList = ({
               })}
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-12">
+                  <TableCell colSpan={canUpdate ? 6 : 5} className="py-12">
                     <Spinner text="Carregando usuários..." />
                   </TableCell>
                 </TableRow>
               ) : users.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-text-secondary py-12">{ADMIN_TEXTS.USERS_TABLE_EMPTY}</TableCell>
+                  <TableCell colSpan={canUpdate ? 6 : 5} className="text-center text-text-secondary py-12">{ADMIN_TEXTS.USERS_TABLE_EMPTY}</TableCell>
                 </TableRow>
               )}
             </TableBody>

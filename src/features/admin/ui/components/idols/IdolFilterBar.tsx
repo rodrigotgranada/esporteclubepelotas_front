@@ -11,6 +11,7 @@ export interface IdolFilterBarProps {
   categoryFilter: string;
   onCategoryFilterChange: (value: string) => void;
   onNewIdol: () => void;
+  canCreate?: boolean;
 }
 
 export const IdolFilterBar: React.FC<IdolFilterBarProps> = ({
@@ -19,6 +20,7 @@ export const IdolFilterBar: React.FC<IdolFilterBarProps> = ({
   categoryFilter,
   onCategoryFilterChange,
   onNewIdol,
+  canCreate = true,
 }) => {
   return (
     <LayoutContainer className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 rounded-2xl bg-surface border border-border shadow-xs">
@@ -50,15 +52,17 @@ export const IdolFilterBar: React.FC<IdolFilterBarProps> = ({
       </LayoutContainer>
 
       {/* New Idol Button */}
-      <Button
-        type="button"
-        variant="primary"
-        onClick={onNewIdol}
-        leftIcon={<Plus className="w-4 h-4" />}
-        className="font-bold rounded-xl shrink-0"
-      >
-        {ADMIN_IDOLS_TEXTS.BTN_NEW_IDOL}
-      </Button>
+      {canCreate && (
+        <Button
+          type="button"
+          variant="primary"
+          onClick={onNewIdol}
+          leftIcon={<Plus className="w-4 h-4" />}
+          className="font-bold rounded-xl shrink-0"
+        >
+          {ADMIN_IDOLS_TEXTS.BTN_NEW_IDOL}
+        </Button>
+      )}
     </LayoutContainer>
   );
 };

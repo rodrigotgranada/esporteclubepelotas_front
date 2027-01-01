@@ -15,7 +15,7 @@ import {
   Badge,
   Spinner,
 } from '@/shared/ui/components';
-import { Shield, Plus, Edit2, KeyRound, Grid, Layers } from 'lucide-react';
+import { Shield, Plus, Edit2, Eye, KeyRound, Grid, Layers } from 'lucide-react';
 import { RoleAdminDrawer } from '../../components/roles/RoleAdminDrawer';
 import { RoleMobileCard } from '../../components/roles/RoleMobileCard';
 import { RolesMatrixSection } from '../../components/roles/RolesMatrixSection';
@@ -119,7 +119,7 @@ export const RolesFeature = () => {
       </LayoutContainer>
 
       {activeTab === 'matrix' ? (
-        <RolesMatrixSection />
+        <RolesMatrixSection roles={roles} groups={groups} />
       ) : activeTab === 'groups' ? (
         <PermissionGroupsTab
           groups={groups}
@@ -152,7 +152,14 @@ export const RolesFeature = () => {
                 role._id.toString() !== '[object Object]'
               )
                 roleKey = role._id.toString();
-              return <RoleMobileCard key={roleKey} role={role} onEditRole={handleEditRole} />;
+              return (
+                <RoleMobileCard
+                  key={roleKey}
+                  role={role}
+                  canEdit={isOwner}
+                  onEditRole={handleEditRole}
+                />
+              );
             })}
             {isLoading ? (
               <Spinner text="Carregando cargos..." className="bg-surface border border-border rounded-xl" />
@@ -249,9 +256,17 @@ export const RolesFeature = () => {
                               e.stopPropagation();
                               handleEditRole(role);
                             }}
-                            className="text-xs px-3 py-1.5 text-secondary hover:text-text-primary flex items-center gap-2"
+                            className="text-xs px-3 py-1.5 text-secondary hover:text-text-primary inline-flex items-center gap-2"
                           >
-                            <Edit2 size={14} /> {ROLES_FEATURE_TEXTS.BUTTON_EDIT}
+                            {isOwner && !role.isImmutable ? (
+                              <>
+                                <Edit2 size={14} /> {ROLES_FEATURE_TEXTS.BUTTON_EDIT}
+                              </>
+                            ) : (
+                              <>
+                                <Eye size={14} /> {ROLES_FEATURE_TEXTS.BUTTON_VIEW}
+                              </>
+                            )}
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -283,6 +298,7 @@ export const RolesFeature = () => {
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         role={selectedRole}
+        isOwner={isOwner}
         onSaveSuccess={() => {
           setIsDrawerOpen(false);
           loadRoles();

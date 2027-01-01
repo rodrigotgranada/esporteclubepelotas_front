@@ -11,17 +11,27 @@ import {
 } from '@/shared/ui/components';
 import { Layers } from 'lucide-react';
 import { useRoleAdminDrawer } from '../../../hooks/useRoleAdminDrawer';
-import { ROLE_ADMIN_DRAWER_TEXTS } from './RoleAdminDrawer.constants';
+import {
+  ROLE_ADMIN_DRAWER_TEXTS,
+  type CoreModuleOption,
+} from './RoleAdminDrawer.constants';
 import { useSystemModulesStore } from '@/store/useSystemModulesStore';
 
 interface RoleAdminDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   role: any | null;
+  isOwner?: boolean;
   onSaveSuccess: () => void;
 }
 
-export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAdminDrawerProps) => {
+export const RoleAdminDrawer = ({
+  isOpen,
+  onClose,
+  role,
+  isOwner = false,
+  onSaveSuccess,
+}: RoleAdminDrawerProps) => {
   const {
     form,
     isLoading,
@@ -32,7 +42,9 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
     handleSubmit,
   } = useRoleAdminDrawer(role, onSaveSuccess);
   const { modules } = useSystemModulesStore();
-  const isImmutable = role?.isImmutable;
+  const isImmutable = Boolean(role?.isImmutable);
+  const isOwnerRole = (role?.name || role) === 'OWNER';
+  const isReadOnly = isImmutable || !isOwner;
 
   const {
     register,
@@ -43,17 +55,23 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
 
   const permissions = watch('permissions') || [];
   const canAccessAdmin = Boolean(watch('canAccessAdmin'));
-  const mergedModules = Array.from(
-    new Map(
+  const mergedModules: CoreModuleOption[] = Array.from(
+    new Map<string, CoreModuleOption>(
       [...ROLE_ADMIN_DRAWER_TEXTS.CORE_MODULES, ...modules].map((m) => [m.slug, m]),
     ).values(),
   );
+
+  const drawerTitle = !role
+    ? ROLE_ADMIN_DRAWER_TEXTS.TITLE_CREATE
+    : isReadOnly
+      ? ROLE_ADMIN_DRAWER_TEXTS.TITLE_VIEW
+      : ROLE_ADMIN_DRAWER_TEXTS.TITLE_EDIT;
 
   return (
     <Drawer
       isOpen={isOpen}
       onClose={onClose}
-      title={role ? ROLE_ADMIN_DRAWER_TEXTS.TITLE_EDIT : ROLE_ADMIN_DRAWER_TEXTS.TITLE_CREATE}
+      title={drawerTitle}
       size="md"
     >
       <Form onSubmit={handleSubmit} className="flex flex-col h-full mt-4">
@@ -69,7 +87,7 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
                     e.target.value = e.target.value.toUpperCase().replace(/\s+/g, '_');
                   },
                 })}
-                disabled={isImmutable}
+                disabled={isImmutable || isReadOnly || isLoading}
                 placeholder={ROLE_ADMIN_DRAWER_TEXTS.PLACEHOLDER_NAME}
               />
             </FormField>
@@ -80,6 +98,7 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
             >
               <Input
                 {...register('label')}
+                disabled={isReadOnly || isLoading}
                 placeholder={ROLE_ADMIN_DRAWER_TEXTS.PLACEHOLDER_LABEL}
               />
             </FormField>
@@ -90,6 +109,7 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
             >
               <Input
                 {...register('description')}
+                disabled={isReadOnly || isLoading}
                 placeholder={ROLE_ADMIN_DRAWER_TEXTS.PLACEHOLDER_DESCRIPTION}
               />
             </FormField>
@@ -99,8 +119,8 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
                 id="can-access-admin"
                 label={ROLE_ADMIN_DRAWER_TEXTS.LABEL_CAN_ACCESS_ADMIN}
                 description={ROLE_ADMIN_DRAWER_TEXTS.DESC_CAN_ACCESS_ADMIN}
-                checked={canAccessAdmin || (role?.name || role) === 'OWNER'}
-                disabled={(isImmutable && (role?.name || role) === 'OWNER') || isLoading}
+                checked={canAccessAdmin || isOwnerRole}
+                disabled={isReadOnly || isLoading}
                 onChange={(e) => setValue('canAccessAdmin', e.target.checked)}
               />
             </LayoutContainer>
@@ -111,7 +131,7 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
               {ROLE_ADMIN_DRAWER_TEXTS.PERMISSIONS_TITLE}
             </Text>
 
-            {isImmutable && (role?.name || role) === 'OWNER' && (
+            {isImmutable && isOwnerRole && (
               <LayoutContainer className="bg-warning/10 border border-warning/30 p-3 rounded-lg mb-4">
                 <Text as="p" className="text-xs text-warning">
                   {ROLE_ADMIN_DRAWER_TEXTS.OWNER_WARNING}
@@ -119,7 +139,23 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
               </LayoutContainer>
             )}
 
-            {(role?.name || role) !== 'OWNER' && permissionGroups.length > 0 && (
+            {isImmutable && !isOwnerRole && (
+              <LayoutContainer className="bg-warning/10 border border-warning/30 p-3 rounded-lg mb-4">
+                <Text as="p" className="text-xs text-warning">
+                  {ROLE_ADMIN_DRAWER_TEXTS.IMMUTABLE_WARNING}
+                </Text>
+              </LayoutContainer>
+            )}
+
+            {!isOwner && !isImmutable && (
+              <LayoutContainer className="bg-primary/10 border border-primary/30 p-3 rounded-lg mb-4">
+                <Text as="p" className="text-xs text-text-primary">
+                  {ROLE_ADMIN_DRAWER_TEXTS.READ_ONLY_WARNING}
+                </Text>
+              </LayoutContainer>
+            )}
+
+            {!isReadOnly && permissionGroups.length > 0 && (
               <LayoutContainer className="bg-surface border border-border/60 rounded-xl p-4 mb-4 space-y-2.5">
                 <LayoutContainer className="flex items-center gap-2">
                   <Layers size={15} className="text-primary shrink-0" />
@@ -152,8 +188,14 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
               {mergedModules.map((mod) => {
                 const moduleName = mod.name;
                 const moduleSlug = mod.slug;
-                const isOwnerRole = (role?.name || role) === 'OWNER';
-                const hasAllModulePerms = ROLE_ADMIN_DRAWER_TEXTS.CRUD_ACTIONS.every((a) =>
+                const allowedActions =
+                  mod.allowedActions && mod.allowedActions.length > 0
+                    ? mod.allowedActions
+                    : ROLE_ADMIN_DRAWER_TEXTS.CRUD_ACTIONS.map((a) => a.action);
+                const visibleActions = ROLE_ADMIN_DRAWER_TEXTS.CRUD_ACTIONS.filter((a) =>
+                  allowedActions.includes(a.action),
+                );
+                const hasAllModulePerms = visibleActions.every((a) =>
                   permissions.includes(`${moduleSlug}.${a.action}`),
                 );
 
@@ -163,13 +205,13 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
                       <Text as="span" className="text-sm font-bold text-text-primary">
                         {moduleName}
                       </Text>
-                      {!isOwnerRole && (
+                      {!isReadOnly && (
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
                           disabled={isLoading}
-                          onClick={() => handleToggleModuleAll(moduleSlug)}
+                          onClick={() => handleToggleModuleAll(moduleSlug, allowedActions)}
                           className="text-xs px-2.5 py-1 h-auto border border-border/60"
                         >
                           {hasAllModulePerms
@@ -179,7 +221,7 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
                       )}
                     </LayoutContainer>
                     <LayoutContainer className="flex flex-wrap gap-4 mt-2">
-                      {ROLE_ADMIN_DRAWER_TEXTS.CRUD_ACTIONS.map((action) => {
+                      {visibleActions.map((action) => {
                         const permKey = `${moduleSlug}.${action.action}`;
                         const isChecked = permissions.includes(permKey) || isOwnerRole;
 
@@ -189,7 +231,7 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
                             label={action.label}
                             checked={isChecked}
                             onChange={() => handleTogglePermission(permKey)}
-                            disabled={(isImmutable && isOwnerRole) || isLoading}
+                            disabled={isReadOnly || isLoading}
                           />
                         );
                       })}
@@ -203,11 +245,13 @@ export const RoleAdminDrawer = ({ isOpen, onClose, role, onSaveSuccess }: RoleAd
 
         <LayoutContainer className="mt-6 pt-6 border-t border-border flex gap-3">
           <Button type="button" variant="outline" size="md" className="flex-1" onClick={onClose}>
-            {ROLE_ADMIN_DRAWER_TEXTS.BUTTON_CANCEL}
+            {isReadOnly ? ROLE_ADMIN_DRAWER_TEXTS.BUTTON_CLOSE : ROLE_ADMIN_DRAWER_TEXTS.BUTTON_CANCEL}
           </Button>
-          <Button type="submit" variant="primary" size="md" className="flex-1" isLoading={isLoading}>
-            {ROLE_ADMIN_DRAWER_TEXTS.BUTTON_SAVE}
-          </Button>
+          {!isReadOnly && (
+            <Button type="submit" variant="primary" size="md" className="flex-1" isLoading={isLoading}>
+              {ROLE_ADMIN_DRAWER_TEXTS.BUTTON_SAVE}
+            </Button>
+          )}
         </LayoutContainer>
       </Form>
     </Drawer>

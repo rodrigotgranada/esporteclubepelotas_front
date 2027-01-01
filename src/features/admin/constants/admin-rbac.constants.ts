@@ -51,7 +51,7 @@ export const ADMIN_ROUTE_GUARDS: AdminRouteGuardRule[] = [
   { prefix: '/gestao/users', moduleSlugs: ['users'], allowedRoles: ['OWNER', 'ADMIN'] },
   { prefix: '/gestao/modules', allowedRoles: ['OWNER', 'ADMIN'] },
   { prefix: '/gestao/roles', allowedRoles: ['OWNER', 'ADMIN'] },
-  { prefix: '/gestao/audit', allowedRoles: ['OWNER', 'ADMIN'] },
+  { prefix: '/gestao/audit', moduleSlugs: ['audit'], allowedRoles: ['OWNER', 'ADMIN'] },
   { prefix: '/gestao/settings', moduleSlugs: ['settings', 'store'], allowedRoles: ['OWNER', 'ADMIN'] },
 ];
 
@@ -191,9 +191,25 @@ export function canAccessAdminRoute(user: RbacUserLike | null | undefined, pathn
   return false;
 }
 
-export function hasModulePermissionForUser(
+export type ModuleAction = 'read' | 'create' | 'update' | 'delete';
+
+export interface ModuleCapabilities {
+  canRead: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+  canWrite: boolean;
+}
+
+export function isOwnerUser(user?: RbacUserLike | null): boolean {
+  if (!user) return false;
+  return getUserRoleNames(user).includes('OWNER');
+}
+
+export function hasModuleActionForUser(
   user: RbacUserLike | null | undefined,
   moduleSlug: string,
+  action: ModuleAction,
 ): boolean {
   if (!user) return false;
   const roleNames = new Set(getUserRoleNames(user));
@@ -203,12 +219,52 @@ export function hasModulePermissionForUser(
   if (permissions.has('*')) return true;
 
   const s = moduleSlug.trim().toLowerCase();
+  if (permissions.has(`${s}.manage`)) return true;
+
+  if (action === 'read') {
+    return (
+      permissions.has(`${s}.read`) ||
+      permissions.has(`${s}.view`) ||
+      permissions.has(`${s}.create`) ||
+      permissions.has(`${s}.update`) ||
+      permissions.has(`${s}.delete`)
+    );
+  }
+
+  return permissions.has(`${s}.${action}`);
+}
+
+export function canWriteModuleForUser(
+  user: RbacUserLike | null | undefined,
+  moduleSlug: string,
+): boolean {
   return (
-    permissions.has(`${s}.manage`) ||
-    permissions.has(`${s}.create`) ||
-    permissions.has(`${s}.update`) ||
-    permissions.has(`${s}.delete`) ||
-    permissions.has(`${s}.read`) ||
-    permissions.has(`${s}.view`)
+    hasModuleActionForUser(user, moduleSlug, 'create') ||
+    hasModuleActionForUser(user, moduleSlug, 'update') ||
+    hasModuleActionForUser(user, moduleSlug, 'delete')
   );
+}
+
+export function getModuleCapabilities(
+  user: RbacUserLike | null | undefined,
+  moduleSlug: string,
+): ModuleCapabilities {
+  const canCreate = hasModuleActionForUser(user, moduleSlug, 'create');
+  const canUpdate = hasModuleActionForUser(user, moduleSlug, 'update');
+  const canDelete = hasModuleActionForUser(user, moduleSlug, 'delete');
+  const canRead = hasModuleActionForUser(user, moduleSlug, 'read');
+  return {
+    canRead,
+    canCreate,
+    canUpdate,
+    canDelete,
+    canWrite: canCreate || canUpdate || canDelete,
+  };
+}
+
+export function hasModulePermissionForUser(
+  user: RbacUserLike | null | undefined,
+  moduleSlug: string,
+): boolean {
+  return hasModuleActionForUser(user, moduleSlug, 'read');
 }

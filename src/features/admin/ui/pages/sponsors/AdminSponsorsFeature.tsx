@@ -4,6 +4,7 @@ import React from 'react';
 import { LayoutContainer, Title, Text, ConfirmModal } from '@/shared/ui/components';
 import { ADMIN_SPONSORS_TEXTS } from '../../../constants/admin-sponsors.constants';
 import { useAdminSponsorsList } from '../../../hooks/sponsors/useAdminSponsorsList';
+import { useModulePermissions } from '../../../hooks/useModulePermissions';
 import {
   SponsorsFilterBar,
   SponsorsTable,
@@ -11,6 +12,7 @@ import {
 } from '../../components/sponsors';
 
 export const AdminSponsorsFeature = () => {
+  const { canCreate, canUpdate, canDelete } = useModulePermissions('sponsors');
   const {
     sponsors,
     page,
@@ -69,6 +71,7 @@ export const AdminSponsorsFeature = () => {
         onNewSponsor={openCreateDrawer}
         onExportReport={handleExportReport}
         isExporting={isExporting}
+        canCreate={canCreate}
       />
 
       {/* Tabela de Patrocinadores com Reordenação Rápida */}
@@ -83,6 +86,8 @@ export const AdminSponsorsFeature = () => {
         onMoveUp={handleMoveUp}
         onMoveDown={handleMoveDown}
         isReordering={isReordering}
+        canUpdate={canUpdate}
+        canDelete={canDelete}
       />
 
       {/* Drawer de Cadastro e Edição de Patrocinador */}

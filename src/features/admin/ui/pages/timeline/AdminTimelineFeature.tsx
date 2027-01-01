@@ -20,10 +20,16 @@ import { TimelineDrawer } from '../../components/timeline/TimelineDrawer';
 import { TimelineCategoriesTable } from '../../components/timeline/TimelineCategoriesTable';
 import { TimelineCategoryModal } from '../../components/timeline/TimelineCategoryModal';
 import { ADMIN_TIMELINE_CONSTANTS } from '../../../constants/admin-timeline.constants';
+import { useModulePermissions } from '../../../hooks/useModulePermissions';
 
 export const AdminTimelineFeature: React.FC = () => {
   const texts = ADMIN_TIMELINE_CONSTANTS;
   const [activeTab, setActiveTab] = useState<'events' | 'categories'>('events');
+  const historyCaps = useModulePermissions('history');
+  const timelineCaps = useModulePermissions('timeline');
+  const canCreate = historyCaps.canCreate || timelineCaps.canCreate;
+  const canUpdate = historyCaps.canUpdate || timelineCaps.canUpdate;
+  const canDelete = historyCaps.canDelete || timelineCaps.canDelete;
 
   const timelineList = useAdminTimelineList();
   const timelineCategories = useAdminTimelineCategories();
@@ -49,24 +55,26 @@ export const AdminTimelineFeature: React.FC = () => {
         </LayoutContainer>
 
         {/* Global Action Button based on Active Tab */}
-        {activeTab === 'events' ? (
-          <Button
-            variant="primary"
-            onClick={timelineDrawer.openCreate}
-            className="font-bold flex items-center justify-center gap-2 shadow-md shadow-primary/20 shrink-0 self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4" />
-            {texts.BTN_NEW_EVENT}
-          </Button>
-        ) : (
-          <Button
-            variant="primary"
-            onClick={timelineCategories.openCreateModal}
-            className="font-bold flex items-center justify-center gap-2 shadow-md shadow-primary/20 shrink-0 self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4" />
-            {texts.BTN_NEW_CATEGORY}
-          </Button>
+        {canCreate && (
+          activeTab === 'events' ? (
+            <Button
+              variant="primary"
+              onClick={timelineDrawer.openCreate}
+              className="font-bold flex items-center justify-center gap-2 shadow-md shadow-primary/20 shrink-0 self-start sm:self-auto"
+            >
+              <Plus className="w-4 h-4" />
+              {texts.BTN_NEW_EVENT}
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              onClick={timelineCategories.openCreateModal}
+              className="font-bold flex items-center justify-center gap-2 shadow-md shadow-primary/20 shrink-0 self-start sm:self-auto"
+            >
+              <Plus className="w-4 h-4" />
+              {texts.BTN_NEW_CATEGORY}
+            </Button>
+          )
         )}
       </LayoutContainer>
 
@@ -152,6 +160,8 @@ export const AdminTimelineFeature: React.FC = () => {
             isLoading={timelineList.isLoading}
             onEdit={timelineDrawer.openEdit}
             onDelete={(event) => timelineList.setEventToDelete(event)}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
           />
         </LayoutContainer>
       )}
@@ -164,6 +174,8 @@ export const AdminTimelineFeature: React.FC = () => {
             isLoading={timelineCategories.isLoading}
             onEdit={timelineCategories.openEditModal}
             onDelete={(cat) => timelineCategories.setCategoryToDelete(cat)}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
           />
         </LayoutContainer>
       )}

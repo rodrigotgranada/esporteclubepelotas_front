@@ -15,10 +15,12 @@ import {
 import { Plus, Edit2, Trash2, Power, Crown, Vote, Globe, UserCheck, Users } from 'lucide-react';
 import { POLL_TEXTS } from '@/features/poll/constants/poll.constants';
 import { useAdminPolls } from '@/features/admin/hooks/useAdminPolls';
+import { useModulePermissions } from '@/features/admin/hooks/useModulePermissions';
 import { AdminPollDrawer } from './AdminPollDrawer';
 import { AdminPollVotesDrawer } from './AdminPollVotesDrawer';
 
 export function AdminPollsPage() {
+  const { canCreate, canUpdate, canDelete } = useModulePermissions('polls');
   const {
     polls,
     isLoading,
@@ -52,15 +54,17 @@ export function AdminPollsPage() {
           </Text>
         </LayoutContainer>
 
-        <LayoutContainer className="flex items-center gap-3">
-          <Button
-            onClick={() => handleOpenDrawer()}
-            className="flex items-center gap-2 bg-amber-400 font-bold text-[#0B1B3D] hover:bg-amber-300"
-          >
-            <Plus size={16} />
-            <Text as="span">{POLL_TEXTS.ADMIN.NEW_POLL_BUTTON}</Text>
-          </Button>
-        </LayoutContainer>
+        {canCreate && (
+          <LayoutContainer className="flex items-center gap-3">
+            <Button
+              onClick={() => handleOpenDrawer()}
+              className="flex items-center gap-2 bg-amber-400 font-bold text-[#0B1B3D] hover:bg-amber-300"
+            >
+              <Plus size={16} />
+              <Text as="span">{POLL_TEXTS.ADMIN.NEW_POLL_BUTTON}</Text>
+            </Button>
+          </LayoutContainer>
+        )}
       </LayoutContainer>
 
       {/* Conteúdo */}
@@ -138,33 +142,39 @@ export function AdminPollsPage() {
                           title={POLL_TEXTS.ADMIN.ACTION_VIEW_VOTES}
                           className="text-gray-400 hover:text-amber-400"
                         />
-                        <IconButton
-                          icon={<Power size={16} />}
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleToggleActive(p.id)}
-                          aria-label={p.active ? 'Encerrar Enquete' : 'Ativar Enquete'}
-                          title={p.active ? 'Encerrar Enquete' : 'Ativar Enquete'}
-                          className={`text-gray-400 hover:text-white ${p.active ? 'hover:text-amber-400' : 'hover:text-emerald-400'}`}
-                        />
-                        <IconButton
-                          icon={<Edit2 size={16} />}
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleOpenDrawer(p)}
-                          aria-label={POLL_TEXTS.ADMIN.ACTION_EDIT}
-                          title={POLL_TEXTS.ADMIN.ACTION_EDIT}
-                          className="text-gray-400 hover:text-white"
-                        />
-                        <IconButton
-                          icon={<Trash2 size={16} />}
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setDeleteTarget(p)}
-                          aria-label={POLL_TEXTS.ADMIN.ACTION_DELETE}
-                          title={POLL_TEXTS.ADMIN.ACTION_DELETE}
-                          className="text-gray-400 hover:text-orange-500"
-                        />
+                        {canUpdate && (
+                          <IconButton
+                            icon={<Power size={16} />}
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleToggleActive(p.id)}
+                            aria-label={p.active ? 'Encerrar Enquete' : 'Ativar Enquete'}
+                            title={p.active ? 'Encerrar Enquete' : 'Ativar Enquete'}
+                            className={`text-gray-400 hover:text-white ${p.active ? 'hover:text-amber-400' : 'hover:text-emerald-400'}`}
+                          />
+                        )}
+                        {canUpdate && (
+                          <IconButton
+                            icon={<Edit2 size={16} />}
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleOpenDrawer(p)}
+                            aria-label={POLL_TEXTS.ADMIN.ACTION_EDIT}
+                            title={POLL_TEXTS.ADMIN.ACTION_EDIT}
+                            className="text-gray-400 hover:text-white"
+                          />
+                        )}
+                        {canDelete && (
+                          <IconButton
+                            icon={<Trash2 size={16} />}
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setDeleteTarget(p)}
+                            aria-label={POLL_TEXTS.ADMIN.ACTION_DELETE}
+                            title={POLL_TEXTS.ADMIN.ACTION_DELETE}
+                            className="text-gray-400 hover:text-orange-500"
+                          />
+                        )}
                       </LayoutContainer>
                     </td>
                   </tr>

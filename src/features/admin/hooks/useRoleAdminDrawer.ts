@@ -2,7 +2,10 @@ import { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-hot-toast';
-import { ROLE_ADMIN_DRAWER_TEXTS } from '../ui/components/roles/RoleAdminDrawer.constants';
+import {
+  ROLE_ADMIN_DRAWER_TEXTS,
+  type RoleCrudAction,
+} from '../ui/components/roles/RoleAdminDrawer.constants';
 import { adminService, PermissionGroupItem } from '../services/admin.service';
 import { roleAdminSchema, RoleAdminFormData } from '../schemas/roles/role-admin.schema';
 import { useRealtimeEvents } from '@/shared/hooks/useRealtimeEvents';
@@ -73,9 +76,10 @@ export const useRoleAdminDrawer = (role: any, onSaveSuccess: () => void) => {
     }
   };
 
-  const handleToggleModuleAll = (moduleSlug: string) => {
+  const handleToggleModuleAll = (moduleSlug: string, allowedActions?: RoleCrudAction[]) => {
     const current = form.getValues('permissions') || [];
-    const modulePerms = ALL_CRUD_KEYS.map((action) => `${moduleSlug}.${action}`);
+    const actions = allowedActions && allowedActions.length > 0 ? allowedActions : ALL_CRUD_KEYS;
+    const modulePerms = actions.map((action) => `${moduleSlug}.${action}`);
     const hasAll = modulePerms.every((perm) => current.includes(perm));
 
     if (hasAll) {

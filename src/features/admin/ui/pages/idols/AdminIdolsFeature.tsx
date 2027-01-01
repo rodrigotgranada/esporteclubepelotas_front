@@ -4,11 +4,13 @@ import React from 'react';
 import { LayoutContainer, Title, Text, ConfirmModal } from '@/shared/ui/components';
 import { ADMIN_IDOLS_TEXTS } from '../../../constants/admin-idols.constants';
 import { useAdminIdolsList } from '../../../hooks/idols/useAdminIdolsList';
+import { useModulePermissions } from '../../../hooks/useModulePermissions';
 import { IdolFilterBar } from '../../components/idols/IdolFilterBar';
 import { IdolsTable } from '../../components/idols/IdolsTable';
 import { IdolEditorDrawer } from '../../components/idols/IdolEditorDrawer';
 
 export const AdminIdolsFeature = () => {
+  const { canCreate, canUpdate, canDelete } = useModulePermissions('idols');
   const {
     idols,
     total,
@@ -54,6 +56,7 @@ export const AdminIdolsFeature = () => {
         categoryFilter={categoryFilter}
         onCategoryFilterChange={setCategoryFilter}
         onNewIdol={openCreateDrawer}
+        canCreate={canCreate}
       />
 
       {/* Table & Cards */}
@@ -66,6 +69,8 @@ export const AdminIdolsFeature = () => {
         onEdit={openEditDrawer}
         onDelete={openDeleteModal}
         onToggleFeatured={handleToggleFeatured}
+        canUpdate={canUpdate}
+        canDelete={canDelete}
       />
 
       {/* Editor Drawer */}

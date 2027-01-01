@@ -43,6 +43,8 @@ export interface SponsorsTableProps {
   onMoveUp?: (sponsor: Sponsor) => void;
   onMoveDown?: (sponsor: Sponsor) => void;
   isReordering?: boolean;
+  canUpdate?: boolean;
+  canDelete?: boolean;
 }
 
 export const SponsorsTable: React.FC<SponsorsTableProps> = ({
@@ -56,6 +58,8 @@ export const SponsorsTable: React.FC<SponsorsTableProps> = ({
   onMoveUp,
   onMoveDown,
   isReordering = false,
+  canUpdate = true,
+  canDelete = true,
 }) => {
   const texts = ADMIN_SPONSORS_TEXTS.TABLE;
 
@@ -253,7 +257,7 @@ export const SponsorsTable: React.FC<SponsorsTableProps> = ({
                     <Text as="span" className="text-xs font-mono font-bold text-text-secondary min-w-[20px]">
                       #{sponsor.displayOrder ?? 0}
                     </Text>
-                    {onMoveUp && onMoveDown && (
+                    {canUpdate && onMoveUp && onMoveDown && (
                       <LayoutContainer className="flex flex-col gap-0.5">
                         <button
                           type="button"
@@ -304,26 +308,30 @@ export const SponsorsTable: React.FC<SponsorsTableProps> = ({
                 {/* Ações */}
                 <TableCell className="py-3 px-2.5 text-right">
                   <LayoutContainer className="flex items-center justify-end gap-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onEdit(sponsor)}
-                      className="p-1.5 text-text-secondary hover:text-text-primary hover:bg-background rounded-lg"
-                      title={texts.TOOLTIP_EDIT}
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onDelete(sponsor)}
-                      className="p-1.5 text-orange-600 hover:text-orange-700 hover:bg-orange-500/10 rounded-lg"
-                      title={texts.TOOLTIP_DELETE}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                    {canUpdate && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onEdit(sponsor)}
+                        className="p-1.5 text-text-secondary hover:text-text-primary hover:bg-background rounded-lg"
+                        title={texts.TOOLTIP_EDIT}
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {canDelete && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onDelete(sponsor)}
+                        className="p-1.5 text-orange-600 hover:text-orange-700 hover:bg-orange-500/10 rounded-lg"
+                        title={texts.TOOLTIP_DELETE}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
                   </LayoutContainer>
                 </TableCell>
               </TableRow>

@@ -42,6 +42,8 @@ export interface IdolsTableProps {
   onEdit: (id: string) => void;
   onDelete: (idol: IdolData) => void;
   onToggleFeatured: (idol: IdolData) => void;
+  canUpdate?: boolean;
+  canDelete?: boolean;
 }
 
 export const IdolsTable: React.FC<IdolsTableProps> = ({
@@ -53,6 +55,8 @@ export const IdolsTable: React.FC<IdolsTableProps> = ({
   onEdit,
   onDelete,
   onToggleFeatured,
+  canUpdate = true,
+  canDelete = true,
 }) => {
   const texts = ADMIN_IDOLS_TEXTS.TABLE;
 
@@ -207,7 +211,8 @@ export const IdolsTable: React.FC<IdolsTableProps> = ({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => onToggleFeatured(idol)}
+                      disabled={!canUpdate}
+                      onClick={() => canUpdate && onToggleFeatured(idol)}
                       className="p-1 rounded-lg"
                       title={idol.isFeatured ? 'Remover destaque' : 'Destacar no Memorial'}
                     >
@@ -231,26 +236,30 @@ export const IdolsTable: React.FC<IdolsTableProps> = ({
                       >
                         <ExternalLink className="w-4 h-4" />
                       </Link>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onEdit(idolId)}
-                        className="p-2 rounded-xl text-text-secondary hover:text-text-primary"
-                        title={texts.ACTION_EDIT}
-                      >
-                        <Edit3 className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onDelete(idol)}
-                        className="p-2 rounded-xl text-error hover:bg-error/10"
-                        title={texts.ACTION_DELETE}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      {canUpdate && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => onEdit(idolId)}
+                          className="p-2 rounded-xl text-text-secondary hover:text-text-primary"
+                          title={texts.ACTION_EDIT}
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => onDelete(idol)}
+                          className="p-2 rounded-xl text-error hover:bg-error/10"
+                          title={texts.ACTION_DELETE}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
                     </LayoutContainer>
                   </TableCell>
                 </TableRow>
@@ -294,7 +303,8 @@ export const IdolsTable: React.FC<IdolsTableProps> = ({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => onToggleFeatured(idol)}
+                    disabled={!canUpdate}
+                    onClick={() => canUpdate && onToggleFeatured(idol)}
                     className="p-1"
                   >
                     <Star
@@ -307,8 +317,8 @@ export const IdolsTable: React.FC<IdolsTableProps> = ({
 
                 <Title
                   level="h4"
-                  className="text-base font-black text-text-primary line-clamp-1 cursor-pointer"
-                  onClick={() => onEdit(idolId)}
+                  className={`text-base font-black text-text-primary line-clamp-1 ${canUpdate ? 'cursor-pointer' : ''}`}
+                  onClick={() => canUpdate && onEdit(idolId)}
                 >
                   {idol.name}
                 </Title>
@@ -333,25 +343,29 @@ export const IdolsTable: React.FC<IdolsTableProps> = ({
                   >
                     <ExternalLink className="w-4 h-4" />
                   </Link>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => onEdit(idolId)}
-                    leftIcon={<Edit3 className="w-3.5 h-3.5" />}
-                    className="text-xs font-bold"
-                  >
-                    Editar
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onDelete(idol)}
-                    className="p-2 text-error hover:bg-error/10 rounded-xl"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+                  {canUpdate && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => onEdit(idolId)}
+                      leftIcon={<Edit3 className="w-3.5 h-3.5" />}
+                      className="text-xs font-bold"
+                    >
+                      Editar
+                    </Button>
+                  )}
+                  {canDelete && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onDelete(idol)}
+                      className="p-2 text-error hover:bg-error/10 rounded-xl"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  )}
                 </LayoutContainer>
               </LayoutContainer>
             </LayoutContainer>
