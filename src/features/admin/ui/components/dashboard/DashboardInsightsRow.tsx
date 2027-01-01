@@ -23,10 +23,12 @@ import { DASHBOARD_FEATURE_TEXTS } from '../../pages/DashboardFeature.constants'
 
 interface InsightsPermissions {
   isOwner: boolean;
+  isSystemAdmin?: boolean;
   canNews: boolean;
   canPolls: boolean;
   canPromotions: boolean;
   canAudit: boolean;
+  canSettings?: boolean;
 }
 
 export const DashboardInsightsRow = ({
@@ -39,10 +41,20 @@ export const DashboardInsightsRow = ({
   const { news, activePoll, commercial, portalStatus, ownerSystemHealth, recentAuditLogs } =
     summary;
 
+  const hasLeftColumn = permissions.canNews || permissions.canPolls || permissions.canPromotions;
+  const showPortalHealth = Boolean(permissions.canSettings || permissions.isSystemAdmin);
+  const showAuditLogs = Boolean(permissions.canAudit && recentAuditLogs);
+  const hasRightColumn = showPortalHealth || showAuditLogs;
+
+  if (!hasLeftColumn && !hasRightColumn) {
+    return null;
+  }
+
   return (
     <LayoutContainer className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Coluna Esquerda: Engajamento & Vitrine */}
-      <LayoutContainer className="lg:col-span-6 space-y-5">
+      {hasLeftColumn && (
+        <LayoutContainer className={`${hasRightColumn ? 'lg:col-span-6' : 'lg:col-span-12'} space-y-5`}>
         {permissions.canNews && (
           <LayoutContainer className="bg-surface border border-border rounded-2xl p-5 sm:p-6 space-y-4">
             <LayoutContainer className="flex items-center justify-between gap-2">
@@ -154,10 +166,13 @@ export const DashboardInsightsRow = ({
           )}
         </LayoutContainer>
       </LayoutContainer>
+      )}
 
       {/* Coluna Direita: Saúde do Portal + Motor de E-mails (OWNER) + Auditoria */}
-      <LayoutContainer className="lg:col-span-6 space-y-5">
-        <LayoutContainer className="bg-surface border border-border rounded-2xl p-5 sm:p-6 space-y-4">
+      {hasRightColumn && (
+        <LayoutContainer className={`${hasLeftColumn ? 'lg:col-span-6' : 'lg:col-span-12'} space-y-5`}>
+          {showPortalHealth && (
+            <LayoutContainer className="bg-surface border border-border rounded-2xl p-5 sm:p-6 space-y-4">
           <LayoutContainer className="flex items-center gap-2">
             <ShieldCheck size={18} className="text-primary" />
             <Title level="h2" className="text-base font-bold text-text-primary">
@@ -243,9 +258,10 @@ export const DashboardInsightsRow = ({
               </LayoutContainer>
             </LayoutContainer>
           )}
-        </LayoutContainer>
+          </LayoutContainer>
+          )}
 
-        {permissions.canAudit && recentAuditLogs && (
+        {showAuditLogs && recentAuditLogs && (
           <LayoutContainer className="bg-surface border border-border rounded-2xl p-5 sm:p-6 space-y-3">
             <LayoutContainer className="flex items-center justify-between gap-2">
               <LayoutContainer className="flex items-center gap-2">
@@ -292,6 +308,7 @@ export const DashboardInsightsRow = ({
           </LayoutContainer>
         )}
       </LayoutContainer>
+      )}
     </LayoutContainer>
   );
 };

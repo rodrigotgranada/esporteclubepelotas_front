@@ -1,6 +1,6 @@
 import React from 'react';
 import { LayoutContainer, Text, Button, Table, TableHeader, TableRow, TableHead, TableBody, TableCell, Badge, Spinner, Checkbox, UserAvatar } from '@/shared/ui/components';
-import { Shield, ShieldAlert, CheckCircle } from 'lucide-react';
+import { Shield, ShieldAlert, CheckCircle, Layers } from 'lucide-react';
 import { UserAdminData } from '@/features/admin/services/admin.service';
 import { ADMIN_TEXTS, USER_STATUS_MAP, USER_ROLE_MAP, canManageTargetUser } from '../../../constants/admin.constants';
 import { getUserRoleObjects, getUserRoleNames } from '../../../constants/admin-rbac.constants';
@@ -135,6 +135,16 @@ export const UsersList = ({
                             </Badge>
                           );
                         })}
+                        {(user.permissionGroups || []).map((group) => (
+                          <Badge
+                            key={`group-${group.id}`}
+                            variant="default"
+                            size="md"
+                          >
+                            <Layers size={12} />
+                            {group.label || group.name}
+                          </Badge>
+                        ))}
                       </LayoutContainer>
                     </TableCell>
                     <TableCell>

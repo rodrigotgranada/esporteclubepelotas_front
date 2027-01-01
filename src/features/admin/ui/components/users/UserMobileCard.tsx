@@ -1,6 +1,6 @@
 import React from 'react';
 import { LayoutContainer, Text, Badge, Button, UserAvatar } from '@/shared/ui/components';
-import { Shield, ShieldAlert, CheckCircle, ChevronRight, Ban, Unlock } from 'lucide-react';
+import { Shield, ShieldAlert, CheckCircle, ChevronRight, Ban, Unlock, Layers } from 'lucide-react';
 import { UserAdminData } from '@/features/admin/services/admin.service';
 import { ADMIN_TEXTS, USER_STATUS_MAP, USER_ROLE_MAP, canManageTargetUser } from '../../../constants/admin.constants';
 import { getUserRoleObjects, getUserRoleNames } from '../../../constants/admin-rbac.constants';
@@ -60,6 +60,12 @@ export const UserMobileCard = ({ user, onEditUser, onToggleStatus, currentUserRo
               </Badge>
             );
           })}
+          {(user.permissionGroups || []).map((group) => (
+            <Badge key={`group-${group.id}`} variant="default" size="sm">
+              <Layers size={12} />
+              {group.label || group.name}
+            </Badge>
+          ))}
           <Badge variant={user.status === 'ACTIVE' ? 'success' : user.status === 'BLOCKED' ? 'danger' : user.status === 'INACTIVE' ? 'default' : 'warning'} size="sm">
             {user.status === 'ACTIVE' ? <CheckCircle size={12} /> : user.status === 'BLOCKED' ? <ShieldAlert size={12} /> : null}
             {USER_STATUS_MAP[user.status] || user.status}

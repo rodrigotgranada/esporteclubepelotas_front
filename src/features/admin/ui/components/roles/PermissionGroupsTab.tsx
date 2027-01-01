@@ -98,9 +98,16 @@ export const PermissionGroupsTab = ({
                         </Text>
                       </LayoutContainer>
                     </LayoutContainer>
-                    <Badge variant="primary" size="sm">
-                      {PERMISSION_GROUP_TEXTS.PERMISSIONS_COUNT(perms.length)}
-                    </Badge>
+                    <LayoutContainer className="flex flex-wrap items-center justify-end gap-1.5">
+                      {group.canAccessAdmin !== false && (
+                        <Badge variant="success" size="sm">
+                          {PERMISSION_GROUP_TEXTS.BADGE_ADMIN_ACCESS}
+                        </Badge>
+                      )}
+                      <Badge variant="primary" size="sm">
+                        {PERMISSION_GROUP_TEXTS.PERMISSIONS_COUNT(perms.length)}
+                      </Badge>
+                    </LayoutContainer>
                   </LayoutContainer>
 
                   {group.description && (

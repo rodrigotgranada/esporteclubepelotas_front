@@ -10,6 +10,7 @@ export interface RbacRoleLike {
 export interface RbacUserLike {
   role?: RbacRoleLike | string | null;
   roles?: (RbacRoleLike | string)[];
+  permissionGroups?: RbacRoleLike[];
   permissions?: string[];
   canAccessAdmin?: boolean;
 }
@@ -22,32 +23,32 @@ export interface AdminRouteGuardRule {
 }
 
 export const ADMIN_ROUTE_GUARDS: AdminRouteGuardRule[] = [
-  { prefix: '/gestao/news', moduleSlugs: ['news'], allowedRoles: ['EDITOR', 'NEWS'] },
-  { prefix: '/gestao/jogos', moduleSlugs: ['matches'], allowedRoles: ['MATCHES', 'EDITOR'] },
+  { prefix: '/gestao/news', moduleSlugs: ['news'], allowedRoles: ['NEWS'] },
+  { prefix: '/gestao/jogos', moduleSlugs: ['matches'], allowedRoles: ['MATCHES'] },
   { prefix: '/gestao/clubes', moduleSlugs: ['clubs', 'matches'], allowedRoles: ['CLUBS', 'MATCHES'] },
-  { prefix: '/gestao/football', moduleSlugs: ['football'], allowedRoles: ['FOOTBALL', 'EDITOR'] },
-  { prefix: '/gestao/base', moduleSlugs: ['youth', 'football'], allowedRoles: ['YOUTH', 'FOOTBALL', 'EDITOR'] },
-  { prefix: '/gestao/feminino', moduleSlugs: ['female', 'football'], allowedRoles: ['FEMALE', 'FOOTBALL', 'EDITOR'] },
-  { prefix: '/gestao/idols', moduleSlugs: ['idols'], allowedRoles: ['IDOLS', 'EDITOR'] },
+  { prefix: '/gestao/football', moduleSlugs: ['football'], allowedRoles: ['FOOTBALL'] },
+  { prefix: '/gestao/base', moduleSlugs: ['youth', 'football'], allowedRoles: ['YOUTH', 'FOOTBALL'] },
+  { prefix: '/gestao/feminino', moduleSlugs: ['female', 'football'], allowedRoles: ['FEMALE', 'FOOTBALL'] },
+  { prefix: '/gestao/idols', moduleSlugs: ['idols'], allowedRoles: ['IDOLS'] },
   {
     prefix: '/gestao/timeline',
     moduleSlugs: ['history'],
-    allowedRoles: ['HISTORY', 'EDITOR'],
+    allowedRoles: ['HISTORY'],
     extraAuthorities: ['timeline.manage'],
   },
-  { prefix: '/gestao/hino', moduleSlugs: ['anthem'], allowedRoles: ['ANTHEM', 'HISTORY'] },
-  { prefix: '/gestao/simbolos', moduleSlugs: ['symbols'], allowedRoles: ['SYMBOLS', 'HISTORY'] },
+  { prefix: '/gestao/hino', moduleSlugs: ['anthem'], allowedRoles: ['ANTHEM'] },
+  { prefix: '/gestao/simbolos', moduleSlugs: ['symbols'], allowedRoles: ['SYMBOLS'] },
   { prefix: '/gestao/uniformes', moduleSlugs: ['kits'], allowedRoles: ['KITS'] },
   { prefix: '/gestao/stadium', moduleSlugs: ['stadium'], allowedRoles: ['STADIUM'] },
-  { prefix: '/gestao/sponsors', moduleSlugs: ['sponsors'], allowedRoles: ['SPONSORS', 'EDITOR'] },
+  { prefix: '/gestao/sponsors', moduleSlugs: ['sponsors'], allowedRoles: ['SPONSORS'] },
   { prefix: '/gestao/membership', moduleSlugs: ['membership'], allowedRoles: ['MEMBERSHIP'] },
   { prefix: '/gestao/transparencia', moduleSlugs: ['transparency'], allowedRoles: ['TRANSPARENCY'] },
-  { prefix: '/gestao/enquetes', moduleSlugs: ['polls'], allowedRoles: ['POLLS', 'EDITOR'] },
+  { prefix: '/gestao/enquetes', moduleSlugs: ['polls'], allowedRoles: ['POLLS'] },
   { prefix: '/gestao/newsletter', moduleSlugs: ['newsletter'], allowedRoles: ['NEWSLETTER'] },
   { prefix: '/gestao/promocoes', moduleSlugs: ['promotions'], allowedRoles: ['PROMOTIONS'] },
   { prefix: '/gestao/redes-sociais/configuracoes', allowedRoles: ['OWNER'] },
-  { prefix: '/gestao/redes-sociais', moduleSlugs: ['social_media'], allowedRoles: ['SOCIAL_MEDIA', 'EDITOR'] },
-  { prefix: '/gestao/users', allowedRoles: ['OWNER', 'ADMIN'] },
+  { prefix: '/gestao/redes-sociais', moduleSlugs: ['social_media'], allowedRoles: ['SOCIAL_MEDIA'] },
+  { prefix: '/gestao/users', moduleSlugs: ['users'], allowedRoles: ['OWNER', 'ADMIN'] },
   { prefix: '/gestao/modules', allowedRoles: ['OWNER', 'ADMIN'] },
   { prefix: '/gestao/roles', allowedRoles: ['OWNER', 'ADMIN'] },
   { prefix: '/gestao/audit', allowedRoles: ['OWNER', 'ADMIN'] },
@@ -107,6 +108,15 @@ export function getUserPermissions(user?: RbacUserLike | null): string[] {
       });
     }
   }
+  if (Array.isArray(user.permissionGroups)) {
+    for (const groupObj of user.permissionGroups) {
+      if (groupObj && Array.isArray(groupObj.permissions)) {
+        groupObj.permissions.forEach((p) => {
+          if (p && p.trim()) perms.add(p.trim());
+        });
+      }
+    }
+  }
   return Array.from(perms);
 }
 
@@ -116,6 +126,10 @@ export function hasAdminPanelAccess(user?: RbacUserLike | null): boolean {
 
   const roleObjs = getUserRoleObjects(user);
   if (roleObjs.some((r) => r.canAccessAdmin === true)) {
+    return true;
+  }
+
+  if (Array.isArray(user.permissionGroups) && user.permissionGroups.some((g) => g?.canAccessAdmin === true)) {
     return true;
   }
 
